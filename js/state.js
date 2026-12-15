@@ -21,8 +21,9 @@ const sfx={horn(){tone(390,.28,'square',.05);tone(490,.28,'square',.04)},coin(){
 let toastT=0,banT=0;
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';toastT=2.6}
 function banner(h,p,fail){$('banH').textContent=h;$('banP').textContent=p;const b=$('banner');b.className=fail?'fail':'';b.style.display='block';banT=3}
-function cash(d,why){save.money+=d;persist();const o=player.veh||player;floats.push({x:o.x,y:o.y-20,text:(d>0?'+₵':'-₵')+Math.abs(d),c:d>0?'#7CFC8A':'#ff7676',t:1.4});if(why)toast(why);if(d>0)sfx.coin();renderMoney()}
-function renderMoney(){$('money').innerHTML='₵ <b>'+save.money+'</b>'}
+const fmtM=v=>'GH₵'+(+v).toFixed(2);
+function cash(d,why,label){save.money=Math.round((save.money+d)*100)/100;if(typeof st!=='undefined'&&st){st.log.push({t:label||(d>0?'Received':'Paid'),d,m:gameMin});if(st.log.length>40)st.log.shift()}persist();const o=player.veh||player;floats.push({x:o.x,y:o.y-20,text:(d>0?'+':'-')+fmtM(Math.abs(d)),c:d>0?'#7CFC8A':'#ff7676',t:1.4});if(why)toast(why);if(d>0)sfx.coin();renderMoney()}
+function renderMoney(){$('money').innerHTML='GH₵ <b>'+(+save.money).toFixed(2)+'</b>'}
 function say(o,text,t){o.bub={text,t:t||1.6}}
 function clockText(){const m=Math.floor(gameMin)%1440,h=Math.floor(m/60),mm=m%60;return ((h+11)%12+1)+':'+String(mm).padStart(2,'0')+(h<12?' am':' pm')}
 

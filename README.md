@@ -18,6 +18,9 @@ How to play: open `index.html` in a web browser (double-click it), or in VS Code
 | `js/state.js` | Saving, sounds and HUD helpers |
 | `js/controls.js` | Keyboard, mouse and touch controls |
 | `js/actions.js` | Getting in and out, the horn, running missions, pause and title screens |
+| `js/student.js` | Health, hunger, energy, academic performance, MoMo, GPA, reputation and level; eating, sleeping, studying, exams, lectures and exercise |
+| `js/npc.js` | People with names, personalities, routines and memories; friends who call; vendors who haggle; lecturers; help requests and unlockable missions |
+| `js/phone.js` | The smartphone and its nine apps |
 | `js/world.js` | Spawning traffic and people, and the per-frame update |
 | `js/draw2d.js` | The top-down view |
 | `js/view3d.js` | The first-person 3D view (three.js) and graphics settings |

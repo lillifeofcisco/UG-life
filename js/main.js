@@ -8,4 +8,4 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  try{if(view==='fp'&&R3){render3D();fpHud()}else render()}catch(e){console.error(e)}
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.__game={player,veh,MIS,get mis(){return mis},get mode(){return mode},get view(){return view},get v3(){return v3},look,setMin(m){gameMin=m},enterExit,tryStart,save,P,S,B,Z,roads,nodes,peds,trees,lamps,setView,onRoad,free,segs};
+window.__game={player,veh,MIS,get mis(){return mis},get mode(){return mode},get view(){return view},get v3(){return v3},look,setMin(m){gameMin=m},enterExit,tryStart,get st(){return st},get callWho(){return callWho},get photoOn(){return photoOn},useSpot,nearSpot,allSpots,talkPed,talkTo,pickOpt,closeCard,openPhone,closePhone,drawPhone,answerCall,ringCall,missCall,needTick,npcTick,passTime,snap,cameraOn,postPhoto,book,takeJob,callContact,preorder,askMum,setWp,eatCard,writeExam,haggle,tryOffer,helpCard,feedPosts,rel,NAMED,VENDORS,EXTRA,checkUnlocks,studentChecks,routine,get cardOpts(){return cardOpts},get phApp(){return phApp},save,P,S,B,Z,roads,nodes,peds,trees,lamps,setView,onRoad,free,segs};

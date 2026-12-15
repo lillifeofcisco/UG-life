@@ -5,10 +5,14 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.run=false});
 function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();return}
+ if(mode==='actCard'){if(/^[1-9]$/.test(k))pickOpt(+k-1);else if(k==='escape')closeCard();return}
+ if(mode==='phone'){if(k==='escape'||k==='backspace')phBack();else if(k==='q')closePhone();return}
+ if(photoOn){if(k===' '||k==='enter'||k==='f')snap();else if(k==='escape'||k==='q')cameraOff();return}
+ if(mode==='play'&&callWho){if(k==='y'){answerCall();return}if(k==='n'){declineCall();return}}
  if(mode==='misCard'){if(k==='enter'||k==='f'){$('goB').click()}else if(k==='escape')$('noB').click();return}
  if(mode==='title'){if(k==='enter')$('playB').click();return}
  if(mode==='pause'){if(k==='escape'||k==='p')resume();return}
- if(k==='e')enterExit();else if(k==='f'||k==='enter')tryStart();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='escape'||k==='p')openPause()}
+ if(k==='e')enterExit();else if(k==='f'||k==='enter')tryStart();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='q')openPhone();else if(k==='escape'||k==='p')openPause()}
 function kb(){let x=0,y=0;if(keys.a||keys.arrowleft)x--;if(keys.d||keys.arrowright)x++;if(keys.w||keys.arrowup)y--;if(keys.s||keys.arrowdown)y++;return{x,y}}
 cv.addEventListener('pointerdown',e=>{audio();if(mode!=='play')return;
  if(view==='fp'&&!look.on&&(e.pointerType==='mouse'||e.clientX>vw*.45)){look.on=true;look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY;return}

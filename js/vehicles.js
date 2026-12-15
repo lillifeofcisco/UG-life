@@ -22,7 +22,7 @@ function driveUpdate(v,dt){let thr=0,steer=0;const k=kb();
  if(k.x||k.y){thr=-k.y;steer=k.x}
  else if(joy.on&&joy.m>.2){if(view==='fp'){steer=clamp(joy.x*1.3,-1,1);thr=clamp(-joy.y*1.3,-1,1);if(Math.abs(thr)<.15)thr=0}
   else{const df=angDiff(Math.atan2(joy.y,joy.x),v.a);steer=clamp(df*2.2,-1,1);thr=joy.m*(Math.abs(df)>1.7?.35:1)}}
- const off=!onRoad(v.x,v.y),max=v.max*(off?(v.kind==='okada'?.8:.58):1);
+ const off=!onRoad(v.x,v.y),max=v.max*(off?(v.kind==='okada'?.8:.58):1)*driveMul();
  if(keys[' ']){if(Math.abs(v.spd)>10)v.spd-=Math.sign(v.spd)*750*dt;else v.spd=0}
  else if(held.run){if(v.spd>15)v.spd-=750*dt;else{v.spd=Math.max(v.spd-v.acc*.7*dt,-v.max*.3);if(view==='top'&&joy.on&&joy.m>.2){steer=-steer}}}
  else if(thr>0)v.spd+=(v.spd<0?v.acc*2.5:v.acc)*thr*dt;
@@ -33,10 +33,10 @@ function driveUpdate(v,dt){let thr=0,steer=0;const k=kb();
  v.a+=steer*v.turn*tf*dt*(1-.3*Math.min(Math.abs(v.spd)/v.max,1));
  v.x+=Math.cos(v.a)*v.spd*dt;v.y+=Math.sin(v.a)*v.spd*dt;
  const before=Math.abs(v.spd);
- if(vehCollide(v)){if(before>180){shake=Math.min(12,before/35);sfx.bump()}v.spd*=-.25}
+ if(vehCollide(v)){if(before>180){shake=Math.min(12,before/35);sfx.bump();hurt(before)}v.spd*=-.25}
  for(const o of veh){if(o===v)continue;const dx=v.x-o.x,dy=v.y-o.y,d=Math.hypot(dx,dy),m=v.len*.36+o.len*.36;
   if(d<m&&d>.01){const p=m-d;v.x+=dx/d*p*(o.npc?1:.6);v.y+=dy/d*p*(o.npc?1:.6);if(!o.npc){o.x-=dx/d*p*.4;o.y-=dy/d*p*.4;vehCollide(o)}
-   if(Math.abs(v.spd)>130){shake=Math.min(10,Math.abs(v.spd)/40);sfx.bump();if(o.npc&&!o.bub)say(o,pick(['Chale!','Herh, my car!','Massa, take time!','Who taught you?']),1.6)}v.spd*=.5;vehCollide(v)}}}
+   if(Math.abs(v.spd)>130){shake=Math.min(10,Math.abs(v.spd)/40);sfx.bump();hurt(Math.abs(v.spd));if(o.npc&&!o.bub)say(o,pick(['Chale!','Herh, my car!','Massa, take time!','Who taught you?']),1.6)}v.spd*=.5;vehCollide(v)}}}
 function vehCollide(v){const ca=Math.cos(v.a),sa=Math.sin(v.a),off=v.len*.27,r=v.wid*.6;let hit=0;
  for(const s of[-1,1]){const bx=v.x+ca*off*s,by=v.y+sa*off*s,o={x:bx,y:by};const h=collide(o,r);if(h){v.x+=o.x-bx;v.y+=o.y-by;hit+=h}}return hit}
 
@@ -50,7 +50,7 @@ function npcUpdate(v,dt){const A=nodes[v.from],Bn=nodes[v.to];let dx=Bn.x-A.x,dy
  if(v.force>0)v.force-=dt;else{
   for(const o of veh)if(o!==v&&chk(o.x,o.y,o.wid/2)){block=true;break}
   if(!block&&!player.veh&&chk(player.x,player.y,8))block=true;
-  if(!block)for(const p of peds)if(chk(p.x,p.y,7)){block=true;break}}
+  if(!block)for(const p of peds)if(!p.hidden&&chk(p.x,p.y,7)){block=true;break}}
  if(block){v.wait+=dt;if(v.wait>1.3&&!v.bub&&Math.random()<.02)say(v,pick(['Pii pii!','Move small!','Herh!']),1.2);if(v.wait>3){v.force=1.4;v.wait=0}}else v.wait=Math.max(0,v.wait-dt);
  const tgt=block?0:v.cruise*(v.lw>90?1.25:1);v.spd+=clamp(tgt-v.spd,-420*dt,160*dt);
  const da=Math.atan2(ey,ex);v.a+=angDiff(da,v.a)*Math.min(1,7*dt);

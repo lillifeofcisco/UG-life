@@ -15,9 +15,16 @@
 <div id="top">
   <div id="row">
     <button id="menuB" aria-label="Menu">II</button>
-    <span class="pill" id="money">₵ <b>50</b></span>
+    <span class="pill" id="money">GH₵ <b>125.50</b></span>
     <span class="pill" id="clock">7:40 am</span>
     <button class="pill" id="viewB">First person</button>
+    <button class="pill" id="phoneB" aria-label="Phone">📱 Phone<span id="phBadge"></span></button>
+  </div>
+  <div id="stats">
+    <div class="st" id="sHp"><span>❤️ Health</span><i><u id="bHp"></u></i><b id="vHp"></b></div>
+    <div class="st" id="sHun"><span>🍲 Hunger</span><i><u id="bHun"></u></i><b id="vHun"></b></div>
+    <div class="st" id="sEn"><span>⚡ Energy</span><i><u id="bEn"></u></i><b id="vEn"></b></div>
+    <div class="st" id="sAc"><span>📚 Academic</span><i><u id="bAc"></u></i><b id="vAc"></b></div>
   </div>
   <div id="obj"><span class="tm" id="objT"></span><div class="t" id="objN"></div><div class="x" id="objX"></div></div>
 </div>
@@ -35,28 +42,40 @@
   <button id="bEnter">GET IN</button>
   <button id="bRun">RUN</button>
 </div>
+<button id="notif"></button>
+<div id="call"><span id="callAv">E</span><div><b id="callN">Esi</b><small>Incoming call · Y to answer, N to decline</small></div><button id="callYes">Answer</button><button id="callNo">Decline</button></div>
+<div id="fade"></div><div id="flash"></div>
+<div id="shotUI"><button id="shotX">Back</button><button id="shutB" aria-label="Take photo"></button><span></span></div>
+<div id="phoneOv"><div id="phone"><div id="phScr"></div></div></div>
 <div id="bigmap"><canvas id="bigC"></canvas></div>
 <button id="mapX">Close map</button>
 
 <div class="ov show" id="title"><div class="card"><div class="kente"></div><div class="in">
   <h1>Legon <span>Life</span></h1>
-  <p>Oversleep in Commonwealth, borrow an okada, run the trotro route from the Main Gate and make it to your exam before the lecturer locks the door. The halls, Balme, JQB, the Night Market and the N4 sit where they are on the real Legon campus.</p>
-  <span class="tag">Real Legon map</span><span class="tag">First-person view</span><span class="tag">5 missions</span><span class="tag">Trotro, taxi, okada, car</span>
+  <p>Live a student's life at Legon. Keep your health, hunger and energy up, attend lectures, pass your exams and keep your GPA high, earn MoMo, and make friends who remember how you treat them. Oversleep in Commonwealth, borrow an okada, run the trotro route from the Main Gate and make it to your exam before the lecturer locks the door. The halls, Balme, JQB, the Night Market and the N4 sit where they are on the real Legon campus.</p>
+  <span class="tag">Real Legon map</span><span class="tag">First-person view</span><span class="tag">Student survival</span><span class="tag">Smartphone</span><span class="tag">People with routines</span><span class="tag">Missions</span><span class="tag">Trotro, taxi, okada, car</span>
   <button class="big" id="playB">Play</button>
   <button class="big alt" id="playFpB">Play in first person</button>
-  <button class="big alt" id="resetB" style="display:none">Start over (reset cedis)</button>
+  <button class="big alt" id="resetB" style="display:none">Start over (new student)</button>
   <div class="ctl">
-    <div><b>On a phone</b>Drag on the left side to walk or steer. In first person, drag the right side to look around. GET IN to hop on, RUN to sprint (it brakes when driving), START at a mission marker. The yellow button switches the view.</div>
-    <div><b>On a keyboard</b>WASD or arrows to move (A and D turn in first person), drag the mouse to look, Shift to run, E to get in or out, F to start a mission, Space to brake, H to honk, M for the map, V to switch view.</div>
+    <div><b>On a phone</b>Drag on the left side to walk or steer. In first person, drag the right side to look around. GET IN to hop on, RUN to sprint (it brakes when driving). The red button starts missions, uses places (eat, sleep, study) and talks to people. Tap Phone for your apps.</div>
+    <div><b>On a keyboard</b>WASD or arrows to move (A and D turn in first person), drag the mouse to look, Shift to run, E to get in or out, F to start a mission, use a place or talk to someone, Q for your phone, Space to brake, H to honk, M for the map, V to switch view.</div>
   </div>
 </div></div></div>
 
 <div class="ov" id="pauseOv"><div class="card"><div class="kente"></div><div class="in">
   <h3>Paused</h3>
+  <div id="stCard"></div>
   <ul class="list" id="misList"></ul>
   <button class="big" id="resumeB">Resume</button>
   <button class="big alt" id="gfxB">Graphics: High</button>
   <button class="big red" id="quitB" style="display:none">Quit this mission</button>
+</div></div></div>
+
+<div class="ov" id="actOv"><div class="card"><div class="kente" id="actK"></div><div class="in">
+  <h3 id="actH"></h3>
+  <p id="actP"></p>
+  <div id="actO"></div>
 </div></div></div>
 
 <div class="ov" id="misOv"><div class="card"><div class="kente" id="misK"></div><div class="in">
@@ -76,6 +95,9 @@
 <script src="js/state.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/actions.js"></script>
+<script src="js/student.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/phone.js"></script>
 <script src="js/world.js"></script>
 <script src="js/draw2d.js"></script>
 <script src="js/view3d.js"></script>

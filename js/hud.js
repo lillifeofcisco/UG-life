@@ -17,7 +17,8 @@ function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.veh||player;mctx.set
  mctx.drawImage(mapC,h-o.x*MS,h-o.y*MS);
  const pt=(x,y)=>({x:clamp(h+(x-o.x)*MS,6,S2-6),y:clamp(h+(y-o.y)*MS,6,S2-6)});
  if(!mis)MIS.forEach(m=>{const p=pt(m.at.x,m.at.y);mDot(mctx,p.x,p.y,5,done.has(m.id)?'#6b7280':m.col,1)});
- const tg=mis&&target();if(tg){const p=pt(tg.x,tg.y);mDot(mctx,p.x,p.y,6.5,mis.m.col,1)}
+ for(const p of peds)if(p.need&&!p.hidden){const q=pt(p.x,p.y);mDot(mctx,q.x,q.y,3.5,'#facc15',0)}
+ const tg=guideT();if(tg){const p=pt(tg.x,tg.y);mDot(mctx,p.x,p.y,6.5,guideCol(),1)}
  drawArrow(mctx,h,h,headA(),7)}
 const bigC=$('bigC'),bctx=bigC.getContext('2d');
 const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
@@ -30,17 +31,19 @@ function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);cons
  for(const z of Z)if(z.n)lb(z.n,(z.x+z.w/2)*k,(z.y+z.h/2)*k);
  lb('Main Gate',P.gate.x*k,P.gate.y*k-12);g.fillStyle='#fcd116';lb('N4',mx(1262)*k,my(1000)*k);
  if(!mis)MIS.forEach(m=>mDot(g,m.at.x*k,m.at.y*k,6,done.has(m.id)?'#6b7280':m.col,1));
- const tg=mis&&target();if(tg)mDot(g,tg.x*k,tg.y*k,8,mis.m.col,1);
+ g.font='14px sans-serif';for(const s of allSpots()){if(s.kind==='sleep'&&s.k!=='commonwealth')continue;g.fillText(KIND_ICON[s.kind]||'',s.x*k,s.y*k-14)}
+ g.font=`900 ${clamp(9*s/1.2,8,13)}px Nunito,sans-serif`;for(const p of peds)if(p.need&&!p.hidden)mDot(g,p.x*k,p.y*k,5,'#facc15',1);
+ const tg=guideT();if(tg)mDot(g,tg.x*k,tg.y*k,8,guideCol(),1);
  const o=player.veh||player;drawArrow(g,o.x*k,o.y*k,headA(),9)}
 
 /* ---------- hud ---------- */
 let lastPrompt='',lastClock='',lastObj='',lastTm='';
 function hud(){const c=clockText();if(c!==lastClock){$('clock').textContent=c;lastClock=c}
  if(mode!=='play'){return}
- let pr='';const v=player.veh?null:nearVeh(),m=nearMission();
- if(touchUI){$('bEnter').textContent=player.veh?'GET OUT':'GET IN';$('bEnter').style.visibility=(player.veh||v)?'visible':'hidden';$('bAct').style.visibility=m?'visible':'hidden';$('bRun').textContent=player.veh?'BRAKE':'RUN';
-  if(m)pr='Tap START: '+m.name;else if(v)pr='Tap GET IN for the '+NAMES[v.kind]}
- else{const a=[];if(v)a.push('E: get in the '+NAMES[v.kind]);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);pr=a.join('  ·  ')}
+ studentHud();let pr='';const v=player.veh?null:nearVeh(),m=nearMission(),spt=m?null:nearSpot(),tp=m||spt?null:talkPed();
+ if(touchUI){$('bEnter').textContent=player.veh?'GET OUT':'GET IN';$('bEnter').style.visibility=(player.veh||v)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':'RUN';
+  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap TALK: '+tp.label;else if(v)pr='Tap GET IN for the '+NAMES[v.kind]}
+ else{const a=[];if(v)a.push('E: get in the '+NAMES[v.kind]);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);pr=a.join('  ·  ')}
  if(pr!==lastPrompt){$('prompt').textContent=pr;$('prompt').style.display=pr?'block':'none';lastPrompt=pr}
  $('prompt').style.bottom=touchUI?'calc(env(safe-area-inset-bottom) + 190px)':'calc(env(safe-area-inset-bottom) + 64px)';
  const sp=$('speed');if(player.veh&&(!touchUI||view==='fp')){sp.style.display='block';sp.textContent=Math.round(Math.abs(player.veh.spd)*.22)+' km/h'}else sp.style.display='none';
