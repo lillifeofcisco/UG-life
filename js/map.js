@@ -92,7 +92,7 @@ const BD=[
  ['ias','Institute of African Studies','African Studies',1152,640,50,30,'#c56b3a','dept',38],
  ['agric','Faculty of Agriculture','Agriculture',950,690,50,28,'#9bbf6a','dept',35],
 ];
-const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,c,t,h3}));
+const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,c,t,h3:Math.round(h3*1.7)}));
 const BK={};B.forEach(b=>BK[b.k]=b);
 // open areas: k, label, centre x, centre y, w, h (map px), kind
 const ZD=[
@@ -136,7 +136,7 @@ const FOUNT={...mp(650,497),r:18};solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r})
 const keep=[...Object.values(P),...Object.values(S)];
 const trees=[];
 {const avoid=[...B,...Z,...shelters,...stands];
- for(let i=0;i<9000&&trees.length<420;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
+ for(let i=0;i<40000&&trees.length<1500;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;
   if(Math.hypot(x-HILL.x,y-HILL.y)<HILL.r-40&&rnd()<.6)continue;

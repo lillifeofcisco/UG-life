@@ -10,7 +10,7 @@ parkAt('akuafo','okada','#16a085',30);
 NPCK.forEach((k,i)=>{let n=(i*37+11)%nodes.length;if(!nodes[n].adj.length)n=0;const to=nextNode(n,-1),A=nodes[n],Bn=nodes[to],t=R(.1,.8);
  const v=addVeh(k,A.x+(Bn.x-A.x)*t,A.y+(Bn.y-A.y)*t,0,pick(NPCC[k]),true);v.from=n;v.to=to;v.lw=edgeW(n,to);v.cruise=k==='trotro'?150:R(160,215);
  let dx=Bn.x-A.x,dy=Bn.y-A.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const o=laneOff(v.lw);v.x+=-dy*o;v.y+=dx*o;v.a=Math.atan2(dy,dx)});
-{const pl=Object.values(P);for(let i=0;i<70;i++){let x,y,ok=false;for(let k=0;k<30&&!ok;k++){const p=pl[i%pl.length];x=p.x+R(-200,200);y=p.y+R(-160,160);ok=x>20&&y>20&&x<W-20&&y<H-20&&free(x,y,9)&&!onRoad(x,y)}
+{const pl=Object.values(P);for(let i=0;i<70;i++){let x,y,ok=false;for(let k=0;k<30&&!ok;k++){const p=pl[i%pl.length];x=p.x+R(-320,320);y=p.y+R(-260,260);ok=x>20&&y>20&&x<W-20&&y<H-20&&free(x,y,9)&&!onRoad(x,y)}
  if(ok)peds.push({x,y,a:R(0,6.28),spd:R(38,62),c:pick(SHIRTS),sk:pick(SKINS),state:'idle',t:R(0,3),tx:x,ty:y,bub:null,step:R(0,6),cool:0,st:0,pant:pick(['#1f2a44','#2c3e50','#5d4037','#111'])})}}
 for(let i=0;i<22;i++){const n={x:0,y:0,t:0};placeNote(n);notes.push(n)}
 spawnPeople();npcTick(0,true);
@@ -24,7 +24,7 @@ function update(dt){tNow+=dt;
  weatherUpdate(dt);fxUpdate(dt);
  if(player.ins)for(const q of IN[player.ins.t].people)animate(q,dt,q.happyT>0?'happy':q.visit?'talk':'neutral');
  if(mode!=='play'){if(!player.veh)animate(player,dt,playerMood());return}
- gameMin+=dt;
+ gameMin+=dt*.5;
  if(player.veh){driveUpdate(player.veh,dt);player.x=player.veh.x;player.y=player.veh.y}else{footUpdate(dt);bumpPeds(dt)}
  interactTick(dt);if(player.hurtT>0)player.hurtT-=dt;if(player.happyT>0)player.happyT-=dt;
  if(!player.veh)animate(player,dt,playerMood());

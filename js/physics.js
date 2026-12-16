@@ -45,14 +45,14 @@ function staminaMax(){return 45+st.en*.45+st.fit*.25}
 function tryJump(){if(mode!=='play'||player.veh||player.act||player.pose||photoOn)return;if((player.z||0)>.5)return;if(st.sta<6){toast('Too tired to jump');return}
  player.vz=98;player.z=.6;st.sta-=6;burst(1200,1,.06,.03)}
 function footPhysics(dt,dirx,diry,mag,run){
- const base=(run?248*runMul():140)*walkMul()*(player.ins?.8:1)*(wx.wet>.5&&!player.ins?.96:1),air=(player.z||0)>.5;
+ const base=(run?165*runMul():90)*walkMul()*(player.ins?.8:1)*(wx.wet>.5&&!player.ins?.96:1),air=(player.z||0)>.5;
  const tx=dirx*mag*base,ty=diry*mag*base;player.vx=player.vx||0;player.vy=player.vy||0;
  const want=Math.hypot(tx,ty),have=Math.hypot(player.vx,player.vy),acc=(want>have?(run?720:620):1250)*(air?.12:1)*(wx.wet>.6&&!player.ins?.85:1);
  let dx=tx-player.vx,dy=ty-player.vy;const dl=Math.hypot(dx,dy),mx3=acc*dt;if(dl>mx3){dx*=mx3/dl;dy*=mx3/dl}player.vx+=dx;player.vy+=dy;
  player.x+=player.vx*dt;player.y+=player.vy*dt;const sp=Math.hypot(player.vx,player.vy);player.step+=dt*sp*.11;
  // stamina and breathing
  const mxS=staminaMax();if(st.sta===undefined)st.sta=mxS;
- if(run&&sp>150){st.sta=Math.max(0,st.sta-dt*15*(1-st.fit/320));player.breath=Math.min(1,(player.breath||0)+dt*.25);player.ran=true}
+ if(run&&sp>100){st.sta=Math.max(0,st.sta-dt*15*(1-st.fit/320));player.breath=Math.min(1,(player.breath||0)+dt*.25);player.ran=true}
  else{st.sta=Math.min(mxS,st.sta+dt*(sp<10?14:8));player.breath=Math.max(0,(player.breath||0)-dt*.07)}
  if(st.sta<=0&&run&&!player.puffT){player.puffT=4;toast('Out of breath. Walk for a bit.');say(player,'*huff huff*',1.4)}if(player.puffT)player.puffT=Math.max(0,player.puffT-dt);
  player.brT=(player.brT||0)-dt;if(player.breath>.2&&player.brT<=0){player.brT=1.7-player.breath*1.15;sfx.breath(player.breath)}

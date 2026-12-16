@@ -4,10 +4,10 @@ const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const night=document.createElement('canvas'),nctx=night.getContext('2d');
 /* Map coordinates below are pixels on a zoom-17 Google Maps view of UG Legon
-   (1 map px is about 1.5 m on the ground). Game units are 2 per map px. */
-const OX=20,OY=430,K=2;
+   (1 map px is about 1.5 m on the ground). Game units are 4 per map px, so the campus is as far to walk as it really is. */
+const OX=20,OY=430,K=4;
 const mx=x=>(x+OX)*K,my=y=>(y+OY)*K,mp=(x,y)=>({x:mx(x),y:my(y)});
-const W=(1440+OX)*K,H=(1480+OY)*K,UNIT_M=.75;
+const W=(1440+OX)*K,H=(1480+OY)*K,UNIT_M=.375;
 let vw=0,vh=0,dpr=1;
 function resize(){dpr=Math.min(window.devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);night.width=Math.ceil(vw/2);night.height=Math.ceil(vh/2);sizeMini();resize3D()}
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};

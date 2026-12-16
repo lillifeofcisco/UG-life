@@ -18,7 +18,7 @@ const benches=[];
 {const r=rngOf(77),near=['balme','commonwealth','volta','legon','akuafo','sarbah','jqb','nblock','bush','market','econ','stats','jubilee','ish','mall','hospital','oval','pent','cedi','registry'];
  for(const k of near){const p=P[k];if(!p)continue;let made=0;
   for(let i=0;i<40&&made<(k==='balme'||k==='jqb'||k==='market'?2:1);i++){const ang=r()*6.283,d=55+r()*60,x=p.x+Math.cos(ang)*d,y=p.y+Math.sin(ang)*d;
-   if(x<40||y<40||x>W-40||y>H-40||!free(x,y,26)||onRoad(x,y,16))continue;if(benches.some(b=>Math.hypot(b.x-x,b.y-y)<70))continue;
+   if(x<40||y<40||x>W-40||y>H-40||!free(x,y,26)||onRoad(x,y,16))continue;if(benches.some(b=>Math.hypot(b.x-x,b.y-y)<70))continue;if(MIS.some(m=>Math.hypot(m.at.x-x,m.at.y-y)<60))continue;
    // face the nearest path so people sit looking out
    const q=nearestRoad(x,y),a=Math.round(Math.atan2(q.y-y,q.x-x)/(Math.PI/2))*(Math.PI/2),hor=Math.abs(Math.cos(a))<.5;
    const b={x,y,a,w:hor?34:12,h:hor?12:34,occ:null,seatH:8.2,bench:1};b.sx=x-b.w/2;b.sy=y-b.h/2;
