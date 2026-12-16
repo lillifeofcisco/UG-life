@@ -54,7 +54,6 @@ function resume(){$('pauseOv').classList.remove('show');mode='play'}
 $('resumeB').addEventListener('click',resume);
 $('gfxB').addEventListener('click',()=>{setGfx(gfx==='high'?'low':'high');toast(gfx==='high'?'High graphics: shadows, bushes and clouds on':'Low graphics: faster on older phones')});
 $('quitB').addEventListener('click',()=>{if(mis){toast('Mission dropped');endMis()}resume()});
-if(save.st&&(save.st.min!==ST0.min||done.size)||done.size){$('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block'}
 function startPlay(v){audio();if(!save.lookSet){$('title').classList.remove('show');openLook(()=>startPlay(v));return}
  $('title').classList.remove('show');mode='play';$('stats').classList.add('show');$('phoneB').style.display='inline-block';lastStats='';npcTick(0,true);phoneBadge();showTouch();renderMoney();$('viewB').style.display='inline-block';
  setView(v||'tp');toast(touchUI?'Walk to the blue marker and tap START. Drag the right side to look around.':'Walk to the blue marker and press F. E opens doors, sits and uses things. Space jumps.')}
