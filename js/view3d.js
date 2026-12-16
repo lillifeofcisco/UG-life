@@ -63,7 +63,27 @@ function makeTextures(){const X={};
  X.redGlow=cvTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,90,70,1)');r.addColorStop(.3,'rgba(255,40,30,.6)');r.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
  X.cloud=cvTex(256,128,(g,w,h)=>{for(let i=0;i<22;i++){const x=40+Math.random()*176,y=50+Math.random()*40,r=18+Math.random()*30;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}});
  X.star=cvTex(16,16,(g,w,h)=>{const r=g.createRadialGradient(8,8,0,8,8,8);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+ // main gate: the dark pierced screen band, and a wing wall with dark windows over a red-brown plinth
+ X.lattice=cvTex(128,64,(g,w,h)=>{g.fillStyle='#f4f0e6';g.fillRect(0,0,w,h);g.fillStyle='#2f2722';g.fillRect(0,8,w,h-16);g.strokeStyle='#e9e3d6';g.lineWidth=3;
+  for(let c=0;c<=8;c++){g.beginPath();g.moveTo(c*16,8);g.lineTo(c*16,h-8);g.stroke()}g.beginPath();g.moveTo(0,32);g.lineTo(w,32);g.stroke();
+  g.lineWidth=2;for(let c=0;c<8;c++)for(let r=0;r<2;r++){const x=c*16+8,y=8+r*24+12;g.beginPath();g.moveTo(x,y-8);g.lineTo(x+6,y);g.lineTo(x,y+8);g.lineTo(x-6,y);g.closePath();g.stroke()}});
+ X.gateWall=cvTex(256,128,(g,w,h)=>{g.fillStyle='#f4f0e6';g.fillRect(0,0,w,h);speck(g,w,h,1500,['#e8e3d8','#fbf9f3'],1.5);g.fillStyle='#8a3b28';g.fillRect(0,h-19,w,19);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,h-21,w,3);
+  for(const x of[36,156]){g.fillStyle='#d9d2c4';g.fillRect(x-4,28,72,62);g.fillStyle='#2a2522';g.fillRect(x,32,64,54);g.fillStyle='rgba(160,180,195,.35)';for(let s=0;s<7;s++)g.fillRect(x,36+s*7.5,64,2);g.fillStyle='#d9d2c4';g.fillRect(x+30,32,4,54)}});
  return X}
+// a hipped tile roof with a flared skirt at the eaves, in the style of the old Legon buildings
+function hipInto(out,cx,y0,cz,a,b,h,fl,sof){const sw=a<b;if(sw){const t=a;a=b;b=t}const A=a/2,Bz=b/2,e=fl?Math.min(a,b)*.12:0,hs=fl?h*.2:0,rl=A-Bz;
+ const P=(x,y,z)=>sw?[cx+z,y0+y,cz+x]:[cx+x,y0+y,cz+z];
+ const O=[[-A,-Bz],[A,-Bz],[A,Bz],[-A,Bz]].map(q=>P(q[0],0,q[1])),M=[[-A+e,-Bz+e],[A-e,-Bz+e],[A-e,Bz-e],[-A+e,Bz-e]].map(q=>P(q[0],hs,q[1])),r1=P(-rl,h,0),r2=P(rl,h,0),c=[cx,y0,cz];
+ const tri=(p,q,r)=>{const ux=q[0]-p[0],uy=q[1]-p[1],uz=q[2]-p[2],vx=r[0]-p[0],vy=r[1]-p[1],vz=r[2]-p[2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+  const dx=(p[0]+q[0]+r[0])/3-c[0],dy=(p[1]+q[1]+r[1])/3-c[1]+.01,dz=(p[2]+q[2]+r[2])/3-c[2];if(nx*dx+ny*dy+nz*dz<0){const t=q;q=r;r=t}out.push(...p,...q,...r)};
+ const quad=(p,q,r,s2)=>{tri(p,q,r);tri(p,r,s2)};
+ if(fl)for(let i=0;i<4;i++){const j=(i+1)%4;quad(O[i],O[j],M[j],M[i])}
+ quad(M[0],M[1],r2,r1);quad(M[2],M[3],r1,r2);tri(M[1],M[2],r2);tri(M[3],M[0],r1);
+ if(sof)sof.push(...O[0],...O[2],...O[1],...O[0],...O[3],...O[2])}
+function roofMesh(arr,mat,flat){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(arr,3));g.computeVertexNormals();
+ const n=g.attributes.normal.array,uv=new Float32Array(arr.length/3*2);
+ for(let i=0;i<arr.length;i+=9){const nx=Math.abs(n[i]),nz=Math.abs(n[i+2]);for(let k=0;k<3;k++){const o=i+k*3,j=o/3*2;if(flat||nz>=nx){uv[j]=arr[o]/24;uv[j+1]=(arr[o+2]*(n[i+2]<0?-1:1)+arr[o+1]*.6)/24}else{uv[j]=arr[o+2]/24;uv[j+1]=(arr[o]*(n[i]<0?-1:1)+arr[o+1]*.6)/24}}}
+ g.setAttribute('uv',new T.BufferAttribute(uv,2));const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
 function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catch(e){}const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(q==='high'?'High':'Low');
  if(!R3)return;const hi=q==='high';R3.shadowMap.enabled=hi;sunL.castShadow=hi;if(bushes)bushes.visible=hi;for(const c of clouds)c.visible=hi;scene.fog.far=hi?2300:1500;
  scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D()}
@@ -126,30 +146,71 @@ function init3D(){
  ib('door',G3.box,std('#4a3426',.55),0);ib('canopy',G3.box,lam('#e3ddd0'),1);ib('step',G3.box,lam('#9e978b'),0);ib('hip',roofG,lam('#ffffff',{map:TX.roofTile}),1);
  const HIP=new Set(['hall','great','admin','lib','school','police']);const wmCache={},roofFlatM=lam('#ffffff',{map:TX.roofFlat});
  const wallMat=c=>{const k=shade(c,.45);return wmCache[k]||(wmCache[k]=(()=>{const m=lam(k,{map:TX.wall,emissive:new T.Color(0xffc870),emissiveMap:TX.wallE,emissiveIntensity:0});winMats.push(m);return m})())};
- B.forEach((b,i)=>{const h=b.h3,cx=b.x+b.w/2,cz=b.y+b.h/2,rr=((i*9301+49297)%233280)/233280;
+ const LEGON=new Set(['greatHall','commonwealth','volta','balme','legon','akuafo','sarbah','registry','ias']),RF=[],SOF=[];ib('plinthR',G3.box,lam('#8a3b28'),0);
+ const roofM2=(()=>{const t=TX.roofTile.clone();t.needsUpdate=true;t.repeat.set(1,1);return lam('#ffffff',{map:t})})(),sofM=lam('#5a4030');
+ // Balme Library from its photo: two-storey wings, an arched entrance, a tiered central block and a slim clock tower
+ function buildBalme(b,wm){const p=DOORS.balme||{x:b.x+b.w/2,y:b.y+b.h,ax:'x',s:1};let th,ox,oz;
+  if(p.ax==='x'){ox=p.x;oz=p.y;th=p.s>0?0:Math.PI}else{ox=p.x;oz=p.y;th=p.s>0?Math.PI/2:-Math.PI/2}
+  const c=Math.cos(th),sn=Math.sin(th),loc=(x,z)=>[(x-ox)*c-(z-oz)*sn,(x-ox)*sn+(z-oz)*c];
+  const cs=[loc(b.x,b.y),loc(b.x+b.w,b.y),loc(b.x,b.y+b.h),loc(b.x+b.w,b.y+b.h)],L0=Math.min(...cs.map(q=>q[0])),L1=Math.max(...cs.map(q=>q[0])),DZ=Math.min(...cs.map(q=>q[1]));
+  const g=new T.Group();g.position.set(ox,0,oz);g.rotation.y=th;scene.add(g);const rf=[],sf=[];
+  const box=(x0,x1,z0,z1,y0,y1,mat)=>{const w=x1-x0,d=z1-z0,hh=y1-y0,m=new T.Mesh(wallBox(w,hh,d,136,104),mat||[wm,wm,roofFlatM,roofFlatM,wm,wm]);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=m.receiveShadow=true;g.add(m);return m};
+  const H=64,S=62;box(L0,-S,DZ,-8,4,H);box(S,L1,DZ,-8,4,H);box(-S,S,DZ,-110,4,H);
+  hipInto(rf,(L0-S)/2,H-1,DZ/2-4,-S-L0+20,-DZ+12,30,1,sf);hipInto(rf,(L1+S)/2,H-1,DZ/2-4,L1-S+20,-DZ+12,30,1,sf);
+  box(-S,S,-110,-28,4,84);hipInto(rf,0,83,-69,S*2+26,108,24,1,sf);
+  box(-34,34,-92,-46,96,118);hipInto(rf,0,117,-69,86,64,14,1,sf);
+  box(-12,12,-81,-57,126,162);hipInto(rf,0,161,-69,34,34,13,1,sf);
+  box(-48,48,-36,-1,4,46);hipInto(rf,0,45,-18,112,54,16,1,sf);
+  const spire=new T.Mesh(new T.ConeGeometry(1.4,16,8),lam('#8f3c26'));spire.position.set(0,182,-69);g.add(spire);
+  const face=new T.MeshBasicMaterial({color:LIN('#fbf7ea')}),hand=new T.MeshBasicMaterial({color:0x111111});
+  for(let k=0;k<4;k++){const a=k*Math.PI/2,fx=Math.sin(a),fz=Math.cos(a),f=new T.Mesh(new T.CylinderGeometry(8,8,1,24),face);f.rotation.set(Math.PI/2,0,0);
+   const q=new T.Group();q.position.set(fx*12.4,148,-69+fz*12.4);q.rotation.y=a;f.position.set(0,0,0);q.add(f);
+   for(const[hl,ang]of[[6.5,0],[4.5,2.1]]){const m=new T.Mesh(G3.box,hand);m.scale.set(.9,hl,.6);m.position.set(Math.sin(ang)*hl/2,Math.cos(ang)*hl/2,.8);m.rotation.z=-ang;q.add(m)}g.add(q)}
+  const arch=new T.Mesh(new T.CylinderGeometry(11,11,1.4,20,1,false,-Math.PI/2,Math.PI),lam('#3b2a20'));arch.rotation.x=Math.PI/2;arch.position.set(0,25,.4);g.add(arch);
+  for(const x of[-10.5,10.5]){const m=new T.Mesh(G3.box,lam('#3b2a20'));m.scale.set(2,25,1.4);m.position.set(x,12.5,.4);g.add(m)}
+  {const cv=document.createElement('canvas');cv.width=512;cv.height=64;const x2=cv.getContext('2d');x2.fillStyle='#2a2522';x2.font='900 34px Nunito,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('THE BALME LIBRARY',256,34);
+   const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;const sg=new T.Mesh(new T.PlaneGeometry(40,5),new T.MeshBasicMaterial({map:tx,transparent:true}));sg.position.set(0,40,.3);g.add(sg)}
+  for(const x of[-28,28]){const w2=new T.Mesh(G3.box,lam('#2c3a44'));w2.scale.set(9,14,.6);w2.position.set(x,20,.3);g.add(w2)}
+  g.add(roofMesh(rf,roofM2));g.add(roofMesh(sf,sofM,1))}
+ B.forEach((b,i)=>{const h=b.k==='balme'?64:b.h3,cx=b.x+b.w/2,cz=b.y+b.h/2,rr=((i*9301+49297)%233280)/233280;
   put('plinth',cx,2.5,cz,b.w+5,5,b.h+5);
-  const wm=wallMat(b.c);const body=new T.Mesh(wallBox(b.w,h-4,b.h,136,104),[wm,wm,roofFlatM,roofFlatM,wm,wm]);body.position.set(cx,4+(h-4)/2,cz);add(body,1,1);
-  for(const[sx,sz]of[[0,0],[1,0],[0,1],[1,1]])put('trim',b.x+sx*b.w,h/2,b.y+sz*b.h,3.2,h,3.2);
-  if(HIP.has(b.t)){put('hip',cx,h,cz,(b.w/2+7)/.7071,Math.min(28,Math.max(14,Math.min(b.w,b.h)*.32)),(b.h/2+7)/.7071)}
+  const old=LEGON.has(b.k),wm=wallMat(old?'#fbf8f0':b.c);
+  if(b.k==='balme')buildBalme(b,wm);
+  else{const body=new T.Mesh(wallBox(b.w,h-4,b.h,136,104),[wm,wm,roofFlatM,roofFlatM,wm,wm]);body.position.set(cx,4+(h-4)/2,cz);add(body,1,1);
+   for(const[sx,sz]of[[0,0],[1,0],[0,1],[1,1]])put('trim',b.x+sx*b.w,h/2,b.y+sz*b.h,3.2,h,3.2)}
+  if(old)put('plinthR',cx,3,cz,b.w+2,6,b.h+2);
+  if(HIP.has(b.t)&&b.k!=='balme'){const mn=Math.min(b.w,b.h);hipInto(RF,cx,h-1,cz,b.w+(old?22:14),b.h+(old?22:14),old?Math.min(44,Math.max(20,mn*.3)):Math.min(28,Math.max(14,mn*.32)),old,SOF)}
   else{put('parapet',cx,h+2,b.y+1,b.w,4,2);put('parapet',cx,h+2,b.y+b.h-1,b.w,4,2);put('parapet',b.x+1,h+2,cz,2,4,b.h);put('parapet',b.x+b.w-1,h+2,cz,2,4,b.h);
    if(rr<.75)put('tank',b.x+12+rr*(b.w-24),h+5,b.y+12,5.5,10,5.5);put('ac',cx+(rr-.5)*b.w*.5,h+3,cz+(.5-rr)*b.h*.4,9,5,7)}
   const p=P[b.k];if(p){const dl=Math.abs(p.x-b.x),dr=Math.abs(p.x-b.x-b.w),dt=Math.abs(p.y-b.y),db=Math.abs(p.y-b.y-b.h),m=Math.min(dl,dr,dt,db);
    const clx=Math.max(b.x+14,Math.min(b.x+b.w-14,p.x)),clz=Math.max(b.y+14,Math.min(b.y+b.h-14,p.y));
-   if(m===dl||m===dr){const x=m===dl?b.x:b.x+b.w,s=m===dl?-1:1;if(!DOORS[b.k])put('door',x+s*.6,14,clz,1.6,24,16);put('canopy',x+s*7,33,clz,14,2,30);put('step',x+s*5,1,clz,10,2,24)}
-   else{const z=m===dt?b.y:b.y+b.h,s=m===dt?-1:1;if(!DOORS[b.k])put('door',clx,14,z+s*.6,16,24,1.6);put('canopy',clx,33,z+s*7,30,2,14);put('step',clx,1,z+s*5,24,2,10)}}
+   if(m===dl||m===dr){const x=m===dl?b.x:b.x+b.w,s=m===dl?-1:1;if(!DOORS[b.k])put('door',x+s*.6,14,clz,1.6,24,16);if(b.k!=='balme')put('canopy',x+s*7,33,clz,14,2,30);put('step',x+s*5,1,clz,10,2,24)}
+   else{const z=m===dt?b.y:b.y+b.h,s=m===dt?-1:1;if(!DOORS[b.k])put('door',clx,14,z+s*.6,16,24,1.6);if(b.k!=='balme')put('canopy',clx,33,z+s*7,30,2,14);put('step',clx,1,z+s*5,24,2,10)}}
   if(b.t==='great'){const tw=new T.Mesh(wallBox(34,130,34,136,104),wm);tw.position.set(cx,65,cz);add(tw,1);
-   const cap=new T.Mesh(new T.ConeGeometry(28,30,4),lam('#8c3b2e'));cap.rotation.y=Math.PI/4;cap.position.set(cx,145,cz);add(cap,1);
+   hipInto(RF,cx,129,cz,52,52,16,1,SOF);const sp=new T.Mesh(new T.ConeGeometry(1.6,18,8),lam('#8f3c26'));sp.position.set(cx,152,cz);add(sp,1);
    for(const s of[1,-1]){const face=new T.Mesh(new T.CylinderGeometry(11,11,2,24),new T.MeshBasicMaterial({color:LIN('#fbf7ea')}));face.rotation.z=Math.PI/2;face.position.set(cx+s*18,110,cz);scene.add(face);
     for(const a of[0,1.2]){const hand=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:0x111111}));hand.scale.set(1,a?7:9,1.2);hand.position.set(cx+s*19.2,110+(a?2:4),cz+(a?2:0));hand.rotation.x=a;scene.add(hand)}}}
   if(b.t==='mosque'){const d=new T.Mesh(new T.SphereGeometry(b.w*.32,20,12,0,Math.PI*2,0,Math.PI/2),std('#2e8b57',.35,.2));d.position.set(cx,h,cz);add(d,1);
    const mn=new T.Mesh(new T.CylinderGeometry(4,5,70,10),lam('#f7f3e8'));mn.position.set(b.x+6,35,b.y+6);add(mn,1);const mt=new T.Mesh(new T.ConeGeometry(5,10,10),std('#2e8b57',.35,.2));mt.position.set(b.x+6,75,b.y+6);add(mt,1)}
   if(b.t==='clinic'){const cr=new T.Group();for(const[w,hh]of[[14,4],[4,14]]){const m=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));m.scale.set(w,hh,4);cr.add(m)}cr.position.set(cx,h+12,cz);cr.userData.spin=1;scene.add(cr);V3a.push(cr)}
   if(b.t==='fuel'){const can=new T.Mesh(G3.box,lam('#f4f4f4'));can.scale.set(b.w+30,3,b.h+20);can.position.set(cx,h+10,cz);add(can,1)}
-  const s=textSprite(b.s,b.w>150?1:.8);s.position.set(cx,h+(b.t==='great'?110:HIP.has(b.t)?34:22),cz);scene.add(s);labelS.push(s)});
- // gate
- for(const p of pillars){const m=new T.Mesh(G3.box,lam('#8c6239'));m.scale.set(18,58,18);m.position.set(p.x+p.w/2,29,p.y+p.h/2);add(m,1)}
- {const a=pillars[0],b=pillars[1],len=b.y+b.h-a.y,x=a.x+a.w/2,z=(a.y+b.y+b.h)/2;const bm=(c,y,h)=>{const m=new T.Mesh(G3.box,lam(c));m.scale.set(21,h,len);m.position.set(x,y,z);add(m,1)};
-  bm('#8c6239',62,12);bm('#fcd116',58,3);bm('#ce1126',66,3);const s=textSprite('MAIN GATE',.9);s.position.set(x,84,z);scene.add(s);labelS.push(s)}
+  const s=textSprite(b.s,b.w>150?1:.8);s.position.set(cx,b.k==='balme'?200:h+(b.t==='great'?110:HIP.has(b.t)?(old?50:34):22),cz);scene.add(s);labelS.push(s)});
+ scene.add(roofMesh(RF,roofM2),roofMesh(SOF,sofM,1));
+ // main gate, rebuilt from a photo of the real one: white walls, square pillars, a dark pierced screen,
+ // round windows, terracotta hipped roofs, dark windows over a red-brown plinth on the wings
+ {const g=GATE,X=g.x,Zc=g.z,D=g.D,hf=g.half,inr=g.inner,cream=lam('#f4f0e6'),plin=lam('#8a3b28'),rf=[],sf=[];
+  const bx=(x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(G3.box,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);return add(o,1)};
+  for(const o of[-hf,-inr,inr,hf])for(const fx of[-1,1]){bx(X+fx*(D/2-4.5),21,Zc+o,9,42,9,cream);bx(X+fx*(D/2-4.5),2.5,Zc+o,10.5,5,10.5,plin)}
+  bx(X,42.5,Zc,D,3,2*hf+9,cream);
+  {const t=TX.lattice.clone();t.needsUpdate=true;const lm=lam('#ffffff',{map:t}),m=new T.Mesh(wallBox(D,18,2*inr-9,22,18),[lm,lm,cream,cream,cream,cream]);m.position.set(X,53,Zc);add(m,1)}
+  for(const s2 of[-1,1]){const z0=Zc+s2*inr,z1=Zc+s2*(hf+4.5);bx(X,53,(z0+z1)/2,D,18,Math.abs(z1-z0)+9,cream);
+   for(const fx of[-1,1]){const r=new T.Mesh(new T.TorusGeometry(5.2,1.1,8,20),cream);r.rotation.y=Math.PI/2;r.position.set(X+fx*(D/2+.4),53,(z0+z1)/2);add(r,1);
+    const gl2=new T.Mesh(new T.CircleGeometry(5,20),lam('#2a2522'));gl2.rotation.y=fx*Math.PI/2;gl2.position.set(X+fx*(D/2+.15),53,(z0+z1)/2);scene.add(gl2)}}
+  bx(X,63,Zc,D+2,2,2*hf+11,cream);hipInto(rf,X,63.5,Zc,D+22,2*hf+30,22,1,sf);
+  {const wt=TX.gateWall,wmt=lam('#ffffff',{map:wt});for(const s2 of[-1,1]){const L=g.WL-4.5,zc=Zc+s2*(hf+4.5+L/2),m=new T.Mesh(wallBox(D,34,L,64,34),[wmt,wmt,cream,cream,wmt,wmt]);m.position.set(X,17,zc);add(m,1);
+   hipInto(rf,X,33.5,zc,D+16,L+12,15,1,sf)}}
+  add(roofMesh(rf,roofM2),1);scene.add(roofMesh(sf,sofM,1));
+  const s=textSprite('MAIN GATE',.9);s.position.set(X,104,Zc);scene.add(s);labelS.push(s)}
  // bus shelters
  for(const s of shelters){const roof=new T.Mesh(G3.box,std('#2e86c1',.5,.3));roof.scale.set(s.w+6,3,s.h+6);roof.position.set(s.x+s.w/2,30,s.y+s.h/2);add(roof,1);
   const bench=new T.Mesh(G3.box,lam('#6d4c2f'));bench.scale.set(s.w*.8,2,5);bench.position.set(s.x+s.w/2,9,s.y+s.h/2);add(bench,1);

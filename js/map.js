@@ -117,6 +117,8 @@ const P={};
 B.forEach(b=>{const c={x:b.x+b.w/2,y:b.y+b.h/2},q=nearestRoad(c.x,c.y);let dx=q.x-c.x,dy=q.y-c.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
  const t=Math.min(Math.abs(dx)>1e-6?b.w/2/Math.abs(dx):1e9,Math.abs(dy)>1e-6?b.h/2/Math.abs(dy):1e9);
  P[b.k]={x:c.x+dx*(t+16),y:c.y+dy*(t+16),n:b.n,dx,dy}});
+// Balme's real entrance faces the fountain, so its door is on that side
+{const b=BK.balme;P.balme={x:b.x+b.w/2,y:b.y+b.h+16,n:b.n,dx:0,dy:1}}
 P.market={...mp(758,1225),n:'Night Market'};
 P.stadium={...mp(1185,1425),n:'Legon Sports Stadium'};
 P.gate={...mp(1150,573),n:'Main Gate'};
@@ -130,12 +132,19 @@ const stalls=[];const FOOD=['Waakye','Kelewele','Indomie','Banku','Sobolo','Frie
 {const z=ZK.market;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const s={x:z.x+10+c*40,y:z.y+10+r*44,w:30,h:22,n:FOOD[(r*3+c)%FOOD.length],c:['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad'][(r+c)%5]};stalls.push(s);solids.push(s)}
  const y=ZK.bushyard;for(let c=0;c<4;c++){const s={x:y.x+8+c*38,y:y.y+30,w:28,h:20,n:FOOD[(c+6)%FOOD.length],c:['#e67e22','#16a085','#c0392b','#2980b9'][c]};stalls.push(s);solids.push(s)}}
 const stands=[];{const z=ZK.stadium;stands.push({x:z.x+z.w*.18,y:z.y-4,w:z.w*.64,h:22},{x:z.x+z.w*.18,y:z.y+z.h-18,w:z.w*.64,h:22});stands.forEach(s=>solids.push(s))}
-const pillars=[mp(1160,550),mp(1160,596)].map(p=>({x:p.x-8,y:p.y-8,w:16,h:16}));pillars.forEach(p=>solids.push(p));
+// the main gate: a long white building over the road, with a wide middle opening for cars,
+// two narrow side openings for people, and a wing on each side (built from a photo of the real gate)
+const GATE=(()=>{const c=mp(1160,573);let rw=60,bd=1e9;for(const s of segs){const d=segDist(c.x,c.y,s);if(d<bd){bd=d;rw=s.w}}
+ const half=92,inner=Math.min(half-24,rw/2+22),D=36,WL=88;return{x:c.x,z:c.y,half,inner,D,WL,rw}})();
+const pillars=[-GATE.half,-GATE.inner,GATE.inner,GATE.half].map(o=>({x:GATE.x-GATE.D/2,y:GATE.z+o-5,w:GATE.D,h:10,gate:1}));pillars.forEach(p=>solids.push(p));
+const gateWings=[-1,1].map(s=>({x:GATE.x-GATE.D/2,y:s<0?GATE.z-GATE.half-GATE.WL:GATE.z+GATE.half+5,w:GATE.D,h:GATE.WL-5,gate:1}));gateWings.forEach(w=>solids.push(w));
 const FOUNT={...mp(650,497),r:18};solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r});
 
 const keep=[...Object.values(P),...Object.values(S)];
 const trees=[];
-{const avoid=[...B,...Z,...shelters,...stands];
+// fan palms in front of the gate, as in the photo
+for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
+{const avoid=[...B,...Z,...shelters,...stands,{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
  for(let i=0;i<40000&&trees.length<1500;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;
@@ -165,6 +174,6 @@ const free=(x,y,r)=>!collide({x,y},r,true);
 
 const lamps=[];
 segs.forEach((s,i)=>{const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l=Math.hypot(dx,dy);if(l<1)return;const n=Math.floor(l/260);
- for(let j=1;j<=n;j++){const t=j/(n+1),sd=(j+i)%2?1:-1,off=s.w/2+12,x=s.a.x+dx*t-dy/l*off*sd,y=s.a.y+dy*t+dx/l*off*sd;if(!onRoad(x,y,4)&&free(x,y,6))lamps.push({x,y})}});
+ for(let j=1;j<=n;j++){const t=j/(n+1),sd=(j+i)%2?1:-1,off=s.w/2+12,x=s.a.x+dx*t-dy/l*off*sd,y=s.a.y+dy*t+dx/l*off*sd;if(!onRoad(x,y,4)&&free(x,y,6)&&!(Math.abs(x-GATE.x)<GATE.D/2+16&&Math.abs(y-GATE.z)<GATE.half+GATE.WL+16))lamps.push({x,y})}});
 const marketLights=[];{const z=ZK.market;for(let x=z.x+10;x<z.x+z.w;x+=30)marketLights.push({x,y:z.y+z.h/2});const y=ZK.bushyard;for(let x=y.x+10;x<y.x+y.w;x+=30)marketLights.push({x,y:y.y+y.h/2})}
 

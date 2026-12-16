@@ -75,8 +75,10 @@ function drawBubble(o){if(!o.bub)return;ctx.font='800 12px Nunito,sans-serif';co
  ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,o.x,y+11.5)}
 function marker(x,y,col,letter,pul){const r=18+Math.sin(tNow*4)*3*pul;ctx.fillStyle=col+'44';ellipse(x,y,r+12,(r+12)*.7);ctx.strokeStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(x,y,r+12,(r+12)*.7,0,0,7);ctx.stroke();
  ctx.fillStyle=col;ellipse(x,y,16,16);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,16,0,7);ctx.stroke();label(letter,x,y+1,15)}
-function drawGate(){const a=pillars[0],b=pillars[1],x=a.x+a.w/2;ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(x-4,a.y+10,16,b.y+b.h-a.y);ctx.fillStyle='#8c6239';ctx.fillRect(x-10,a.y,20,b.y+b.h-a.y);ctx.fillStyle='#fcd116';ctx.fillRect(x-10,a.y,4,b.y+b.h-a.y);ctx.fillStyle='#ce1126';ctx.fillRect(x+6,a.y,4,b.y+b.h-a.y);
- ctx.save();ctx.translate(x,(a.y+b.y+b.h)/2);ctx.rotate(-Math.PI/2);label('MAIN GATE',0,0,12);ctx.restore()}
+function drawGate(){const g=GATE,x0=g.x-g.D/2-7,z0=g.z-g.half-g.WL-7,w=g.D+14,h=2*(g.half+g.WL)+14;ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x0+8,z0+10,w,h);
+ ctx.fillStyle='#f3efe6';ctx.fillRect(g.x-g.D/2,z0+7,g.D,h-14);ctx.fillStyle='#b5553a';ctx.fillRect(x0,z0,w,g.WL+12);ctx.fillRect(x0,z0+h-g.WL-12,w,g.WL+12);
+ ctx.fillStyle='#c4613f';ctx.fillRect(x0-4,g.z-g.half-10,w+8,2*g.half+20);ctx.strokeStyle='#8f3c26';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x,z0+16);ctx.lineTo(g.x,z0+h-16);ctx.stroke();
+ ctx.save();ctx.translate(g.x,g.z);ctx.rotate(-Math.PI/2);label('MAIN GATE',0,0,12);ctx.restore()}
 function drawShelter(s){ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(s.x+4,s.y+5,s.w,s.h);ctx.fillStyle='#2e86c1';ctx.fillRect(s.x,s.y,s.w,s.h);ctx.fillStyle='#fff';ctx.font='900 9px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('BUS',s.x+s.w/2,s.y+s.h/2)}
 function drawNote(n){if(n.t>0)return;const b=Math.sin(tNow*3+n.x)*2;ctx.fillStyle='rgba(252,209,22,.3)';ellipse(n.x,n.y,16,16);ctx.fillStyle='#2e8b57';ctx.save();ctx.translate(n.x,n.y+b);ctx.rotate(.3);ctx.fillRect(-10,-6,20,12);ctx.fillStyle='#fcd116';ctx.font='900 10px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₵',0,1);ctx.restore()}
 function drawFountain(){const{x,y,r}=FOUNT;ctx.fillStyle='#1d6fa5';ellipse(x,y,r,r);ctx.fillStyle='#bcd';ellipse(x,y,r-5,r-5);ctx.fillStyle='#4fb3e0';ellipse(x,y,r-8,r-8);ctx.fillStyle='#fff';const s=3+Math.sin(tNow*6)*1.2;ellipse(x,y,s,s)}
@@ -143,7 +145,7 @@ function render(){
  for(const v of veh)if(vis(v.x,v.y,60))drawVeh(v,v===player.veh);
  if(!player.veh)drawPerson(player,1);
  trees.forEach(t=>{if(vis(t.cx,t.cy,40))drawTree(t)});
- if(vis(pillars[0].x,pillars[0].y,120))drawGate();
+ if(vis(GATE.x,GATE.z,GATE.half+GATE.WL+40))drawGate();
  const dk=darkness();if(dk>.01)drawNight(dk);
  for(const v of veh)if(!v.npc&&v.pax&&v.kind!=='okada'&&vis(v.x,v.y,60)){ctx.fillStyle='rgba(0,0,0,.7)';rr(v.x-16,v.y-v.wid-20,32,16,8);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 11px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(v.pax+' pax',v.x,v.y-v.wid-12)}
  for(const p of peds)if(!p.hidden&&p.bub&&vis(p.x,p.y,80))drawBubble(p);
