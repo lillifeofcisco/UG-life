@@ -31,6 +31,7 @@ The game has three cameras that all show the same 3D world: behind your student 
 | `js/view3d.js` | The 3D world (three.js): sky, light, buildings, trees, vehicles, and graphics settings |
 | `js/view3d-life.js` | People in 3D, your hands in first person, inside rooms, swinging doors, benches, rain and puddles, and the three cameras |
 | `js/hud.js` | Minimap, full map and on-screen info |
+| `js/screen.js` | Landscape play on phones: full screen, turning the screen sideways, and the turn-your-phone note |
 | `js/main.js` | The game loop (loads last) |
 
 The files load in the order listed in `index.html`, and each file can use what the files before it made.

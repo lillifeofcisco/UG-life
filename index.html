@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Legon Life</title>
 <meta name="claude:search" content="Legon Life is an original open-world browser game set on a campus laid out like the University of Ghana, Legon, with a top-down view and a first-person 3D view. You walk around, hop on okadas, taxis, cars and trotros, and take on campus missions like reaching a lecture on time, a night market food run and a trotro route, earning cedis. It has a minimap, a day and night cycle, campus students and traffic, and touch controls for phones. Similar to top-down driving sandbox games.">
@@ -19,6 +21,7 @@
     <span class="pill" id="money">GH₵ <b>125.50</b></span>
     <span class="pill" id="clock">7:40 am</span>
     <button class="pill" id="viewB">Camera: behind</button>
+    <button class="pill" id="fullB">Full screen</button>
     <button class="pill" id="phoneB" aria-label="Phone">📱 Phone<span id="phBadge"></span></button>
   </div>
   <div id="stats">
@@ -50,6 +53,7 @@
 <div id="fade"></div><div id="flash"></div>
 <div id="shotUI"><button id="shotX">Back</button><button id="shutB" aria-label="Take photo"></button><span></span></div>
 <div id="phoneOv"><div id="phone"><div id="phScr"></div></div></div>
+<div class="ov" id="rotOv"><div id="rotIn"><div id="rotPh"></div><h3>Turn your phone sideways</h3><p>Legon Life plays in landscape. If it doesn't turn, switch off your phone's rotation lock.</p><button class="big" id="rotGo">Play in landscape</button><button id="rotNo">Keep playing upright</button></div></div>
 <div id="bigmap"><canvas id="bigC"></canvas></div>
 <button id="mapX">Close map</button>
 
@@ -118,6 +122,7 @@
 <script src="js/view3d.js"></script>
 <script src="js/view3d-life.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/screen.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

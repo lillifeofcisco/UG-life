@@ -48,7 +48,7 @@ function hud(){const c=clockText();if(c!==lastClock){$('clock').textContent=c;la
  if(player.act&&player.act.lbl)pr=player.act.lbl;
  const sb=$('staBar');if(sb){const mx=staminaMax(),r=clamp(st.sta/mx,0,1),show=!player.veh&&r<.99;sb.style.display=show?'block':'none';if(show){$('staFill').style.width=Math.round(r*100)+'%';$('staFill').style.background=r<.25?'#ef4444':'#facc15'}}
  if(pr!==lastPrompt){$('prompt').textContent=pr;$('prompt').style.display=pr?'block':'none';lastPrompt=pr}
- $('prompt').style.bottom=touchUI?'calc(env(safe-area-inset-bottom) + 190px)':'calc(env(safe-area-inset-bottom) + 64px)';
+ $('prompt').style.bottom=touchUI?(innerWidth>innerHeight&&innerHeight<=520?'calc(env(safe-area-inset-bottom) + 70px)':'calc(env(safe-area-inset-bottom) + 190px)'):'calc(env(safe-area-inset-bottom) + 64px)';
  const sp=$('speed');if(player.veh&&(!touchUI||view==='fp')){sp.style.display='block';sp.textContent=Math.round(Math.abs(player.veh.spd)*.22)+' km/h'}else sp.style.display='none';
  if(mis){const t=objText();if(t!==lastObj){$('objX').textContent=t;lastObj=t}const tm=fmtT(mis.t);if(tm!==lastTm){$('objT').textContent=tm;$('objT').className='tm'+(mis.t<15?' low':'');lastTm=tm}}}
 

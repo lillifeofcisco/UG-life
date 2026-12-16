@@ -178,3 +178,58 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
 #lookOv .lookBtns{position:sticky;bottom:-22px;background:#fffaf0;margin:0 -22px -22px;padding:10px 22px 16px;display:flex;gap:10px;box-shadow:0 -8px 16px rgba(255,250,240,.95)}
 #lookOv .lookBtns .big{margin:0;flex:1}
 @media (max-height:640px){#lookC{width:120px;height:194px}.lrow{font-size:12.5px}#lookOv h3{font-size:24px}}
+
+/* ---------- landscape ---------- */
+#fullB{pointer-events:auto;display:none;background:var(--panel)}
+#rotOv{z-index:40;background:#0b1220;flex-direction:column;text-align:center}
+#rotIn{max-width:340px;color:#fff}
+#rotIn h3{margin:18px 0 6px;font:800 30px/1.05 "Baloo 2",sans-serif;color:var(--gold)}
+#rotIn p{margin:0 0 6px;font-size:15px;opacity:.9}
+#rotPh{width:58px;height:100px;margin:0 auto;border:5px solid #fff;border-radius:14px;animation:turnPh 2.2s ease-in-out infinite}
+@keyframes turnPh{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rotNo{display:block;margin:14px auto 0;background:none;color:#fff;opacity:.75;text-decoration:underline;font-weight:800}
+@media(prefers-reduced-motion:reduce){#rotPh{animation:none;transform:rotate(-90deg)}}
+/* phones held sideways: short screen, so the HUD gets smaller and menus go wide */
+@media (orientation:landscape) and (max-height:520px){
+ #top{top:calc(env(safe-area-inset-top) + 6px);left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 112px);gap:5px}
+ #row{gap:6px}
+ #row .pill{padding:4px 10px;font-size:13px}#money{font-size:15px!important}
+ #menuB{width:36px;height:36px;font-size:14px}
+ #stats{display:none;width:auto;max-width:330px;padding:5px 8px;gap:2px 10px}
+ #stats.show{display:grid;grid-template-columns:1fr 1fr}
+ #stats .st{grid-template-columns:auto 1fr 26px;font-size:10.5px;gap:4px}
+ #stats span{white-space:nowrap}
+ #obj{max-width:330px;padding:5px 10px}#obj .x{font-size:14px}#obj .t{font-size:12px}#obj .tm{font-size:15px}
+ #mini{width:94px;height:94px;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);border-radius:16px}
+ #mapHint{display:none!important}
+ #holdP{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);left:50%;transform:translateX(-50%);max-width:40vw}
+ #btns{grid-template-columns:repeat(2,60px);gap:9px;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px)}
+ #btns button{width:60px;height:60px;font-size:12px}
+ #joy{width:110px;height:110px;margin:-55px 0 0 -55px}#knob{width:50px;height:50px;margin:-25px 0 0 -25px}
+ #joyHint{width:96px;height:96px;left:calc(env(safe-area-inset-left) + 22px);bottom:calc(env(safe-area-inset-bottom) + 18px)}
+ #toast{top:calc(env(safe-area-inset-top) + 108px);max-width:60vw;font-size:13px}
+ #notif,#call{top:calc(env(safe-area-inset-top) + 50px)}
+ #prompt{max-width:56vw;font-size:13px}
+ #banner{top:26%}#banner h2{font-size:clamp(30px,9vh,52px)}#banner p{font-size:16px}
+ #staBar{bottom:calc(env(safe-area-inset-bottom) + 40px)}
+ .ov{padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 12px)}
+ .card{max-width:760px;border-radius:18px}.kente{height:9px}.card .in{padding:12px 18px 16px}
+ .card h1{font-size:clamp(34px,11vh,52px)}.card h3{font-size:24px}.card p{font-size:14px;margin:6px 0}
+ .big{min-height:44px;font-size:16px;margin-top:8px;border-radius:12px}
+ #title .in{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+ #title h1,#title p,#title .tag,#title .ctl{grid-column:1}
+ #title .in>.tag{display:none}
+ #title .big{grid-column:2}#title h1{grid-row:1}#title p{grid-row:2 / span 3}#title .ctl{grid-row:5 / span 3;grid-template-columns:1fr}
+ #title #playB{grid-row:1;margin-top:4px}#title #playFpB{grid-row:2}#title #playTopB{grid-row:3}#title #resetB{grid-row:4}
+ #pauseOv .in{display:grid;grid-template-columns:1.1fr 1fr;gap:0 16px;align-items:start}
+ #pauseOv h3,#pauseOv #stCard,#pauseOv #misList{grid-column:1}#pauseOv .big{grid-column:2}
+ #pauseOv h3{grid-row:1}#pauseOv #stCard{grid-row:2 / span 5}#pauseOv #misList{grid-row:7}
+ #pauseOv #resumeB{grid-row:1;margin-top:0}#pauseOv #lookB{grid-row:2}#pauseOv #gfxB{grid-row:3}#pauseOv #quitB{grid-row:4}
+ #lookOv .card{max-width:640px}#lookC{width:120px;height:194px}#lookOv h3{font-size:22px}
+ #phone{width:min(720px,96vw);height:calc(100vh - 16px);border-radius:30px;border-width:8px}
+ .phNotch{left:8px;top:50%;transform:translateY(-50%);width:20px;height:80px}
+ .phGrid{grid-template-columns:repeat(6,1fr);gap:12px 8px;padding:10px 18px}
+ .app .ic{width:52px;height:52px}
+ .phHomeTop{padding:14px 30px 2px}.phDay{font-size:26px}
+ #rotOv{display:none!important}
+}
