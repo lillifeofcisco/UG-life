@@ -52,7 +52,7 @@ function decayH(h,sleep){
  else addSt({hun:-4.5*h,en:-(st.hun<20?6:3)*h,ac:-.3*h,rep:-.2*h,fit:-.15*h});
  if(st.hun<=0)addSt({hp:-10*h});if(st.en<=0)addSt({hp:-6*h});
  if(st.hun>40&&st.en>25)addSt({hp:(sleep?3:2)*h})}
-function passTime(m,sleep){let left=m;while(left>0){const s=Math.min(60,left);decayH(s/60,sleep);left-=s}gameMin+=m;st.min=gameMin;studentChecks();persist()}
+function passTime(m,sleep){let left=m;while(left>0){const s=Math.min(60,left);decayH(s/60,sleep);left-=s}gameMin+=m;st.min=gameMin;if(typeof chg!=='undefined'&&chg&&st.bat!==undefined)st.bat=Math.min(100,st.bat+m*.9);studentChecks();persist()}
 
 /* ---------- abilities ---------- */
 function walkMul(){let m=1;if(st.en<25)m-=.2;if(st.en<10)m-=.15;if(st.hp<40)m-=.15;if(st.hun<15)m-=.1;return Math.max(.45,m)}
@@ -72,7 +72,6 @@ const EAT={
  mall:{n:'Legon Mall food court',vendor:null,menu:[['Shawarma',50,62,4],['Pizza slice',40,45,3],['Ice cream',25,15,12],['Smoothie',30,12,16]]}};
 spot('market','eat','Eat at the Night Market',P.market,{r:95});
 spot('bush','eat','Eat at Bush Canteen',P.bush);
-spot('mall','eat','Eat at Legon Mall',P.mall);
 HALLS.forEach(k=>spot(k,'sleep',k==='commonwealth'?'Sleep in your room':'Rest at '+BK[k].s,P[k]));
 ['balme','nblock','econ','stats','jqb','maths'].forEach(k=>spot(k,'study',(k==='balme'?'Study at ':'Study at ')+BK[k].s,P[k],{exam:['jqb','nblock'].includes(k)}));
 spot('greatHall','exam','Write an exam at the Great Hall',P.greatHall);
@@ -89,12 +88,13 @@ function nearSpot(){if(player.veh||mode!=='play')return null;let best=null,bd=1e
 
 /* ---------- action cards ---------- */
 let cardOpts=[];
-function card(title,text,opts,col){$('actH').textContent=title;$('actP').textContent=text||'';$('actK').style.background=col||'var(--gold)';
- const box=$('actO');box.innerHTML='';cardOpts=opts.concat([{t:'Not now',alt:1}]);
+let cardNot=null;
+function card(title,text,opts,col,onNot){cardNot=onNot||null;$('actH').textContent=title;$('actP').textContent=text||'';$('actK').style.background=col||'var(--gold)';
+ const box=$('actO');box.innerHTML='';cardOpts=opts.concat([{t:'Not now',alt:1,fn:onNot||null}]);
  cardOpts.forEach((o,i)=>{const b=document.createElement('button');b.className='big'+(o.alt?' alt':'')+(o.dis?' dis':'');b.innerHTML='<span>'+esc((i<9&&!touchUI?(i+1)+'. ':'')+o.t)+'</span><small>'+esc(o.d||'')+'</small>';b.addEventListener('click',()=>pickOpt(i));box.appendChild(b)});
  $('actOv').classList.add('show');mode='actCard'}
-function pickOpt(i){const o=cardOpts[i];if(!o)return;if(o.dis){toast(o.why||'You can\'t do that right now');return}$('actOv').classList.remove('show');mode='play';if(o.fn)o.fn();renderMoney()}
-function closeCard(){$('actOv').classList.remove('show');mode='play'}
+function pickOpt(i){const o=cardOpts[i];if(!o)return;if(o.dis){toast(o.why||'You can\'t do that right now');return}$('actOv').classList.remove('show');mode='play';cardNot=null;if(o.fn)o.fn();renderMoney()}
+function closeCard(){$('actOv').classList.remove('show');mode='play';const f=cardNot;cardNot=null;if(f)f()}
 function pay(n,label){if(save.money<n-1e-9){toast('Not enough MoMo. You have '+fmtM(save.money));return false}cash(-n,null,label);return true}
 
 function useSpot(s){
@@ -117,9 +117,7 @@ function eatCard(k){const E=EAT[k],v0=E.vendor&&vend(E.vendor),v=v0&&!(v0.p&&v0.
  else opts.push({t:'Watch a movie  '+fmtM(45),d:'2 hours · +4 reputation, +6 energy',fn:()=>{if(pay(45,'Movie at Legon Mall')){passTime(120);addSt({rep:4,en:6});toast('Nice film. You feel rested')}}});
  if(ev&&ev.k===k)opts.unshift({t:ev.n,d:'1 hour · free · +9 reputation',fn:()=>{passTime(60);addSt({rep:9,en:-6});toast('You owned the dance floor. Reputation up');if(typeof meetCheck==='function')meetCheck(k)}});
  card(E.n,(v?v.n+' is serving. ':'')+'You have '+fmtM(save.money)+'. Hunger '+Math.round(st.hun)+'%.',opts,'#f59e0b')}
-function buy(k,n,p,h,e){if(!pay(p,n+' at '+EAT[k].n))return;passTime(15);addSt({hun:h,en:e||0});const v=EAT[k].vendor;
- if(v){st.rel[v]=cl((st.rel[v]||30)+1);if((st.rel[v]||0)>=70&&Math.random()<.35){addSt({hun:6});toast(vend(v).n+' added extra for free. "My best customer!"');return}}
- toast('You ate '+n.toLowerCase()+'. Hunger '+Math.round(st.hun)+'%')}
+// buy() lives in interact.js: you pay, take the food, then eat it or bag it
 function haggle(k,n,p,h,e){const V=vend(EAT[k].vendor),vk=EAT[k].vendor,hg=st.hag[vk]&&st.hag[vk].d===dayN()?st.hag[vk]:(st.hag[vk]={d:dayN(),f:0});
  if(hg.f>=3)return card(V.n,'"You again? No more haggling today. '+fmtM(p)+', fixed."',[{t:'Pay '+fmtM(p),fn:()=>buy(k,n,p,h,e)}],'#f59e0b');
  const off=c=>Math.round(p*(1-c)*2)/2;
@@ -201,7 +199,7 @@ function studentChecks(){
   if(gameMin>=l.at+l.lec.late){st.att[l.key]='n';addSt({ac:l.lec.miss});toast('You missed '+l.code+'. Academic '+Math.round(st.ac)+'%')}}
  if(wday()===1&&tod()>=7*60&&st.allow!==d){st.allow=d;cash(100,null,'Allowance from Mum');msg('Mum','I have sent your feeding money for the week, GH₵100. Don\'t spend it all on Indomie.')}
  if(st.hp<=0)faint()}
-function faint(){const bill=Math.min(save.money,40);fade(()=>{if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
+function faint(){const bill=Math.min(save.money,40);fade(()=>{if(player.pose)standUp();player.ins=null;player.act=null;if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
  const h=P.hospital;player.x=h.x;player.y=h.y;collide(player,8);passTime(180,true);st.hp=60;addSt({hun:Math.max(0,40-st.hun),en:Math.max(0,40-st.en)});if(bill>0)cash(-bill,null,'Hospital bill');
  banner('You fainted','You woke up at UG Hospital'+(bill>0?' · bill '+fmtM(bill):''),1);msg('Mum','The hospital called me! Please eat well and sleep. Your health comes first.')})}
 

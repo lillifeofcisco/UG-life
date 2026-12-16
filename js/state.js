@@ -9,7 +9,9 @@ let mode='title',mis=null,gameMin=7*60+40,cx=player.x,cy=player.y,zoom=1,shake=0
 const floats=[];
 const keys={},held={run:false},joy={on:false,id:null,ox:0,oy:0,x:0,y:0,m:0};
 const look={on:false,id:null,lx:0,ly:0,yaw:0,pitch:0};
-let view='top';
+let view='tp';
+// third-person camera: which way it looks, how far up, and how far back
+const cam3={yaw:-Math.PI/2,pitch:.3,dist:64,drag:0,idle:0};
 
 /* ---------- audio ---------- */
 let ac=null;

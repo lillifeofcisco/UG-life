@@ -11,18 +11,29 @@ const notes=[];
 function placeNote(n){for(let k=0;k<60;k++){const x=R(80,W-80),y=R(80,H-80);if(free(x,y,14)){n.x=x;n.y=y;n.t=0;return}}}
 
 
-function footUpdate(dt){const k=kb(),run=(keys.shift||held.run)&&canRun(),sp=(run?245*runMul():140)*walkMul();let moved=false;
- if(view==='fp'){let f=0,t=0;if(k.x||k.y){f=-k.y;t=k.x}else if(joy.on&&joy.m>.12){f=-joy.y;t=joy.x}
-  player.a+=t*2.4*dt;if(Math.abs(f)>.05){moved=true;player.x+=Math.cos(player.a)*f*sp*dt;player.y+=Math.sin(player.a)*f*sp*dt;player.step+=dt*sp*Math.abs(f)*.11}}
- else{let mx2=0,my2=0;
-  if(k.x||k.y){const l=Math.hypot(k.x,k.y);mx2=k.x/l;my2=k.y/l}else if(joy.on&&joy.m>.12){mx2=joy.x;my2=joy.y}
-  const m=Math.hypot(mx2,my2);
-  if(m){moved=true;player.x+=mx2*sp*dt;player.y+=my2*sp*dt;player.a=Math.atan2(my2,mx2);player.step+=dt*sp*m*.11}}
- if(run&&moved)player.ran=true;
- pushOffVeh(player,8);collide(player,8)}
+function footUpdate(dt){const k=kb();let dx=0,dy=0,mag=0;
+ // what you're doing with your hands or body (opening a door, eating, sitting) holds you still
+ if(player.act&&player.act.lock){footPhysics(dt,0,0,0,false);if(player.ins)inCollide(player,8);else collide(player,8);return}
+ const vm=v3==='ready'?view:'top';
+ if(vm==='fp'){let f=0,t=0;if(k.x||k.y){f=-k.y;t=k.x}else if(joy.on&&joy.m>.12){f=-joy.y;t=joy.x}
+  player.a+=t*2.4*dt;if(Math.abs(f)>.05){dx=Math.cos(player.a)*Math.sign(f);dy=Math.sin(player.a)*Math.sign(f);mag=Math.min(1,Math.abs(f))}}
+ else{let ix=0,iy=0;if(k.x||k.y){const l=Math.hypot(k.x,k.y);ix=k.x/l;iy=k.y/l}else if(joy.on&&joy.m>.12){ix=joy.x;iy=joy.y}
+  const m=Math.min(1,Math.hypot(ix,iy));
+  if(m>.05){if(vm==='tp'){const ya=cam3.yaw,fx=Math.cos(ya),fy=Math.sin(ya);dx=fx*-iy+-fy*ix;dy=fy*-iy+fx*ix}else{dx=ix;dy=iy}
+   const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;mag=m;
+   // turn toward where you're going, quickly but not instantly
+   const want=Math.atan2(dy,dx),df=angDiff(want,player.a);player.a+=clamp(df,-dt*9,dt*9)}}
+ if(mag>0&&player.pose){standUp()}
+ if(player.pose){footPhysics(dt,0,0,0,false);return}
+ const run=(keys.shift||held.run)&&canRun()&&!player.puffT&&(st.sta===undefined||st.sta>1);
+ footPhysics(dt,dx,dy,mag,run);
+ pushOffVeh(player,8);const hb=player.ins?inCollide(player,8):collide(player,8);if(hb){const sp=Math.hypot(player.vx,player.vy);if(sp>200&&!player.bonkT){player.bonkT=.8;shake=4;sfx.bump();player.hurtT=.6;say(player,'Ouch!',1);player.vx*=-.25;player.vy*=-.25}}
+ if(player.bonkT)player.bonkT=Math.max(0,player.bonkT-dt)}
 
 function pedUpdate(p,dt){if(p.hidden)return;if(specialPed(p,dt)){p.cool-=dt;return}p.cool-=dt;if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
  if(p.state==='fallen'){p.t-=dt;if(p.t<=0){p.state='idle';p.t=1}return}
+ if(pedSit(p,dt))return;
+ if(p.act&&p.act.d<1e8){p.act.t+=dt;if(p.act.t>=p.act.d)p.act=null}
  const pv=player.veh;
  if(pv&&Math.abs(pv.spd)>55){const dx=p.x-pv.x,dy=p.y-pv.y,d=Math.hypot(dx,dy);
   if(d<pv.len*.42+7){if(p.cool<=0){p.state='fallen';p.t=2.2;say(p,pick(['Ah! My jollof!','Ei! My phone!','Ow, chale!','My slides!']),2);cash(-5,'You paid '+fmtM(5)+' to say sorry'+(p.name&&p.mem&&p.mem.met?' to '+p.name:''),'Sorry money');if(p.mem){p.mem.hit=(p.mem.hit||0)+1;p.rel=Math.max(0,(p.rel||30)-15)}addSt({rep:-4,hp:0});p.cool=5;shake=5}else{p.x+=dx/d*12;p.y+=dy/d*12}return}

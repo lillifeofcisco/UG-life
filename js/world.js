@@ -15,14 +15,20 @@ NPCK.forEach((k,i)=>{let n=(i*37+11)%nodes.length;if(!nodes[n].adj.length)n=0;co
 for(let i=0;i<22;i++){const n={x:0,y:0,t:0};placeNote(n);notes.push(n)}
 spawnPeople();npcTick(0,true);
 
+// keep a body's skeleton moving: expression, then the pose for this frame
+function animate(o,dt,mood){if(!o.look){if(o===player)playerLook();else ensureLook(o)}const D=o._dims||(o._dims=dimsOf(o.look));o.expr=mood;animBody(o,dt);o.anim.hipY=D.hipY}
 function update(dt){tNow+=dt;
- for(const v of veh)if(v.npc)npcUpdate(v,dt);else if(v.bub){v.bub.t-=dt;if(v.bub.t<=0)v.bub=null}
+ for(const v of veh){if(v.npc)npcUpdate(v,dt);else if(v.bub){v.bub.t-=dt;if(v.bub.t<=0)v.bub=null}suspUpdate(v,dt)}
  const o=player.veh||player;
- for(const p of peds){if(Math.abs(p.x-o.x)<1500&&Math.abs(p.y-o.y)<1200)pedUpdate(p,dt)}
- if(mode!=='play')return;
+ for(const p of peds){if(Math.abs(p.x-o.x)<1500&&Math.abs(p.y-o.y)<1200){pedUpdate(p,dt);if(!p.hidden&&Math.abs(p.x-o.x)<700&&Math.abs(p.y-o.y)<700){pedAware(p,dt);animate(p,dt,pedMood(p))}}}
+ weatherUpdate(dt);fxUpdate(dt);
+ if(player.ins)for(const q of IN[player.ins.t].people)animate(q,dt,q.happyT>0?'happy':q.visit?'talk':'neutral');
+ if(mode!=='play'){if(!player.veh)animate(player,dt,playerMood());return}
  gameMin+=dt;
- if(player.veh){driveUpdate(player.veh,dt);player.x=player.veh.x;player.y=player.veh.y}else footUpdate(dt);
- if(!look.on&&player.veh){look.yaw*=Math.max(0,1-3*dt);look.pitch*=Math.max(0,1-2*dt)}
+ if(player.veh){driveUpdate(player.veh,dt);player.x=player.veh.x;player.y=player.veh.y}else{footUpdate(dt);bumpPeds(dt)}
+ interactTick(dt);if(player.hurtT>0)player.hurtT-=dt;if(player.happyT>0)player.happyT-=dt;
+ if(!player.veh)animate(player,dt,playerMood());
+ if(!look.on&&player.veh&&view==='fp'){look.yaw*=Math.max(0,1-3*dt);look.pitch*=Math.max(0,1-2*dt)}
  if(player.bub){player.bub.t-=dt;if(player.bub.t<=0)player.bub=null}
  for(const n of notes){if(n.t>0){n.t-=dt;if(n.t<=0)placeNote(n);continue}if(Math.hypot(n.x-o.x,n.y-o.y)<26){cash(2,null,'Found money on the ground');n.t=45;n.x=-999}}
  if(mis)misUpdate(dt);

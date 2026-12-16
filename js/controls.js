@@ -5,6 +5,7 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowd
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.run=false});
 function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();return}
+ if(mode==='look'){if(k==='escape'||k==='enter')lookDone();return}
  if(mode==='actCard'){if(/^[1-9]$/.test(k))pickOpt(+k-1);else if(k==='escape')closeCard();return}
  if(mode==='phone'){if(k==='escape'||k==='backspace')phBack();else if(k==='q')closePhone();return}
  if(photoOn){if(k===' '||k==='enter'||k==='f')snap();else if(k==='escape'||k==='q')cameraOff();return}
@@ -12,14 +13,18 @@ function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();retur
  if(mode==='misCard'){if(k==='enter'||k==='f'){$('goB').click()}else if(k==='escape')$('noB').click();return}
  if(mode==='title'){if(k==='enter')$('playB').click();return}
  if(mode==='pause'){if(k==='escape'||k==='p')resume();return}
- if(k==='e')enterExit();else if(k==='f'||k==='enter')tryStart();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='q')openPhone();else if(k==='escape'||k==='p')openPause()}
+ if(k==='e')useE();else if(k===' '&&!player.veh)tryJump();else if(k==='b')bagCard();else if(k==='f'||k==='enter')tryStart();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='q')openPhone();else if(k==='escape'||k==='p')openPause()}
+// E (or the GET IN button): get in or out, or do whatever is in front of you
+function useE(){if(mode!=='play'||busy())return;if(player.veh)return enterExit();const a=interactNow(),nv=player.ins?null:nearVeh();if(a&&!(nv&&dist(nv,player)<40))return a.fn();if(player.pose)return standUp();enterExit()}
+const v3on=()=>v3==='ready';
 function kb(){let x=0,y=0;if(keys.a||keys.arrowleft)x--;if(keys.d||keys.arrowright)x++;if(keys.w||keys.arrowup)y--;if(keys.s||keys.arrowdown)y++;return{x,y}}
 cv.addEventListener('pointerdown',e=>{audio();if(mode!=='play')return;
- if(view==='fp'&&!look.on&&(e.pointerType==='mouse'||e.clientX>vw*.45)){look.on=true;look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY;return}
+ if((view==='fp'||view==='tp')&&v3on()&&!look.on&&(e.pointerType==='mouse'||e.clientX>vw*.45)){look.on=true;look.id=e.pointerId;look.lx=e.clientX;look.ly=e.clientY;return}
  if(joy.on)return;if(e.clientX>vw*.6&&e.pointerType!=='mouse')return;
  joy.on=true;joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=joy.m=0;const j=$('joy');j.style.left=e.clientX+'px';j.style.top=e.clientY+'px';j.style.display='block';$('knob').style.transform='';$('joyHint').style.display='none'});
 addEventListener('pointermove',e=>{
  if(look.on&&e.pointerId===look.id){const dx=e.clientX-look.lx,dy=e.clientY-look.ly;look.lx=e.clientX;look.ly=e.clientY;
+  if(view==='tp'){cam3.yaw+=dx*.006;cam3.pitch=clamp(cam3.pitch+dy*.004,-.05,1.1);cam3.idle=0;return}
   if(player.veh)look.yaw=clamp(look.yaw+dx*.006,-2.2,2.2);else player.a+=dx*.006;look.pitch=clamp(look.pitch-dy*.005,-.7,.6);return}
  if(!joy.on||e.pointerId!==joy.id)return;let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const d=Math.hypot(dx,dy),M=55;if(d>M){dx*=M/d;dy*=M/d}
  joy.x=dx/M;joy.y=dy/M;joy.m=Math.min(d/M,1);$('knob').style.transform=`translate(${dx}px,${dy}px)`});
@@ -30,9 +35,13 @@ addEventListener('touchstart',()=>{if(!touchUI){touchUI=true;showTouch()}},{pass
 function showTouch(){if(!touchUI||mode!=='play')return;$('btns').style.display='grid';$('joyHint').style.display=joy.on?'none':'flex';$('mapHint').style.display='none'}
 function hold(id,on,off){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}on&&on()});
  const up=()=>{b.classList.remove('on');off&&off()};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
-hold('bEnter',()=>enterExit());hold('bAct',()=>tryStart());hold('bHorn',()=>honk());hold('bRun',()=>{held.run=true},()=>{held.run=false});
+hold('bEnter',()=>useE());hold('bAct',()=>{if(!busy())tryStart()});hold('bHorn',()=>{if(player.veh)honk();else tryJump()});hold('bRun',()=>{held.run=true},()=>{held.run=false});
 $('menuB').addEventListener('click',()=>{audio();if(mode==='play')openPause()});
 $('viewB').addEventListener('click',()=>{audio();if(mode==='play')toggleView()});
 $('mini').addEventListener('click',()=>{if(mode==='play')toggleMap()});
 $('bigmap').addEventListener('click',()=>toggleMap());$('mapX').addEventListener('click',()=>toggleMap());
 
+$('holdP').addEventListener('click',()=>{audio();if(mode==='play')bagCard()});
+$('lookB').addEventListener('click',()=>{audio();$('pauseOv').classList.remove('show');openLook(()=>openPause())});
+// mouse wheel or pinch distance for the camera behind you
+addEventListener('wheel',e=>{if(mode==='play'&&view==='tp'){cam3.dist=clamp(cam3.dist+e.deltaY*.05,34,140)}},{passive:true});

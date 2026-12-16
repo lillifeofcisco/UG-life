@@ -12,8 +12,8 @@ const mini=$('mini'),mctx=mini.getContext('2d');
 function sizeMini(){const s=mini.clientWidth||136;mini.width=s*dpr;mini.height=s*dpr}
 function mDot(g,x,y,r,col,str){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(str){g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}}
 function drawArrow(g,x,y,a,s){g.save();g.translate(x,y);g.rotate(a);g.fillStyle='#fff';g.strokeStyle='#111';g.lineWidth=2;g.beginPath();g.moveTo(s,0);g.lineTo(-s*.7,-s*.7);g.lineTo(-s*.3,0);g.lineTo(-s*.7,s*.7);g.closePath();g.fill();g.stroke();g.restore()}
-function headA(){return player.veh?player.veh.a+(view==='fp'?look.yaw:0):player.a}
-function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.veh||player;mctx.setTransform(dpr,0,0,dpr,0,0);mctx.fillStyle='#2b4d27';mctx.fillRect(0,0,S2,S2);
+function headA(){return player.veh?player.veh.a+(view==='fp'?look.yaw:0):player.ins?-Math.PI/2:player.a}
+function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.ins?{x:player.ins.door.ox,y:player.ins.door.oy}:(player.veh||player);mctx.setTransform(dpr,0,0,dpr,0,0);mctx.fillStyle='#2b4d27';mctx.fillRect(0,0,S2,S2);
  mctx.drawImage(mapC,h-o.x*MS,h-o.y*MS);
  const pt=(x,y)=>({x:clamp(h+(x-o.x)*MS,6,S2-6),y:clamp(h+(y-o.y)*MS,6,S2-6)});
  if(!mis)MIS.forEach(m=>{const p=pt(m.at.x,m.at.y);mDot(mctx,p.x,p.y,5,done.has(m.id)?'#6b7280':m.col,1)});
@@ -40,10 +40,13 @@ function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);cons
 let lastPrompt='',lastClock='',lastObj='',lastTm='';
 function hud(){const c=clockText();if(c!==lastClock){$('clock').textContent=c;lastClock=c}
  if(mode!=='play'){return}
- studentHud();let pr='';const v=player.veh?null:nearVeh(),m=nearMission(),spt=m?null:nearSpot(),tp=m||spt?null:talkPed();
- if(touchUI){$('bEnter').textContent=player.veh?'GET OUT':'GET IN';$('bEnter').style.visibility=(player.veh||v)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':'RUN';
-  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap TALK: '+tp.label;else if(v)pr='Tap GET IN for the '+NAMES[v.kind]}
- else{const a=[];if(v)a.push('E: get in the '+NAMES[v.kind]);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);pr=a.join('  ·  ')}
+ studentHud();let pr='';const it=player.veh?null:interactNow(),v=player.veh||player.ins?null:nearVeh(),m=player.ins?null:nearMission(),spt=m||player.ins?null:nearSpot(),tp=m||spt||player.ins?null:talkPed();
+ const useV=v&&(!it||dist(player,v)<40);
+ if(touchUI){const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':'RUN';
+  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap TALK: '+tp.label;else if(useV)pr='Tap GET IN for the '+NAMES[v.kind];else if(it)pr='Tap '+it.b+': '+it.l}
+ else{const a=[];if(useV)a.push('E: get in the '+NAMES[v.kind]);else if(it)a.push('E: '+it.l);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);pr=a.join('  ·  ')}
+ if(player.act&&player.act.lbl)pr=player.act.lbl;
+ const sb=$('staBar');if(sb){const mx=staminaMax(),r=clamp(st.sta/mx,0,1),show=!player.veh&&r<.99;sb.style.display=show?'block':'none';if(show){$('staFill').style.width=Math.round(r*100)+'%';$('staFill').style.background=r<.25?'#ef4444':'#facc15'}}
  if(pr!==lastPrompt){$('prompt').textContent=pr;$('prompt').style.display=pr?'block':'none';lastPrompt=pr}
  $('prompt').style.bottom=touchUI?'calc(env(safe-area-inset-bottom) + 190px)':'calc(env(safe-area-inset-bottom) + 64px)';
  const sp=$('speed');if(player.veh&&(!touchUI||view==='fp')){sp.style.display='block';sp.textContent=Math.round(Math.abs(player.veh.spd)*.22)+' km/h'}else sp.style.display='none';

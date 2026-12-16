@@ -4,12 +4,12 @@
 /* ---------- actions ---------- */
 function nearVeh(){let best=null,bd=1e9;for(const v of veh){if(v.npc)continue;const d=dist(v,player);if(d<v.len/2+30&&d<bd){bd=d;best=v}}return best}
 function nearMission(){if(mis)return null;const o=player.veh||player;return MIS.find(m=>dist(o,m.at)<(player.veh?60:42))||null}
-function enterExit(){if(mode!=='play')return;
+function enterExit(){if(mode!=='play'||busy()||player.ins)return;if(player.pose)standUp();
  if(player.veh){const v=player.veh,ca=Math.cos(v.a),sa=Math.sin(v.a),off=v.wid/2+14;
   const tries=[[sa,-ca],[-sa,ca],[-ca*1.4,-sa*1.4],[ca*1.4,sa*1.4]];
   for(const[tx,ty]of tries){const x=v.x+tx*off,y=v.y+ty*off;if(free(x,y,8)){player.x=x;player.y=y;player.veh=null;player.a=v.a;v.spd=0;look.yaw=0;return}}
   toast('No room to get out here');return}
- const v=nearVeh();if(v){player.veh=v;v.spd=0;look.yaw=0;toast('You hopped on the '+NAMES[v.kind])}}
+ const v=nearVeh();if(v){player.veh=v;v.spd=0;look.yaw=0;player.vx=player.vy=0;player.z=0;player.hold=null;cam3.yaw=v.a;toast('You hopped on the '+NAMES[v.kind])}}
 function honk(){if(mode!=='play'||photoOn)return;sfx.horn();const o=player.veh||player;say(o,'Peep peep!',0.8);
  const a=player.veh?player.veh.a:player.a,ca=Math.cos(a),sa=Math.sin(a);
  for(const p of peds){if(p.hidden||p.fixed)continue;const dx=p.x-o.x,dy=p.y-o.y,f=dx*ca+dy*sa,l=-dx*sa+dy*ca;if(f>-20&&f<190&&Math.abs(l)<90&&p.state!=='fallen'){p.state='flee';p.t=.6;if(p.rel!==undefined&&!player.veh)p.rel=Math.max(0,p.rel-2);const s=l>=0?1:-1;p.fx=-sa*s;p.fy=ca*s;if(Math.random()<.5&&p.cool<=0){say(p,pick(DODGE),1.3);p.cool=2}}}}
@@ -55,9 +55,11 @@ $('resumeB').addEventListener('click',resume);
 $('gfxB').addEventListener('click',()=>{setGfx(gfx==='high'?'low':'high');toast(gfx==='high'?'High graphics: shadows, bushes and clouds on':'Low graphics: faster on older phones')});
 $('quitB').addEventListener('click',()=>{if(mis){toast('Mission dropped');endMis()}resume()});
 if(save.st&&(save.st.min!==ST0.min||done.size)||done.size){$('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block'}
-function startPlay(fp){audio();$('title').classList.remove('show');mode='play';$('stats').classList.add('show');$('phoneB').style.display='inline-block';lastStats='';npcTick(0,true);phoneBadge();showTouch();renderMoney();$('viewB').style.display='inline-block';
- if(fp)setView('fp');else toast(touchUI?'Walk to the blue marker and tap START':'Walk to the blue marker and press F')}
-$('playB').addEventListener('click',()=>startPlay(false));
-$('playFpB').addEventListener('click',()=>startPlay(true));
+function startPlay(v){audio();if(!save.lookSet){$('title').classList.remove('show');openLook(()=>startPlay(v));return}
+ $('title').classList.remove('show');mode='play';$('stats').classList.add('show');$('phoneB').style.display='inline-block';lastStats='';npcTick(0,true);phoneBadge();showTouch();renderMoney();$('viewB').style.display='inline-block';
+ setView(v||'tp');toast(touchUI?'Walk to the blue marker and tap START. Drag the right side to look around.':'Walk to the blue marker and press F. E opens doors, sits and uses things. Space jumps.')}
+$('playB').addEventListener('click',()=>startPlay('tp'));
+$('playFpB').addEventListener('click',()=>startPlay('fp'));
+$('playTopB').addEventListener('click',()=>startPlay('top'));
 $('resetB').addEventListener('click',()=>{try{localStorage.removeItem('legonlife1')}catch(e){}location.reload()});
 

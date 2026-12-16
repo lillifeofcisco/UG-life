@@ -17,7 +17,7 @@
     <button id="menuB" aria-label="Menu">II</button>
     <span class="pill" id="money">GH₵ <b>125.50</b></span>
     <span class="pill" id="clock">7:40 am</span>
-    <button class="pill" id="viewB">First person</button>
+    <button class="pill" id="viewB">Camera: behind</button>
     <button class="pill" id="phoneB" aria-label="Phone">📱 Phone<span id="phBadge"></span></button>
   </div>
   <div id="stats">
@@ -31,6 +31,8 @@
 <canvas id="mini" aria-label="Minimap, tap for the full map"></canvas>
 <div id="mapHint">Tap map to open</div>
 <div class="pill" id="speed">0 km/h</div>
+<div id="staBar"><i id="staFill"></i></div>
+<div id="holdP"></div>
 <div class="pill" id="prompt"></div>
 <div class="pill" id="toast"></div>
 <div id="banner"><h2 id="banH"></h2><p id="banP"></p></div>
@@ -53,14 +55,22 @@
 <div class="ov show" id="title"><div class="card"><div class="kente"></div><div class="in">
   <h1>Legon <span>Life</span></h1>
   <p>Live a student's life at Legon. Keep your health, hunger and energy up, attend lectures, pass your exams and keep your GPA high, earn MoMo, and make friends who remember how you treat them. Oversleep in Commonwealth, borrow an okada, run the trotro route from the Main Gate and make it to your exam before the lecturer locks the door. The halls, Balme, JQB, the Night Market and the N4 sit where they are on the real Legon campus.</p>
-  <span class="tag">Real Legon map</span><span class="tag">First-person view</span><span class="tag">Student survival</span><span class="tag">Smartphone</span><span class="tag">People with routines</span><span class="tag">Missions</span><span class="tag">Trotro, taxi, okada, car</span>
-  <button class="big" id="playB">Play</button>
+  <span class="tag">Real Legon map</span><span class="tag">3 camera views</span><span class="tag">Make your own student</span><span class="tag">Rain and wind</span><span class="tag">Student survival</span><span class="tag">Smartphone</span><span class="tag">People with routines</span><span class="tag">Missions</span><span class="tag">Trotro, taxi, okada, car</span>
+  <button class="big" id="playB">Play (camera behind you)</button>
   <button class="big alt" id="playFpB">Play in first person</button>
+  <button class="big alt" id="playTopB">Play in top view</button>
   <button class="big alt" id="resetB" style="display:none">Start over (new student)</button>
   <div class="ctl">
-    <div><b>On a phone</b>Drag on the left side to walk or steer. In first person, drag the right side to look around. GET IN to hop on, RUN to sprint (it brakes when driving). The red button starts missions, uses places (eat, sleep, study) and talks to people. Tap Phone for your apps.</div>
-    <div><b>On a keyboard</b>WASD or arrows to move (A and D turn in first person), drag the mouse to look, Shift to run, E to get in or out, F to start a mission, use a place or talk to someone, Q for your phone, Space to brake, H to honk, M for the map, V to switch view.</div>
+    <div><b>On a phone</b>Drag on the left side to walk or steer, and drag the right side to turn the camera. Hold RUN to sprint (it brakes when driving) and watch your stamina. JUMP jumps (it honks in a vehicle). The blue button opens doors, sits, buys, charges your phone, knocks and gets you in or out of rides. The red button starts missions, uses places and talks to people. Tap your bag to eat, drink or use what you carry.</div>
+    <div><b>On a keyboard</b>WASD or arrows to move, drag the mouse to turn the camera and scroll to zoom, Shift to run, Space to jump (it brakes when driving), E to open doors, sit, buy, charge, knock or get in and out, F to start a mission, use a place or talk, B for your bag, Q for your phone, H to honk, M for the map, V to switch between behind, eyes and above.</div>
   </div>
+</div></div></div>
+
+<div class="ov" id="lookOv"><div class="card"><div class="kente"></div><div class="in">
+  <h3>Create your student</h3>
+  <div id="lookBox"><canvas id="lookC" width="260" height="420" aria-label="Your student"></canvas><div id="lookRows"></div></div>
+  <button class="big" id="lookDone">Done</button>
+  <button class="big alt" id="lookRand">Surprise me</button>
 </div></div></div>
 
 <div class="ov" id="pauseOv"><div class="card"><div class="kente"></div><div class="in">
@@ -68,6 +78,7 @@
   <div id="stCard"></div>
   <ul class="list" id="misList"></ul>
   <button class="big" id="resumeB">Resume</button>
+  <button class="big alt" id="lookB">Change your look</button>
   <button class="big alt" id="gfxB">Graphics: High</button>
   <button class="big red" id="quitB" style="display:none">Quit this mission</button>
 </div></div></div>
@@ -93,14 +104,18 @@
 <script src="js/people.js"></script>
 <script src="js/missions.js"></script>
 <script src="js/state.js"></script>
+<script src="js/body.js"></script>
+<script src="js/physics.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/actions.js"></script>
 <script src="js/student.js"></script>
 <script src="js/npc.js"></script>
 <script src="js/phone.js"></script>
+<script src="js/interact.js"></script>
 <script src="js/world.js"></script>
 <script src="js/draw2d.js"></script>
 <script src="js/view3d.js"></script>
+<script src="js/view3d-life.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/main.js"></script>
 </body>

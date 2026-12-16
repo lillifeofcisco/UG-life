@@ -18,30 +18,22 @@ const NPCC={taxi:['#c0392b','#2c3e50','#7f8c8d','#1e5f8c'],trotro:['#f4f1ea'],ca
 function laneOff(w){return w/4+3}
 
 
-function driveUpdate(v,dt){let thr=0,steer=0;const k=kb();
+function driveUpdate(v,dt){let thr=0,steer=0;const k=kb(),chase=v3==='ready'&&(view==='fp'||view==='tp');
  if(k.x||k.y){thr=-k.y;steer=k.x}
- else if(joy.on&&joy.m>.2){if(view==='fp'){steer=clamp(joy.x*1.3,-1,1);thr=clamp(-joy.y*1.3,-1,1);if(Math.abs(thr)<.15)thr=0}
+ else if(joy.on&&joy.m>.2){if(chase){steer=clamp(joy.x*1.3,-1,1);thr=clamp(-joy.y*1.3,-1,1);if(Math.abs(thr)<.15)thr=0}
   else{const df=angDiff(Math.atan2(joy.y,joy.x),v.a);steer=clamp(df*2.2,-1,1);thr=joy.m*(Math.abs(df)>1.7?.35:1)}}
- const off=!onRoad(v.x,v.y),max=v.max*(off?(v.kind==='okada'?.8:.58):1)*driveMul();
- if(keys[' ']){if(Math.abs(v.spd)>10)v.spd-=Math.sign(v.spd)*750*dt;else v.spd=0}
- else if(held.run){if(v.spd>15)v.spd-=750*dt;else{v.spd=Math.max(v.spd-v.acc*.7*dt,-v.max*.3);if(view==='top'&&joy.on&&joy.m>.2){steer=-steer}}}
- else if(thr>0)v.spd+=(v.spd<0?v.acc*2.5:v.acc)*thr*dt;
- else if(thr<0)v.spd+=(v.spd>0?-v.acc*2.5:-v.acc*.7)*-thr*dt;
- else v.spd-=v.spd*1.2*dt;
- if(v.spd>max)v.spd=Math.max(max,v.spd-500*dt);if(v.spd<-v.max*.3)v.spd=-v.max*.3;
- let tf=clamp(Math.abs(v.spd)/110,0,1)*Math.sign(v.spd);if(thr>0&&Math.abs(v.spd)<50)tf=Math.max(tf,.45);
- v.a+=steer*v.turn*tf*dt*(1-.3*Math.min(Math.abs(v.spd)/v.max,1));
- v.x+=Math.cos(v.a)*v.spd*dt;v.y+=Math.sin(v.a)*v.spd*dt;
- const before=Math.abs(v.spd);
- if(vehCollide(v)){if(before>180){shake=Math.min(12,before/35);sfx.bump();hurt(before)}v.spd*=-.25}
+ let brake=!!keys[' '];
+ if(!brake&&held.run){if(v.spd>15)brake=true;else{thr=-1;if(!chase&&joy.on&&joy.m>.2)steer=-steer}}
+ const ox=v.x,oy=v.y;drivePhysics(v,dt,thr,steer,brake,brake&&!!keys[' ']&&Math.abs(steer)>.5);
+ const bx=v.x,by=v.y;if(vehCollide(v)){crashWall(v,bx,by)}
  for(const o of veh){if(o===v)continue;const dx=v.x-o.x,dy=v.y-o.y,d=Math.hypot(dx,dy),m=v.len*.36+o.len*.36;
-  if(d<m&&d>.01){const p=m-d;v.x+=dx/d*p*(o.npc?1:.6);v.y+=dy/d*p*(o.npc?1:.6);if(!o.npc){o.x-=dx/d*p*.4;o.y-=dy/d*p*.4;vehCollide(o)}
-   if(Math.abs(v.spd)>130){shake=Math.min(10,Math.abs(v.spd)/40);sfx.bump();hurt(Math.abs(v.spd));if(o.npc&&!o.bub)say(o,pick(['Chale!','Herh, my car!','Massa, take time!','Who taught you?']),1.6)}v.spd*=.5;vehCollide(v)}}}
+  if(d<m&&d>.01){const p=m-d;v.x+=dx/d*p*(o.npc?.75:.6);v.y+=dy/d*p*(o.npc?.75:.6);o.x-=dx/d*p*(o.npc?.25:.4);o.y-=dy/d*p*(o.npc?.25:.4);vehCollide(o);
+   const imp=crashVeh(v,o);if(imp>130){hurt(imp+40);if(o.npc&&!o.bub)say(o,pick(['Chale!','Herh, my car!','Massa, take time!','Who taught you?']),1.6)}vehCollide(v)}}}
 function vehCollide(v){const ca=Math.cos(v.a),sa=Math.sin(v.a),off=v.len*.27,r=v.wid*.6;let hit=0;
  for(const s of[-1,1]){const bx=v.x+ca*off*s,by=v.y+sa*off*s,o={x:bx,y:by};const h=collide(o,r);if(h){v.x+=o.x-bx;v.y+=o.y-by;hit+=h}}return hit}
 
 function pushOffVeh(p,r){for(const v of veh){const dx=p.x-v.x,dy=p.y-v.y,d=Math.hypot(dx,dy),m=r+v.len*.34;if(d<m&&d>.01){p.x+=dx/d*(m-d);p.y+=dy/d*(m-d)}}}
-function npcUpdate(v,dt){const A=nodes[v.from],Bn=nodes[v.to];let dx=Bn.x-A.x,dy=Bn.y-A.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+function npcUpdate(v,dt){if(v.dazed>0){v.dazed-=dt;v.spd*=Math.max(0,1-dt*3);return}const A=nodes[v.from],Bn=nodes[v.to];let dx=Bn.x-A.x,dy=Bn.y-A.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
  const off=laneOff(v.lw),tx=Bn.x-dy*off,ty=Bn.y+dx*off,ex=tx-v.x,ey=ty-v.y,d=Math.hypot(ex,ey);
  if(d<14){const f=v.from;v.from=v.to;v.to=nextNode(v.to,f);v.lw=edgeW(v.from,v.to);return}
  if(v.bub){v.bub.t-=dt;if(v.bub.t<=0)v.bub=null}

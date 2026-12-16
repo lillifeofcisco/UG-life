@@ -99,7 +99,22 @@ function drawNight(dk){const s=night.width/vw;nctx.globalCompositeOperation='sou
  for(const l of marketLights){ctx.fillStyle=`rgba(255,${150+(Math.round(l.x)%3)*40},80,${dk*.9})`;ellipse(l.x,l.y,4,4)}
  ctx.globalCompositeOperation='source-over'}
 
+// a floor plan of the room you're in, for when the 3D view can't load
+function drawRoom2D(){const I=IN[player.ins.t],o=I.o,z=clamp(Math.min(vw/(o.w+60),vh/(o.h+60)),.6,1.6);
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1b1712';ctx.fillRect(0,0,cv.width,cv.height);
+ ctx.setTransform(dpr*z,0,0,dpr*z,dpr*(vw/2-(o.x+o.w/2)*z),dpr*(vh/2-(o.y+o.h/2)*z));
+ ctx.fillStyle=I.L.floor;ctx.fillRect(o.x,o.y,o.w,o.h);
+ if(I.k==='hall'){ctx.fillStyle='rgba(0,0,0,.1)';ctx.fillRect(o.x,o.y,o.w,I.L.up.y);const u=I.L.up;for(let i=0;i<12;i++){ctx.fillStyle=i%2?'#a8937a':'#b59f84';ctx.fillRect(o.x+u.sx,o.y+u.sy0-(i+1)*(u.sy0-u.sy1)/12,u.sw,(u.sy0-u.sy1)/12)}label('Stairs up',o.x+u.sx+u.sw/2,o.y+330,12);label('Upstairs',o.x+60,o.y+180,12)}
+ const KC={desk:'#8a5a36',bed:'#f5f5f4',shelf:'#94a3b8',till:'#334155',counter:'#b45309',table:'#8a5a36',books:'#7b2d26'};
+ for(const s2 of I.solids){ctx.fillStyle=s2.wall?shade(I.L.wall,-.35):KC[s2.kind]||'#777';ctx.fillRect(s2.x,s2.y,s2.w,s2.h)}
+ for(const d of I.doors){ctx.fillStyle=d.open>.5?'#c9b79a':'#7a4f2a';ctx.fillRect(d.x-d.w/2,d.y-4,d.w,8)}
+ for(const st0 of I.seats){ctx.fillStyle='#5a3d22';ctx.fillRect(st0.x-4,st0.y-4,8,8)}
+ ctx.fillStyle='#16a34a';ctx.fillRect(I.exit.x-12,o.y+o.h-8,24,8);label('Exit',I.exit.x,o.y+o.h-18,12);
+ for(const q of I.people)drawPerson(q);drawPerson(player,1);
+ for(const q of I.people)if(q.bub)drawBubble(q);if(player.bub)drawBubble(player);
+ label(BK[player.ins.k].n,o.x+o.w/2,o.y-16,16);ctx.setTransform(dpr,0,0,dpr,0,0)}
 function render(){
+ if(player.ins){drawRoom2D();drawMini();hud();return}
  const o=player.veh||player;
  const base=clamp(Math.min(vw,vh)/560,.62,1.35),sp=player.veh?Math.min(Math.abs(player.veh.spd)/player.veh.max,1):0;
  zoom+=(base*(1-sp*.2)-zoom)*.05;

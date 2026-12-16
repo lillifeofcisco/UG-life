@@ -157,7 +157,7 @@ function callTick(dt){
  st.nextCall=gameMin+R(300,720);
  const c=['kojo'];if(rel('esi')>=25)c.push('esi','esi');else if(Math.random()<.3)msg('Esi','...',true);
  ringCall(pick(c))}
-function ringCall(who){callWho=who;callT=12;$('callN').textContent=FRIENDS[who].n;$('callAv').textContent=FRIENDS[who].n[0];$('callAv').style.background=FRIENDS[who].c;$('call').classList.add('show');ringTone()}
+function ringCall(who){if(typeof phoneDead==='function'&&phoneDead()){callWho=who;missCall();toast(FRIENDS[who].n+' tried to call, but your phone is dead.');return}callWho=who;callT=12;$('callN').textContent=FRIENDS[who].n;$('callAv').textContent=FRIENDS[who].n[0];$('callAv').style.background=FRIENDS[who].c;$('call').classList.add('show');ringTone()}
 function ringTone(){if(!callWho)return;tone(880,.25,'sine',.05);tone(660,.25,'sine',.05,0,.3);setTimeout(ringTone,1500)}
 function endCall(){$('call').classList.remove('show');callWho=null}
 function missCall(){const w=callWho;endCall();addRel(w,-4);st.ign[w]=(st.ign[w]||0)+1;st.calls[w]=(st.calls[w]||0)+1;
