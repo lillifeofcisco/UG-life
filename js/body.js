@@ -300,6 +300,7 @@ let lookT=0,lookExpr='happy',lookRet=null,lookRaf=0;
 function openLook(ret){playerLook();lookRet=ret||null;mode='look';$('lookOv').classList.add('show');drawLookRows();lookTick()}
 function lookTick(){if(mode!=='look')return;lookT+=.033;const c=$('lookC');if(c&&c.getContext){const ex=['happy','neutral','surprised','happy','talk'][Math.floor(lookT/2.2)%5];drawPortrait(c.getContext('2d'),save.look,c.width,c.height,ex,lookT)}setTimeout(lookTick,33)}
 function drawLookRows(){const L=save.look,box=$('lookRows');let h='';
+ if(typeof L.h==='number'){const hs=[.94,.97,1,1.03,1.06];L.h=hs.reduce((a,b)=>Math.abs(b-L.h)<Math.abs(a-L.h)?b:a)}
  LOOKROWS.forEach(([k,n,opts,names],i)=>{let v=L[k];const sw=k==='skin'?LK.skin[v]:k==='hairCol'?LK.hairCol[v]:/Col$/.test(k)?v:null;
   if(k==='beard'&&L.sex==='f'&&v==='none')v='none';const name=names?(names[String(v)]||String(v)):'';
   h+=`<div class="lrow"><span>${esc(n)}</span><button data-k="${k}" data-d="-1" aria-label="Previous ${esc(n)}">‹</button><b>${sw?`<i style="background:${sw}"></i>`:esc(name)}</b><button data-k="${k}" data-d="1" aria-label="Next ${esc(n)}">›</button></div>`});

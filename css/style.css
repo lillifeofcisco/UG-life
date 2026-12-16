@@ -173,3 +173,8 @@ body.photo #top,body.photo #mini,body.photo #mapHint,body.photo #btns,body.photo
 #staFill{display:block;height:100%;width:100%;background:#facc15;border-radius:5px}
 #holdP{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 176px);z-index:6;background:rgba(14,18,26,.78);color:#fff;font:800 12px/1.2 Nunito,sans-serif;padding:6px 10px;border-radius:12px;cursor:pointer;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.photo #staBar,body.photo #holdP{visibility:hidden}
+
+#errBox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none;max-width:min(560px,92vw);background:#7f1d1d;color:#fff;font:600 14px/1.35 system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#lookOv .lookBtns{position:sticky;bottom:-22px;background:#fffaf0;margin:0 -22px -22px;padding:10px 22px 16px;display:flex;gap:10px;box-shadow:0 -8px 16px rgba(255,250,240,.95)}
+#lookOv .lookBtns .big{margin:0;flex:1}
+@media (max-height:640px){#lookC{width:120px;height:194px}.lrow{font-size:12.5px}#lookOv h3{font-size:24px}}

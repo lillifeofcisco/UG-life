@@ -73,6 +73,7 @@ function ready3D(){try{init3D();v3='ready';setView(view)}catch(e){console.error(
 function resize3D(){if(!R3)return;R3.setPixelRatio(gfx==='high'?Math.min(window.devicePixelRatio||1,1.6):1);R3.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
 function init3D(){
  R3=new T.WebGLRenderer({canvas:c3,antialias:true,powerPreference:'high-performance'});
+ try{c3.addEventListener('webglcontextlost',e=>{e.preventDefault();if(typeof drop3D==='function')drop3D("The 3D view stopped working here, so you're on the flat map.")})}catch(e){}
  R3.outputEncoding=T.sRGBEncoding;if(R3.shadowMap){R3.shadowMap.enabled=gfx==='high';R3.shadowMap.type=T.PCFSoftShadowMap}
  TX=makeTextures();
  scene=new T.Scene();skyCol=new T.Color(0xbfe3f5);scene.fog=new T.Fog(0xbfe3f5,320,gfx==='high'?2300:1500);

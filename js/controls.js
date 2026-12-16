@@ -1,8 +1,8 @@
 // Controls: keyboard, mouse, touch joystick and on-screen buttons.
 
 /* ---------- input ---------- */
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys[k])press(k);keys[k]=true});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+addEventListener('keydown',e=>{if(!e.key)return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys[k])press(k);keys[k]=true});
+addEventListener('keyup',e=>{if(e.key)keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.run=false});
 function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();return}
  if(mode==='look'){if(k==='escape'||k==='enter')lookDone();return}
