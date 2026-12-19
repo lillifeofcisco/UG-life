@@ -6,8 +6,8 @@ const VK={car:{len:44,wid:22,max:430,acc:270,turn:2.7},taxi:{len:44,wid:22,max:4
 const NAMES={car:'car',taxi:'taxi',trotro:'trotro',okada:'okada'};
 const SLOGANS=['GOD DEY','NO KING AS GOD','SEE ME','SIKA ASEM','ONE MAN NO CHOP','PATIENCE'];
 const veh=[];
-function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,color,npc,bub:null,wait:0,force:0,stripe:pick(['#1f6fd1','#e74c3c','#16a085','#8e44ad']),slogan:pick(SLOGANS),pax:0},VK[kind]);veh.push(v);return v}
-function parkAt(k,kind,color,side){const p=P[k];const x=p.x+p.dx*20-p.dy*side,y=p.y+p.dy*20+p.dx*side;const v=addVeh(kind,x,y,Math.atan2(p.dy,p.dx)+Math.PI/2,color);vehCollide(v);return v}
+function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,color,npc,bub:null,wait:0,stoppedFor:0,blockedFor:0,blockedBy:null,rerouteCooldown:0,force:0,stripe:pick(['#1f6fd1','#e74c3c','#16a085','#8e44ad']),slogan:pick(SLOGANS),pax:0},VK[kind]);veh.push(v);return v}
+function parkAt(k,kind,color,side){const p=P[k];const x=p.x+p.dx*20-p.dy*side,y=p.y+p.dy*20+p.dx*side;const v=addVeh(kind,x,y,Math.atan2(p.dy,p.dx)+Math.PI/2,color);v.parked=true;vehCollide(v);return v}
 const nodes=[],nkey=new Map();
 function nodeOf(p){const k=Math.round(p.x)+','+Math.round(p.y);if(!nkey.has(k)){nkey.set(k,nodes.length);nodes.push({x:p.x,y:p.y,adj:[]})}return nkey.get(k)}
 roads.forEach(r=>{const ids=r.pts.map(nodeOf);for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];if(a===b)continue;nodes[a].adj.push({to:b,w:r.w});nodes[b].adj.push({to:a,w:r.w})}});
@@ -15,7 +15,7 @@ function nextNode(n,prev){const o=nodes[n].adj.filter(e=>e.to!==prev);return o.l
 function edgeW(a,b){const e=nodes[a].adj.find(e=>e.to===b);return e?e.w:60}
 const NPCK=['taxi','trotro','car','taxi','car','trotro','taxi','car','okada','taxi','car','trotro','okada','car'];
 const NPCC={taxi:['#c0392b','#2c3e50','#7f8c8d','#1e5f8c'],trotro:['#f4f1ea'],car:['#ecf0f1','#34495e','#16a085','#7d3c98','#b7950b'],okada:['#e67e22','#2e86c1']};
-function laneOff(w){return w/4+3}
+function laneOff(w,v){return Math.max(0,Math.min(w/4+3,w/2-(v?v.wid/2:0)-2))}
 
 
 function driveUpdate(v,dt){let thr=0,steer=0;const k=kb(),chase=v3==='ready'&&(view==='fp'||view==='tp');
@@ -33,17 +33,192 @@ function vehCollide(v){const ca=Math.cos(v.a),sa=Math.sin(v.a),off=v.len*.27,r=v
  for(const s of[-1,1]){const bx=v.x+ca*off*s,by=v.y+sa*off*s,o={x:bx,y:by};const h=collide(o,r);if(h){v.x+=o.x-bx;v.y+=o.y-by;hit+=h}}return hit}
 
 function pushOffVeh(p,r){for(const v of veh){const dx=p.x-v.x,dy=p.y-v.y,d=Math.hypot(dx,dy),m=r+v.len*.34;if(d<m&&d>.01){p.x+=dx/d*(m-d);p.y+=dy/d*(m-d)}}}
-function npcUpdate(v,dt){if(v.dazed>0){v.dazed-=dt;v.spd*=Math.max(0,1-dt*3);return}const A=nodes[v.from],Bn=nodes[v.to];let dx=Bn.x-A.x,dy=Bn.y-A.y;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
- const off=laneOff(v.lw),tx=Bn.x-dy*off,ty=Bn.y+dx*off,ex=tx-v.x,ey=ty-v.y,d=Math.hypot(ex,ey);
- if(d<14){const f=v.from;v.from=v.to;v.to=nextNode(v.to,f);v.lw=edgeW(v.from,v.to);return}
+// Traffic keeps a real footprint even at rest. SAT fits narrow okadas much
+// better than a large circular radius (and works for angled vehicles too).
+function trafficOverlap(x,y,a,v,o){
+ const dx=o.x-x,dy=o.y-y,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(o.a),sb=Math.sin(o.a);
+ if(Math.hypot(dx,dy)>(Math.hypot(v.len,v.wid)+Math.hypot(o.len,o.wid))/2+4)return 0;
+ let depth=Infinity;
+ for(const [ux,uy] of [[ca,sa],[-sa,ca],[cb,sb],[-sb,cb]]){
+  const r1=(v.len/2+1)*Math.abs(ux*ca+uy*sa)+(v.wid/2+1)*Math.abs(-ux*sa+uy*ca);
+  const r2=(o.len/2+1)*Math.abs(ux*cb+uy*sb)+(o.wid/2+1)*Math.abs(-ux*sb+uy*cb);
+  const d=r1+r2-Math.abs(dx*ux+dy*uy);if(d<=0)return 0;depth=Math.min(depth,d);
+ }return depth;
+}
+function trafficTouchesPerson(x,y,a,v,p,r){
+ const dx=p.x-x,dy=p.y-y,ca=Math.cos(a),sa=Math.sin(a),f=dx*ca+dy*sa,l=-dx*sa+dy*ca;
+ return Math.hypot(Math.max(0,Math.abs(f)-v.len/2),Math.max(0,Math.abs(l)-v.wid/2))<r+2;
+}
+// Return the actual obstruction, never a flag that can be disabled by a timer.
+function trafficObstacle(v,x,y,a,allowEscape=false){
+ const ca=Math.cos(a),sa=Math.sin(a),r=v.wid*.6;
+ // Test the footprint against map solids; use the same two circles as vehCollide.
+ for(const s of [-1,1])if(!free(x+ca*v.len*.27*s,y+sa*v.len*.27*s,r))return 'map';
+ // Keep the vehicle centre on the road. The nose can swing past a
+ // junction edge while turning; the solid-footprint test above still applies.
+ if(!onRoad(x,y,0))return 'road';
+ for(const o of veh){if(o===v)continue;
+  const depth=trafficOverlap(x,y,a,v,o);if(depth>0){
+   // If a player crash left an overlap, permit only a move that reduces it.
+   if(allowEscape&&depth<trafficOverlap(v.x,v.y,v.a,v,o)-.001)continue;
+   return o;
+  }
+ }
+ if(!player.veh&&!player.ins&&trafficTouchesPerson(x,y,a,v,player,8))return 'person';
+ for(const p of peds)if(!p.hidden&&trafficTouchesPerson(x,y,a,v,p,7))return 'person';
+ return null;
+}
+// Sample the complete proposed motion, not just its destination. Also useful
+// for checking a passing corridor before committing to the manoeuvre.
+function trafficSweep(v,x,y,a,distance,allowEscape=false,moveA=a){
+ const ca=Math.cos(moveA),sa=Math.sin(moveA),n=Math.max(1,Math.ceil(distance/4));
+ for(let i=1;i<=n;i++){
+  const d=distance*i/n,hit=trafficObstacle(v,x+ca*d,y+sa*d,a,allowEscape);
+  if(hit)return {hit,clear:distance*(i-1)/n};
+ }return {hit:null,clear:distance};
+}
+function trafficSegment(v){
+ const A=nodes[v.from],B=nodes[v.to],len=Math.hypot(B.x-A.x,B.y-A.y)||1;
+ const dx=(B.x-A.x)/len,dy=(B.y-A.y)/len;
+ return {A,B,len,dx,dy,s:(v.x-A.x)*dx+(v.y-A.y)*dy,l:-(v.x-A.x)*dy+(v.y-A.y)*dx};
+}
+function trafficGoal(g,s,l){return {x:g.A.x+g.dx*s-g.dy*l,y:g.A.y+g.dy*s+g.dx*l}}
+// A pass is a short, pre-checked route on the current road, with a clear merge
+// point. A moving oncoming vehicle is never treated as a parked obstruction.
+function trafficPass(v,g,o){
+ if(!o||typeof o!=='object'||o===player.veh||Math.abs(o.spd||0)>7)return null;
+ const along=(o.x-g.A.x)*g.dx+(o.y-g.A.y)*g.dy;
+ const ol=-(o.x-g.A.x)*g.dy+(o.y-g.A.y)*g.dx;
+ if(along<g.s-2)return null;
+ const outer=v.lw/2-v.wid/2-2,normal=laneOff(v.lw,v);
+ const opposition=Math.cos(o.a)*g.dx+Math.sin(o.a)*g.dy<-.3;
+ const end=along+o.len/2+v.len/2+10;
+ if(end+20>g.len)return null;
+ // First prefer our own right-hand side. Only pass left around a stopped
+ // same-direction or parked vehicle; never claim the oncoming lane head-on.
+ const offsets=opposition?[normal,outer]:[normal,outer,-normal,-outer];
+ for(const l of offsets){
+  if(Math.abs(l-ol)<(v.wid+o.wid)/2+3||Math.abs(l-g.l)<3)continue;
+  const entry=trafficGoal(g,Math.min(along-5,g.s+28),l);
+  const exit=trafficGoal(g,end,l);
+  const ea=Math.atan2(entry.y-v.y,entry.x-v.x),ed=Math.hypot(entry.x-v.x,entry.y-v.y);
+  if(ed<2||ed>80||Math.abs(angDiff(ea,v.a))>Math.PI*.65)continue;
+  if(trafficSweep(v,v.x,v.y,ea,ed).hit)continue;
+  const forward=Math.atan2(g.dy,g.dx);
+  if(trafficSweep(v,entry.x,entry.y,forward,Math.hypot(exit.x-entry.x,exit.y-entry.y)).hit)continue;
+  // Do not enter the corridor if moving oncoming traffic could reach it.
+  if(l<0&&veh.some(q=>q!==v&&q.pass&&((q.from===v.from&&q.to===v.to)||(q.from===v.to&&q.to===v.from))&&dist(v,q)<end-g.s+80))continue;
+  if(l<0&&veh.some(q=>q!==v&&q!==o&&q.npc&&q.from===v.to&&q.to===v.from&&
+    (q.x-g.A.x)*g.dx+(q.y-g.A.y)*g.dy>=g.s-10&&
+    (q.x-g.A.x)*g.dx+(q.y-g.A.y)*g.dy<=end+Math.max(90,q.spd*2)))continue;
+  return {l,end,entryS:Math.min(along-5,g.s+28),started:false,obstacle:o};
+ }return null;
+}
+// Hold one junction reservation until the owner clears its outgoing lane.
+// This prevents two NPCs from blocking each other's turn in the intersection.
+const trafficJunctions=new Map();
+function trafficJunctionRadius(n){
+ const A=nodes[n];
+ return Math.min(66,...A.adj.map(e=>dist(A,nodes[e.to])*.32));
+}
+function trafficJunctionLimit(v,g){
+ if(v.junction!==undefined&&v.junction!==null){
+  const n=v.junction,r=trafficJunctionRadius(n);
+  if((v.from===n&&g.s>=Math.min(r+v.len/2,g.len*.45))||dist(v,nodes[n])>r+v.len/2+85){
+   if(trafficJunctions.get(n)===v)trafficJunctions.delete(n);v.junction=null;
+  }
+ }
+ const n=v.to,r=trafficJunctionRadius(n),left=g.len-g.s,stop=Math.min(r+v.len/2,g.len*.45);
+ if(left>stop+Math.max(25,v.spd*v.spd/840+15)||v.junction===n)return Infinity;
+ let owner=trafficJunctions.get(n);
+ if(owner&&(!owner.npc||!veh.includes(owner))){trafficJunctions.delete(n);owner=null}
+ if(!owner&&(v.junction===null||v.junction===undefined)){
+  trafficJunctions.set(n,v);v.junction=n;return Infinity;
+ }
+ if(owner===v)return Infinity;
+ return Math.sqrt(840*Math.max(0,left-stop));
+}
+function rerouteBlockedTraffic(v,g){
+ if(!nodes[v.from].adj.some(e=>e.to!==v.to))return false;
+ const target=trafficGoal(g,0,-laneOff(v.lw,v)),dx=target.x-v.x,dy=target.y-v.y,distance=Math.hypot(dx,dy);
+ const angle=Math.atan2(dy,dx);
+ if(trafficSweep(v,v.x,v.y,v.a,distance,false,angle).hit)return false;
+ if(v.junction!==undefined&&trafficJunctions.get(v.junction)===v)trafficJunctions.delete(v.junction);
+ const from=v.from;v.from=v.to;v.to=from;v.lw=edgeW(v.from,v.to);v.pass=null;v.junction=null;
+ v.wait=0;v.blockedFor=0;v.blockedBy=null;v.rerouteCooldown=4;return true;
+}
+function npcUpdate(v,dt){
  if(v.bub){v.bub.t-=dt;if(v.bub.t<=0)v.bub=null}
- let block=false;const ca=Math.cos(v.a),sa=Math.sin(v.a);
- const chk=(ox,oy,rad)=>{const rx=ox-v.x,ry=oy-v.y,f=rx*ca+ry*sa,l=-rx*sa+ry*ca;return f>0&&f<v.len/2+46+rad&&Math.abs(l)<v.wid/2+rad+3};
- if(v.force>0)v.force-=dt;else{
-  for(const o of veh)if(o!==v&&chk(o.x,o.y,o.wid/2)){block=true;break}
-  if(!block&&!player.veh&&chk(player.x,player.y,8))block=true;
-  if(!block)for(const p of peds)if(!p.hidden&&chk(p.x,p.y,7)){block=true;break}}
- if(block){v.wait+=dt;if(v.wait>1.3&&!v.bub&&Math.random()<.02)say(v,pick(['Pii pii!','Move small!','Herh!']),1.2);if(v.wait>3){v.force=1.4;v.wait=0}}else v.wait=Math.max(0,v.wait-dt);
- const tgt=block?0:v.cruise*(v.lw>90?1.25:1);v.spd+=clamp(tgt-v.spd,-420*dt,160*dt);
- const da=Math.atan2(ey,ex);v.a+=angDiff(da,v.a)*Math.min(1,7*dt);
- const step=Math.min(d,v.spd*dt);v.x+=ex/d*step;v.y+=ey/d*step}
+ v.stoppedFor=Math.abs(v.spd)<6?v.stoppedFor+dt:0;
+ if(v.rerouteCooldown>0)v.rerouteCooldown=Math.max(0,v.rerouteCooldown-dt);
+ if(v.dazed>0){v.dazed-=dt;v.spd*=Math.max(0,1-dt*3);v.pass=null;return}
+ const g=trafficSegment(v),normal=laneOff(v.lw,v);
+ if(v.pass&&(g.s>=v.pass.end||v.pass.obstacle===player.veh))v.pass=null;
+ const endpoint=trafficGoal(g,g.len,normal);
+ const junctionLimit=trafficJunctionLimit(v,g);
+ if(junctionLimit===Infinity&&!v.pass&&(dist(v,endpoint)<Math.max(14,v.len*.48)||g.s>=g.len-Math.max(8,v.len*.4)-(nodes[v.to].adj.length===1?v.len*.55+10:0))){
+  const f=v.from;v.from=v.to;v.to=nextNode(v.to,f);v.lw=edgeW(v.from,v.to);v.wait=0;return;
+ }
+ // Track a point ahead on the assigned lane rather than aiming at the end
+ // of the entire road, which can leave riders drifting across lanes.
+ let l=v.pass?v.pass.l:normal,look=Math.max(24,Math.min(65,v.spd*.35));
+ let s=Math.min(g.len,Math.max(look,g.s+look));
+ if(v.pass&&!v.pass.started){s=v.pass.entryS;if(Math.abs(g.l-l)<3||g.s>=s-3){v.pass.started=true;s=Math.min(g.len,g.s+look)}}
+ const goal=trafficGoal(g,s,l),da=Math.atan2(goal.y-v.y,goal.x-v.x);
+ const turn=angDiff(da,v.a);let a=v.a+clamp(turn,-dt*5,dt*5);
+ if(trafficObstacle(v,v.x,v.y,a))a=v.a;
+ const cruise=v.cruise*(v.lw>90?1.25:1),maxSpeed=v.pass?Math.min(cruise,55):cruise;
+ const desired=Math.abs(turn)>.9?Math.min(maxSpeed,18):maxSpeed*(Math.abs(turn)>.75?.25:Math.abs(turn)>.35?.55:1);
+ // Leave braking space; if an obstacle appears suddenly, the swept check
+ // below is a separate hard stop so even a large frame cannot tunnel.
+ const horizon=Math.max(18,v.spd*v.spd/(2*420)+15);
+ const scan=trafficSweep(v,v.x,v.y,a,horizon,false,da);
+ const safeSpeed=scan.hit?Math.sqrt(2*420*Math.max(0,scan.clear-8)):desired;
+ let speed=v.spd+clamp(Math.min(desired,safeSpeed,junctionLimit)-v.spd,-420*dt,160*dt);
+ speed=Math.max(0,Math.min(speed,junctionLimit));
+ const step=Math.min(Math.hypot(goal.x-v.x,goal.y-v.y),speed*dt);
+ const move=trafficSweep(v,v.x,v.y,a,step,true,da);
+ // Rotate only into clear space; a stationary vehicle remains an obstacle.
+ if(!move.hit&&step>0){v.x+=Math.cos(da)*step;v.y+=Math.sin(da)*step;v.a=a;v.spd=speed;}
+ else{v.spd=0;if(!trafficObstacle(v,v.x,v.y,a))v.a=a}
+ const blocked=scan.hit&&(v.spd<8||move.hit);
+ const obstruction=scan.hit&&typeof scan.hit==='object'?scan.hit:null;
+ const stationaryBlocker=obstruction&&(obstruction.parked||obstruction.npc&&obstruction.stoppedFor>=2.5);
+ if(blocked&&stationaryBlocker){
+  if(v.blockedBy===obstruction)v.blockedFor+=dt;else{v.blockedBy=obstruction;v.blockedFor=dt}
+ }else{v.blockedBy=null;v.blockedFor=0}
+ if(blocked){
+  v.wait+=dt;
+  if(v.wait>1.3&&!v.bub&&Math.random()<.02)say(v,pick(['Pii pii!','Move small!','Herh!']),1.2);
+  if(v.blockedFor>=5&&!v.pass&&stationaryBlocker&&junctionLimit===Infinity){
+   const pass=trafficPass(v,g,obstruction);v.blockedFor=0;if(pass){v.pass=pass;v.wait=0}
+  }
+  // A newly blocked pass is cancelled and reassessed, never forced through.
+  if(v.wait>=4&&v.pass){v.pass=null;v.wait=1.5}
+  // At a junction, retry a different connected road if the selected turn
+  // leads into a fixed obstruction. No teleport or backwards lane jump.
+  if(v.wait>=5&&!v.pass&&g.s<v.len*1.5&&(scan.hit==='map'||scan.hit==='road'||v.junction===v.from)){
+   const options=nodes[v.from].adj.filter(e=>e.to!==v.to);
+   for(const e of options){
+    const B=nodes[e.to],dx=B.x-g.A.x,dy=B.y-g.A.y,L=Math.hypot(dx,dy)||1,off=laneOff(e.w,v);
+    const x=g.A.x+dx/L*40-dy/L*off,y=g.A.y+dy/L*40+dx/L*off;
+    const angle=Math.atan2(y-v.y,x-v.x),distance=Math.hypot(x-v.x,y-v.y);
+    if(!trafficSweep(v,v.x,v.y,angle,Math.min(distance,30)).hit){v.to=e.to;v.lw=e.w;v.wait=0;break}
+   }
+  }
+  // A blocked edge may terminate at the map boundary or run too close to a
+  // solid building. After a sustained geometry stop, try a checked U-turn.
+  if(v.wait>=8&&!v.pass&&(scan.hit==='map'||scan.hit==='road')&&g.s>v.len&&g.s<g.len){
+   const goal=trafficGoal(g,Math.max(0,g.s-32),-normal);
+   const angle=Math.atan2(goal.y-v.y,goal.x-v.x),distance=Math.hypot(goal.x-v.x,goal.y-v.y);
+   if(!trafficSweep(v,v.x,v.y,v.a,Math.min(22,distance),false,angle).hit){
+    if(v.junction===v.to&&trafficJunctions.get(v.to)===v){trafficJunctions.delete(v.to);v.junction=null}
+    const f=v.from;v.from=v.to;v.to=f;v.wait=0;
+   }
+  }
+  if(v.wait>=10&&!v.pass&&stationaryBlocker&&!v.rerouteCooldown){
+   if(rerouteBlockedTraffic(v,g))return;
+   v.rerouteCooldown=3;
+  }
+ }else{v.wait=Math.max(0,v.wait-dt*2);v.blockedBy=null;v.blockedFor=0}
+}

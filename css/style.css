@@ -233,3 +233,30 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
  .phHomeTop{padding:14px 30px 2px}.phDay{font-size:26px}
  #rotOv{display:none!important}
 }
+
+/* Title screen */
+[hidden]{display:none!important}
+#title{background:#163735;justify-content:flex-start;padding:0;overflow:auto;touch-action:pan-y}
+#cover,#title:after{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#title:after{content:"";background:linear-gradient(90deg,#092e30 0%,rgba(8,43,45,.95) 19%,rgba(7,40,43,.76) 35%,rgba(7,40,43,.18) 60%,transparent 77%)}
+.welcome{z-index:1;position:relative;width:min(450px,46vw);margin:auto 0 auto 7vw;padding:28px 0;line-height:1.5}
+.eyebrow{font-size:11px;display:flex;align-items:center;letter-spacing:2.2px;font-weight:800}
+.eyebrow i{width:28px;height:5px;background:linear-gradient(90deg,#e95840 33%,#ffcc58 33% 66%,#40b783 66%);margin-right:11px}
+.welcome h1{margin:12px 0 30px;font:800 clamp(52px,7.5vw,108px)/1 Georgia,serif;letter-spacing:-.069em;color:#fff9e6;white-space:nowrap}
+.welcome h1 em{color:#ffcd64}
+.welcome h2{font:700 clamp(20px,2.3vw,32px)/1.1 system-ui;letter-spacing:-.035em;margin:12px 0}
+.welcome p{color:#f4f4e6;font-size:clamp(14px,1.22vw,17px);font-weight:450;max-width:380px;margin:10px 0 26px}
+.welcome button:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.choices{display:flex;gap:7px;margin:18px 0 14px}
+.choices button,#resetB{padding:11px 4px;flex:1;background:#143638db;border:1px solid #ffffff52;border-radius:10px;font-size:13px;font-weight:600}
+#resetB{padding:6px 10px;margin:0 0 8px}
+#pauseOv #backTitle{grid-row:6}
+@media(max-width:760px) and (orientation:portrait){
+ #title{align-items:flex-end}#title:after{background:linear-gradient(0deg,#0a3031 12%,#0a3031f2 44%,#0a303199 67%,transparent 87%)}
+ .welcome{width:88%;margin:auto 6% 0}.welcome h1{font-size:17vw;margin-bottom:20px}.welcome p{margin-bottom:16px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .welcome{width:47vw;padding:12px 0;margin-left:5vw}.welcome h1{font-size:13vh;margin:4px 0 10px}.welcome h2{font-size:19px;margin:0}
+ .welcome p{font-size:12px;margin:6px 0 8px}
+ .choices{margin:11px 0 5px}.choices button{padding:8px 1px;font-size:11px}.eyebrow{font-size:9px}
+}

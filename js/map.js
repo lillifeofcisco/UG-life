@@ -111,6 +111,26 @@ const ZD=[
 const Z=ZD.map(([k,n,cx,cy,w,h,t])=>({k,n,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,t}));
 const ZK={};Z.forEach(z=>ZK[z.k]=z);
 const HILL={x:mx(RING.x),y:my(RING.y),r:RING.r*K-RWD.st/2-6};
+function surfaceHeightAt(x,y){
+ if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
+ if(Math.hypot(x-HILL.x,y-HILL.y)<=HILL.r)return .4;
+ for(const z of Z){
+  if(z.t==='track'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){
+   return x>=z.x+18&&x<=z.x+z.w-18&&y>=z.y+18&&y<=z.y+z.h-18?1.7:1.3}
+  if(z.t==='stadium'){
+   const dx=x-(z.x+z.w/2),dy=y-(z.y+z.h/2),outer=dx*dx/(z.w*z.w/4)+dy*dy/(z.h*z.h/4);
+   if(outer<=1){const inner=dx*dx/((z.w/2-26)**2)+dy*dy/((z.h/2-26)**2);return inner<=1?1.7:1.3}
+  }
+  if(z.t==='pool'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.7;
+  if(z.t==='pool'&&x>=z.x-6&&x<=z.x+z.w+6&&y>=z.y-6&&y<=z.y+z.h+6)return 1.3;
+  if(['field','market','yard','court'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
+ }
+ if(typeof trail!=='undefined')for(let i=1;i<trail.length;i++){
+  const d=segDist(x,y,{a:trail[i-1],b:trail[i]});
+  if(d<=15)return .8;if(d<=17)return .63;
+ }
+ return 0
+}
 
 // doors: the side of each building that faces its nearest road
 const P={};

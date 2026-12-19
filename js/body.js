@@ -55,9 +55,11 @@ function newAnim(){const c={};for(const k of PK)c[k]=0;return{c,ph:Math.random()
 const bump=u=>u<=0||u>=1?0:Math.sin(u*Math.PI);
 function animBody(o,dt){const A=o.anim||(o.anim=newAnim()),c=A.c,T={};for(const k of PK)T[k]=0;
  // speed from how far the body actually moved
- if(A.px!==null){const d=Math.hypot(o.x-A.px,o.y-A.py)/Math.max(dt,1e-3);A.spd+=((d>600?0:d)-A.spd)*Math.min(1,dt*10)}A.px=o.x;A.py=o.y;
+ if(A.px!==null){const d=Math.hypot(o.x-A.px,o.y-A.py)/Math.max(dt,1e-3);A.spd+=((d>600?0:d)-A.spd)*Math.min(1,dt*10)}
  const sp=A.spd,w=clamp(sp/28,0,1),r=clamp((sp-(o===player?165:110))/70,0,1),run=r;
- A.ph+=dt*Math.PI*2*sp/(42+sp*.24);const ph=A.ph,s=Math.sin(ph),co=Math.cos(ph),tt=tNow+(o.hash||0);
+ const phaseStep=dt*Math.PI*2*sp/(42+sp*.24);
+ A.ph+=typeof WalkingIK!=='undefined'?WalkingIK.advancePhase(o,A,dt,phaseStep):phaseStep;
+ A.px=o.x;A.py=o.y;const ph=A.ph,s=Math.sin(ph),co=Math.cos(ph),tt=tNow+(o.hash||0);
  // standing, breathing, walking and running blended by speed
  const br=Math.sin(tt*1.7)*(1+(o===player?(player.breath||0)*2:0));
  T.lean=.03+br*.01+w*(.05+run*.22);T.aoL=T.aoR=.07+br*.01;T.elL=T.elR=.12+w*.18+run*1.15;
@@ -72,7 +74,7 @@ function animBody(o,dt){const A=o.anim||(o.anim=newAnim()),c=A.c,T={};for(const 
  if(k==='sit'||k==='sitfloor'){T.sit=1;T.y=(k==='sit'?(o.seatH||9.6):3.2)-(o.anim.hipY||17.2);T.thL=T.thR=1.52;T.knL=T.knR=k==='sit'?1.5:2.4;T.ftL=T.ftR=.05;T.lean=-.04+br*.01;T.shL=T.shR=.35;T.elL=T.elR=.75;T.aoL=T.aoR=.12;T.hem=.5;T.tw=0}
  if(k==='lie'||k==='fallen'){T.lie=1;T.y=k==='lie'?(o.bedH||9):1.5;T.thL=T.thR=.05;T.knL=T.knR=.15;T.shL=T.shR=.1;T.elL=T.elR=.3;T.aoL=T.aoR=.25;T.hem=0;T.lean=0}
  if(k==='crouch'){T.y=-6;T.thL=T.thR=1.2;T.knL=T.knR=2.1;T.lean=.45;T.ftL=T.ftR=.5}
- if(o.z>0.5){T.thL=.5;T.thR=-.1;T.knL=.9;T.knR=.6;T.shL=T.shR=-.25;T.aoL=T.aoR=.45;T.elL=T.elR=.5}
+ const floor=typeof zAt==='function'?zAt(o.x,o.y):0;if((o.z||0)>floor+.5){T.thL=.5;T.thR=-.1;T.knL=.9;T.knR=.6;T.shL=T.shR=-.25;T.aoL=T.aoR=.45;T.elL=T.elR=.5}
  if(o.land>0){const u=o.land/.22;T.y-=2.6*u;T.knL+=1*u;T.knR+=1*u;T.thL+=.5*u;T.thR+=.5*u;T.lean+=.25*u}
  if(o.rainCover&&!k&&!act){T.shL=T.shR=2.5;T.elL=T.elR=1.75;T.aoL=T.aoR=.35;T.hp=.12}
  if(act){const u=clamp(act.t/act.d,0,1),at=act.t;T.hy=0;
@@ -118,7 +120,7 @@ function playerMood(){if(player.hurtT>0)return'pain';if(player.happyT>0)return'h
 function pedAware(p,dt){p.awT=(p.awT||0)-dt;if(p.angryT>0)p.angryT-=dt;if(p.happyT>0)p.happyT-=dt;
  if(p.awT>0)return;p.awT=.25+Math.random()*.25;p.lookAt=null;p.rainCover=typeof wx!=='undefined'&&wx.rain>.45&&!p.indoor&&p.hash%3===0&&p.state==='walk';
  const o=player.veh||player,d=dist(p,o);let best=null,bs=0;
- if(d<170){const sp=player.veh?Math.abs(player.veh.spd)*.02:((player.anim&&player.anim.spd)||0)*.008;let s=(170-d)/170*(1+sp)+(player.z>1?1.5:0)+(player.act?.6:0);if(s>bs){bs=s;best=o}}
+ if(d<170){const sp=player.veh?Math.abs(player.veh.spd)*.02:((player.anim&&player.anim.spd)||0)*.008;let s=(170-d)/170*(1+sp)+(player.z>(typeof zAt==='function'?zAt(player.x,player.y):0)+.5?1.5:0)+(player.act?.6:0);if(s>bs){bs=s;best=o}}
  for(const v of veh){if(v===player.veh||Math.abs(v.spd)<160)continue;const dv=dist(p,v);if(dv<150){const s=(150-dv)/150*1.4;if(s>bs){bs=s;best=v}}}
  if(best&&bs>.25){p.lookAt=best;
   if(best===player&&p.named&&FRIENDS[p.named]&&!p.wavedT&&rel(p.named)>=45&&d<150&&p.state!=='flee'&&!p.act){p.wavedT=60;p.act={k:'wave',t:0,d:1.6};p.happyT=3;if(!p.bub)say(p,pick(['Heyy!','Chale!','How far?']),1.4)}}
@@ -126,8 +128,8 @@ function pedAware(p,dt){p.awT=(p.awT||0)-dt;if(p.angryT>0)p.angryT-=dt;if(p.happ
 
 /* ---------- map-view drawing from the skeleton (used when 3D can't load) ---------- */
 function drawBody2D(o,isP){const L=o.look||ensureLook(o),c=o.anim?o.anim.c:null;if(!c){drawPerson(o,isP);return}
- const D=o._dims||(o._dims=dimsOf(L)),hs=D.hs,sk=LK.skin[L.skin],hc=LK.hairCol[L.hairCol];
- ctx.save();ctx.translate(o.x,o.y-(o.z||0)*.6);const zz=o.z||0;ctx.fillStyle='rgba(0,0,0,.22)';ellipse(2+zz*.3,3+zz*.6,8*hs,9*hs);
+ const D=o._dims||(o._dims=dimsOf(L)),hs=D.hs,sk=LK.skin[L.skin],hc=LK.hairCol[L.hairCol],floor=typeof zAt==='function'?zAt(o.x,o.y):0,zz=Math.max(0,(o.z||0)-floor);
+ ctx.save();ctx.translate(o.x,o.y-zz*.6);ctx.fillStyle='rgba(0,0,0,.22)';ellipse(2+zz*.3,3+zz*.6,8*hs,9*hs);
  ctx.rotate(o.a);if(c.lie>.5){ctx.rotate(-Math.PI/2);ctx.translate(0,-4)}
  const len=(a,l)=>Math.sin(a)*l;
  // legs
@@ -214,17 +216,17 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
  at('thR',0,-.3*hs,1.65*D.hip,'hips');at('knR',0,-D.thigh,0,'thR');at('ftR',0,-D.shin,0,'knR');at('thL',0,-.3*hs,-1.65*D.hip,'hips');at('knL',0,-D.thigh,0,'thL');at('ftL',0,-D.shin,0,'knL');at('hem',0,.6*hs,0,'hips');
  // world position of each bone in the rest pose
  const root=new T.Group();root.add(B.hips);root.updateMatrixWorld(true);const W={};for(const b of bones){W[b.name]=new T.Vector3().setFromMatrixPosition(b.matrixWorld)}
- const parts=[];const add=(bn,geo,col,x,y,z,sx,sy,sz,rx,ry,rz)=>{let g=geo.clone();g.scale(sx,sy,sz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz);const w=W[bn];g.translate(w.x+x,w.y+y,w.z+z);if(g.index)g=g.toNonIndexed();
+ const parts=[],soleParts=[];const add=(bn,geo,col,x,y,z,sx,sy,sz,rx,ry,rz)=>{let g=geo.clone();g.scale(sx,sy,sz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz);const w=W[bn];g.translate(w.x+x,w.y+y,w.z+z);if(g.index)g=g.toNonIndexed();
   const c=LIN(col),n=g.attributes.position.count,ca=new Float32Array(n*3),si=new Uint16Array(n*4),sw=new Float32Array(n*4),bi=BONES.indexOf(bn);for(let i=0;i<n;i++){ca[i*3]=c.r;ca[i*3+1]=c.g;ca[i*3+2]=c.b;si[i*4]=bi;sw[i*4]=1}
-  g.setAttribute('color',new T.BufferAttribute(ca,3));g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));parts.push(g)};
+  g.setAttribute('color',new T.BufferAttribute(ca,3));g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));parts.push(g);return g};
  const g=D.g,top=L.top,dress=top==='dress',sleeveLong=top==='shirt'||top==='hoodie',tc=top==='kente'?'#d4ac0d':L.topCol,bot=dress?L.topCol:L.botCol,legBare=L.bottom==='shorts'||L.bottom==='skirt'||dress;
  // pelvis and legs
  add('hips',G.rbox,L.bottom==='skirt'&&!dress?bot:dress?tc:bot,0,.2*hs,0,4.6*g,3.4*hs,7*D.hip*g);
  for(const[s,th,kn,ft]of[[1,'thR','knR','ftR'],[-1,'thL','knL','ftL']]){const tr=1.55*g*(D.f?1.04:1);
   add(th,G.limb,legBare&&L.bottom!=='shorts'?sk:bot,0,0,0,tr,D.thigh+.3,tr*1.02);if(L.bottom==='shorts'&&!dress){add(th,G.limb,sk,0,-D.thigh*.62,0,tr*.92,D.thigh*.4,tr*.92)}
   add(kn,G.limb,legBare?sk:bot,0,.2,0,tr*.78,D.shin+.2,tr*.8);
-  if(L.shoes==='sandals'){add(ft,G.box,'#6b4a2a',.9*hs,-1.05*hs,0,4.3*hs,.4,2.1*g);add(ft,G.rbox,sk,.9*hs,-.6*hs,0,3.8*hs,.9,1.7*g);add(ft,G.box,'#2d5d8a',.9*hs,-.45*hs,0,.6,1,2*g)}
-  else{const sc=L.shoes==='loafers'?(L.shoeCol==='#f5f5f5'?'#3b2416':L.shoeCol):L.shoeCol;add(ft,G.rbox,sc,.85*hs,-.55*hs,0,4.4*hs,1.6*hs,2.3*g);add(ft,G.box,L.shoes==='loafers'?'#151515':'#e8e8e8',.85*hs,-1.25*hs,0,4.5*hs,.35,2.35*g);if(L.shoes==='sneakers')add(ft,G.box,shade(sc,-.35),.6*hs,-.6*hs,s*1.17*g,2.4*hs,.5,.1)}}
+  if(L.shoes==='sandals'){soleParts.push(add(ft,G.box,'#6b4a2a',.9*hs,-1.05*hs,0,4.3*hs,.4,2.1*g));add(ft,G.rbox,sk,.9*hs,-.6*hs,0,3.8*hs,.9,1.7*g);add(ft,G.box,'#2d5d8a',.9*hs,-.45*hs,0,.6,1,2*g)}
+  else{const sc=L.shoes==='loafers'?(L.shoeCol==='#f5f5f5'?'#3b2416':L.shoeCol):L.shoeCol;add(ft,G.rbox,sc,.85*hs,-.55*hs,0,4.4*hs,1.6*hs,2.3*g);soleParts.push(add(ft,G.box,L.shoes==='loafers'?'#151515':'#e8e8e8',.85*hs,-1.25*hs,0,4.5*hs,.35,2.35*g));if(L.shoes==='sneakers')add(ft,G.box,shade(sc,-.35),.6*hs,-.6*hs,s*1.17*g,2.4*hs,.5,.1)}}
  // skirt or dress hem, moved by the wind and your stride
  if(L.bottom==='skirt'||dress){add('hem',G.cone,dress?tc:bot,0,-3.7*hs,0,3.3*D.hip*g,7.4*hs,3.9*D.hip*g)}
  // torso
@@ -273,15 +275,19 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
  if(L.beard==='goatee')add('head',G.rbox,hc,2.15*hs,.45*hs,0,.6*hs,.9*hs,.9*hs);
  if(L.glasses){for(const s of[1,-1]){add('head',G.box,'#111111',2.42*hs,2.7*hs,s*.8*hs,.12,.9*hs,1.15*hs);add('head',G.box,'#9fc3d8',2.46*hs,2.7*hs,s*.8*hs,.05,.7*hs,.95*hs)}add('head',G.box,'#111111',2.42*hs,2.85*hs,0,.12,.14,.5*hs);for(const s of[1,-1])add('head',G.box,'#111111',1.1*hs,2.85*hs,s*1.95*hs,2.6*hs,.12,.1)}
  // one geometry, one skinned mesh, one draw call per person
- let n=0;for(const p of parts)n+=p.attributes.position.count;const Pp=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),SI=new Uint16Array(n*4),SW=new Float32Array(n*4);let o=0;
- for(const p of parts){const c=p.attributes.position.count;Pp.set(p.attributes.position.array,o*3);N.set(p.attributes.normal.array,o*3);C.set(p.attributes.color.array,o*3);SI.set(p.attributes.skinIndex.array,o*4);SW.set(p.attributes.skinWeight.array,o*4);o+=c}
+ let n=0;for(const p of parts)n+=p.attributes.position.count;const Pp=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),SI=new Uint16Array(n*4),SW=new Float32Array(n*4),solePoints=[];let o=0;
+ for(const p of parts){const c=p.attributes.position.count;Pp.set(p.attributes.position.array,o*3);N.set(p.attributes.normal.array,o*3);C.set(p.attributes.color.array,o*3);SI.set(p.attributes.skinIndex.array,o*4);SW.set(p.attributes.skinWeight.array,o*4);
+  if(soleParts.includes(p)){const pos=p.attributes.position;let minY=Infinity;for(let i=0;i<c;i++)minY=Math.min(minY,pos.getY(i));const seen=new Set();for(let i=0;i<c;i++)if(pos.getY(i)<=minY+.0001){const key=Math.round(pos.getX(i)*10000)+':'+Math.round(pos.getZ(i)*10000);if(!seen.has(key)){seen.add(key);solePoints.push(o+i)}}}
+  o+=c}
+ const soleOffset=Math.max(0,-Math.min(...solePoints.map(i=>Pp[i*3+1])));
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(Pp,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(C,3));geo.setAttribute('skinIndex',new T.BufferAttribute(SI,4));geo.setAttribute('skinWeight',new T.BufferAttribute(SW,4));
  geo.computeBoundingSphere();geo.boundingSphere.radius=Math.max(geo.boundingSphere.radius,24);
  if(!skinMat)skinMat=new T.MeshLambertMaterial({vertexColors:true,skinning:true});
  const mesh=new T.SkinnedMesh(geo,skinMat);mesh.add(B.hips);mesh.bind(new T.Skeleton(bones));mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
- const rig=new T.Group();rig.add(mesh);rig.userData={B,D,mesh,base:{lids:B.lids.position.clone(),mouthR:B.mouthR.position.y,mouthL:B.mouthL.position.y,browR:B.browR.position.y,browL:B.browL.position.y,hipY:D.hipY}};return rig}
+ const rig=new T.Group();rig.add(mesh);rig.userData={B,D,mesh,solePoints,soleOffset,solePoint:new T.Vector3(),base:{lids:B.lids.position.clone(),mouthR:B.mouthR.position.y,mouthL:B.mouthL.position.y,browR:B.browR.position.y,browL:B.browL.position.y,hipY:D.hipY}};return rig}
+function rigSoleHeight(rig){const{mesh,solePoints,solePoint}=rig.userData;rig.updateMatrixWorld(true);let minY=Infinity;for(const i of solePoints){solePoint.fromBufferAttribute(mesh.geometry.attributes.position,i);mesh.boneTransform(i,solePoint);mesh.localToWorld(solePoint);minY=Math.min(minY,solePoint.y)}return minY}
 /* put a pose (from animBody) onto a rig */
-function poseRig(rig,c){const{B,base}=rig.userData;
+function poseRig(rig,c){if(typeof RelaxedWalk!=='undefined')RelaxedWalk.clear(rig);const{B,base}=rig.userData;
  B.hips.position.y=base.hipY+c.y;B.hips.rotation.set(0,c.tw*.5,-c.lean*.3);B.spine.rotation.set(0,-c.tw*.4,-c.lean*.35);B.chest.rotation.set(0,-c.tw*.6,-c.lean*.35);
  B.neck.rotation.set(0,c.hy*.35,c.lean*.3+(-c.hp*.4));B.head.rotation.set(0,c.hy*.65,c.lean*.35-c.hp*.6);
  B.shR.rotation.set(-c.aoR,0,c.shR);B.shL.rotation.set(c.aoL,0,c.shL);B.elR.rotation.set(0,0,c.elR);B.elL.rotation.set(0,0,c.elL);B.haR.rotation.set(0,0,c.elR*.15);B.haL.rotation.set(0,0,c.elL*.15);
