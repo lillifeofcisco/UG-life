@@ -42,17 +42,20 @@ Object.assign(sfx,{
 
 /* ---------- moving on foot: speeding up, stamina, jumps ---------- */
 function staminaMax(){return 45+st.en*.45+st.fit*.25}
-function tryJump(){if(mode!=='play'||player.veh||player.act||player.pose||photoOn)return;if((player.z||0)>.5)return;if(st.sta<6){toast('Too tired to jump');return}
- player.vz=98;player.z=.6;st.sta-=6;burst(1200,1,.06,.03)}
+function tryJump(){if(mode!=='play'||player.veh||player.act||player.pose||photoOn)return;const floor=typeof zAt==='function'?zAt(player.x,player.y):0;if((player.z||0)>floor+.5)return;if(st.sta<6){toast('Too tired to jump');return}
+ player.vz=98;player.z=floor+.6;st.sta-=6;burst(1200,1,.06,.03)}
 function footPhysics(dt,dirx,diry,mag,run){
- const base=(run?165*runMul():90)*walkMul()*(player.ins?.8:1)*(wx.wet>.5&&!player.ins?.96:1),air=(player.z||0)>.5;
- const tx=dirx*mag*base,ty=diry*mag*base;player.vx=player.vx||0;player.vy=player.vy||0;
+ const base=(run?165*runMul():90)*walkMul()*(player.ins?.8:1)*(wx.wet>.5&&!player.ins?.96:1),floorBefore=typeof zAt==='function'?zAt(player.x,player.y):0,air=(player.z||0)>floorBefore+.5||(player.vz||0)>0;
+ const pacedBase=typeof WalkingIK!=='undefined'?WalkingIK.limitSpeed(player,base,run):base;
+ const tx=dirx*mag*pacedBase,ty=diry*mag*pacedBase;player.vx=player.vx||0;player.vy=player.vy||0;
  const want=Math.hypot(tx,ty),have=Math.hypot(player.vx,player.vy),acc=(want>have?(run?720:620):1250)*(air?.12:1)*(wx.wet>.6&&!player.ins?.85:1);
- let dx=tx-player.vx,dy=ty-player.vy;const dl=Math.hypot(dx,dy),mx3=acc*dt;if(dl>mx3){dx*=mx3/dl;dy*=mx3/dl}player.vx+=dx;player.vy+=dy;
+ const pacedAcc=typeof RunningIK!=='undefined'&&typeof WalkingIK!=='undefined'?RunningIK.acceleration(player,acc,run,want,have,WalkingIK.enabled):acc;
+ let dx=tx-player.vx,dy=ty-player.vy;const dl=Math.hypot(dx,dy),mx3=pacedAcc*dt;if(dl>mx3){dx*=mx3/dl;dy*=mx3/dl}player.vx+=dx;player.vy+=dy;
  player.x+=player.vx*dt;player.y+=player.vy*dt;const sp=Math.hypot(player.vx,player.vy);player.step+=dt*sp*.11;
  // stamina and breathing
  const mxS=staminaMax();if(st.sta===undefined)st.sta=mxS;
- if(run&&sp>100){st.sta=Math.max(0,st.sta-dt*15*(1-st.fit/320));player.breath=Math.min(1,(player.breath||0)+dt*.25);player.ran=true}
+ const exerting=typeof RunningIK!=='undefined'&&typeof WalkingIK!=='undefined'?RunningIK.exerting(player,sp,run,WalkingIK.enabled,run&&sp>100):run&&sp>100;
+ if(exerting){st.sta=Math.max(0,st.sta-dt*15*(1-st.fit/320));player.breath=Math.min(1,(player.breath||0)+dt*.25);player.ran=true}
  else{st.sta=Math.min(mxS,st.sta+dt*(sp<10?14:8));player.breath=Math.max(0,(player.breath||0)-dt*.07)}
  if(st.sta<=0&&run&&!player.puffT){player.puffT=4;toast('Out of breath. Walk for a bit.');say(player,'*huff huff*',1.4)}if(player.puffT)player.puffT=Math.max(0,player.puffT-dt);
  player.brT=(player.brT||0)-dt;if(player.breath>.2&&player.brT<=0){player.brT=1.7-player.breath*1.15;sfx.breath(player.breath)}
@@ -62,7 +65,9 @@ function footPhysics(dt,dirx,diry,mag,run){
  else{player.z+=(fz-player.z)*Math.min(1,dt*14);player.vz=0}
  if(player.land>0)player.land=Math.max(0,player.land-dt);
  // footsteps at each foot plant
- const ph=player.anim?player.anim.ph:player.step,fs=Math.floor(ph/Math.PI);if(fs!==player.lastFs){player.lastFs=fs;if(sp>25&&!air)sfx.step(surfaceAt(player.x,player.y),run&&sp>160)}
+ const ph=player.anim?player.anim.ph:player.step;
+ const footstep=typeof WalkingIK!=='undefined'?WalkingIK.footstep(player,ph):{index:Math.floor(ph/Math.PI),minSpeed:25};
+ const fs=footstep.index;if(fs!==player.lastFs){player.lastFs=fs;if(sp>footstep.minSpeed&&!air)sfx.step(surfaceAt(player.x,player.y),typeof RunningIK!=='undefined'&&typeof WalkingIK!=='undefined'?RunningIK.heavyStep(player,sp,run,WalkingIK.enabled,run&&sp>160):run&&sp>160)}
  return sp}
 function surfaceAt(x,y){if(player.ins)return'tile';if(wx.wet>.25){for(const p of wx.puddles)if(Math.abs(p.x-x)<p.r&&Math.abs(p.y-y)<p.r&&Math.hypot(p.x-x,p.y-y)<p.r*Math.min(1,wx.wet*1.4)){puff(x,y,0,'splash',4);return'splash'}}return onRoad(x,y,-6)?'road':'grass'}
 /* bump into people on foot */

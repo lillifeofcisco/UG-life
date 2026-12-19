@@ -22,7 +22,15 @@ function heldMeshes(){const g=new T.Group(),it={};const add=(k,geo,col,x,y,z,sx,
  g.userData.it=it;return g}
 function showHeld(g,k){const it=g.userData.it;for(const n in it)it[n].visible=n===k}
 function rebuildPlayerRig(){if(!scene)return;if(pRig)scene.remove(pRig);pRig=mkRig(playerLook());pRig.traverse(m=>{if(m.isMesh)m.castShadow=true});const h=heldMeshes();pRig.userData.B.haR.add(h);pRig.userData.held=h;scene.add(pRig);buildArms()}
-function placeRig(m,o,z){m.position.set(o.x,z,o.y);m.rotation.set(0,-o.a,0);if(o.anim)poseRig(m,o.anim.c)}
+function placeRig(m,o,z,dt){const floor=typeof zAt==='function'?zAt(o.x,o.y):0,baseY=Number.isFinite(z)?z:floor;
+ m.position.set(o.x,baseY,o.y);m.rotation.set(0,-o.a,0);if(o.anim)poseRig(m,o.anim.c);
+ const pose=o.pose||(o.state==='fallen'?'fallen':null);
+ if(pose==='sit'||pose==='sitfloor'||pose==='lie'||pose==='fallen'||baseY>floor+.5){m.userData.groundCorrection=null;return}
+ const target=Math.max(m.userData.soleOffset,floor-rigSoleHeight(m)),current=m.userData.groundCorrection;
+ m.userData.groundCorrection=!Number.isFinite(current)?target:target>current?target:current+(target-current)*Math.min(1,(dt||1/60)*14);
+ m.position.y=baseY+m.userData.groundCorrection;m.updateMatrixWorld(true)}
+function standingSurfaceY(mapX,mapY){if(!Number.isFinite(mapX)||!Number.isFinite(mapY)||mapX<0||mapX>W||mapY<0||mapY>H)return NaN;
+ const height=zAt(mapX,mapY);return Number.isFinite(height)?height:NaN}
 
 /* ---------- your arms in first person ---------- */
 function buildArms(){if(fpArms)cam.remove(fpArms);const L=playerLook(),sk=LK.skin[L.skin],long=L.top==='shirt'||L.top==='hoodie',tc=L.top==='kente'?'#d4ac0d':L.top==='dress'?L.topCol:L.topCol;
@@ -87,7 +95,9 @@ function buildRooms(){const tile=cvTex(64,64,(g,w,h)=>{g.fillStyle='#ffffff';g.f
   for(const so of(L.sockets||[]).concat(L.socket?[L.socket]:[])){const z=so.z||0;boxM(g,o.x+so.x,z+(L.socket===so?20:13.4),o.y+so.y,2.4,1.6,1.4,white)}
   if(k==='hall'){const u=L.up;
    boxM(g,o.x+o.w/2,u.z-2,o.y+u.y/2,o.w-16,4,u.y-8,lam(L.floor,{map:ft}));
-   const n=12,sx=o.x+u.sx+u.sw/2;for(let i=0;i<n;i++){const y1=u.sy0-(i+1)*(u.sy0-u.sy1)/n,y0=u.sy0-i*(u.sy0-u.sy1)/n,h=(i+1)*u.z/n;boxM(g,sx,h/2,o.y+(y0+y1)/2,u.sw,h,y0-y1,lam(i%2?'#a8937a':'#b59f84'))}
+   const n=StairIK.steps,sx=o.x+u.sx+u.sw/2,landingEnd=u.y-4;
+   if(u.sy1>landingEnd)boxM(g,sx,u.z-2,o.y+(u.sy1+landingEnd)/2,u.sw,4,u.sy1-landingEnd,lam(L.floor,{map:ft}));
+   for(let i=0;i<n;i++){const y1=u.sy0-(i+1)*(u.sy0-u.sy1)/n,y0=u.sy0-i*(u.sy0-u.sy1)/n,h=(i+1)*u.z/n;boxM(g,sx,h/2,o.y+(y0+y1)/2,u.sw,h,y0-y1,lam(i%2?'#a8937a':'#b59f84'))}
    boxM(g,o.x+u.sx-2,u.z+5,o.y+u.y+4,4,10,4,dark);
    I.doors.forEach((d,i)=>{const piv=new T.Group();piv.position.set(d.x-d.w/2,40,d.y);const pn=new T.Mesh(G3.box,lam(i===0?'#6b4423':'#7a4f2a'));pn.scale.set(d.w-1,46,1.6);pn.position.set(d.w/2-.5,23,0);piv.add(pn);g.add(piv);roomDoorMesh[i]=piv;
     const no=textSprite(String(101+i),.35);no.position.set(d.x,40+52,d.y+2);g.add(no)})}
@@ -144,27 +154,33 @@ function cameraLife(dt,o){const v=player.veh;let ex,ey,ez,tx,ty,tz;
  // behind you: follows where you're heading unless you're dragging the camera around
  const sp=v?Math.abs(v.spd):(player.anim?player.anim.spd:0),head=v?(v.spd<-20?v.a+Math.PI:v.a):player.a;
  if(!look.on){cam3.idle+=dt;if(sp>(v?15:30)&&cam3.idle>.6){cam3.yaw+=angDiff(head,cam3.yaw)*Math.min(1,dt*(v?2.6:1.5))}if(v)cam3.pitch+=(.22-cam3.pitch)*Math.min(1,dt*1.5)}else cam3.idle=0;
- const want=v?v.len*1.25+52+Math.min(30,Math.abs(v.spd)*.06):cam3.dist*(player.ins?.75:1),pz=player.z||0;
+ const want=v?v.len*1.25+52+Math.min(30,Math.abs(v.spd)*.06):cam3.dist*(player.ins?.75:1),pz=v?player.z||0:pRig?pRig.position.y:player.z||0;
  tx=o.x;ty=v?(v.kind==='trotro'?26:16):pz+(player.pose==='sit'?17:player.pose==='lie'?14:25);tz=o.y;
  const cp=Math.cos(cam3.pitch),spch=Math.sin(cam3.pitch),dx=-Math.cos(cam3.yaw)*cp,dz=-Math.sin(cam3.yaw)*cp;
  // pull the camera in when a wall is in the way
  let d=want;for(let i=1;i<=14;i++){const f=i/14*want;if(camBlocked(tx+dx*f,tz+dz*f,ty+spch*f+6)){d=Math.max(12,f-8);break}}
- camD+=(d-camD)*Math.min(1,dt*(d<camD?14:3));ex=tx+dx*camD;ey=Math.max(pz+4,ty+spch*camD+6);ez=tz+dz*camD;
+ camD=d<camD?d:camD+(d-camD)*Math.min(1,dt*3);ex=tx+dx*camD;ey=Math.max(pz+4,ty+spch*camD+6);ez=tz+dz*camD;
  let sx=0,sy=0;if(shake>.2){sx=(Math.random()-.5)*shake*.7;sy=(Math.random()-.5)*shake*.7;shake*=.88}
  cam.position.set(ex+sx,ey+sy,ez);cam.lookAt(tx,ty+(v?4:2),tz)}
 
 /* ---------- each frame: people, rooms and weather ---------- */
 function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.lt=tNow;const fp=view==='fp',pr=hi?900:520;
- for(const p of peds){const m=pMesh.get(p);const far=p.hidden||Math.abs(p.x-o.x)>pr||Math.abs(p.y-o.y)>pr;m.visible=!far&&!player.ins;if(!m.visible)continue;placeRig(m,p,0)}
+ for(const p of peds){let m=pMesh.get(p);if(!m){m=mkPed(p);pMesh.set(p,m)}const far=p.hidden||Math.abs(p.x-o.x)>pr||Math.abs(p.y-o.y)>pr;m.visible=!far&&!player.ins;if(!m.visible)continue;placeRig(m,p,Number.isFinite(p.z)?p.z:zAt(p.x,p.y),dt)}
  // people inside the room you're in
  for(const k in IN){const I=IN[k],here=player.ins&&player.ins.t===k;if(I.g)I.g.visible=here||(Math.abs(I.o.x-o.x)<900&&Math.abs(I.o.y-o.y)<900);
-  for(const q of I.people){let m=inMesh.get(q);if(!m){m=mkRig(q.look,{noBag:1});scene.add(m);inMesh.set(q,m)}m.visible=here;if(here)placeRig(m,q,q.z||zAt(q.x,q.y))}}
+  for(const q of I.people){let m=inMesh.get(q);if(!m){m=mkRig(q.look,{noBag:1});scene.add(m);inMesh.set(q,m)}m.visible=here;if(here)placeRig(m,q,q.z||zAt(q.x,q.y),dt)}}
  for(const[q,m]of inMesh)if(q.visit&&!IN.hall.people.includes(q)){scene.remove(m);inMesh.delete(q)}
  for(const c of ceilings)c.visible=fp;
  for(const k in DOORS){const d=DOORS[k],m=doorMesh[k];if(m)m.rotation.y=(d.ax==='z'?d.s:-d.s)*d.open*1.5}
  IN.hall.doors.forEach((d,i)=>{const m=roomDoorMesh[i];if(m)m.rotation.y=-d.open*1.55});
  // your body: shown from behind and above, your arms in first person
- const showMe=!fp&&!player.veh;pRig.visible=showMe;if(showMe){placeRig(pRig,player,player.z||0);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
+ const showMe=!fp&&!player.veh;pRig.visible=showMe;if(showMe){placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
+ if(showMe&&mode==='play'){
+  const stair=StairIK.apply(pRig,player,dt,zAt);
+  const running=!stair&&RunningIK.apply(pRig,player,dt,standingSurfaceY);
+  const walking=!stair&&!running&&WalkingIK.apply(pRig,player,dt,standingSurfaceY);
+  if(stair||running||walking)StandingIK.reset();else StandingIK.apply(pRig,player,dt,standingSurfaceY);
+ }else{StandingIK.reset();WalkingIK.reset()}
  fpArms.visible=fp&&!player.veh&&mode!=='title';if(fpArms.visible)poseArms(dt);
  phoneOnCharge.visible=!!chg;if(chg){phoneOnCharge.position.set(chg.x,chg.z+(chg.ins==='commonwealth'?12:11.6)+(chg.t==='mall'&&!chg.ins?0:0),chg.y);phoneOnCharge.children[1].material.color.set(st.bat>=100?'#22c55e':'#f59e0b').convertSRGBToLinear()}
  return dt}

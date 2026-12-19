@@ -1,10 +1,20 @@
-# UG-life
+# Legon Life · University of Ghana
 
-Legon Life: an open-world campus game set around UG Legon.
+Open `index.html` in a desktop browser, or use the single-file build. Choose Free roam, First person or Top view. Walk around campus, visit student spaces and take on missions. The local copy of Three.js r128 makes the game playable offline; if WebGL cannot initialise, the game switches to its overhead canvas map.
 
-How to play: open `index.html` in a web browser (double-click it), or in VS Code right-click it and pick "Open with Live Server" (Live Server extension). No install or server is needed. The 3D view loads three.js from the internet the first time; without internet the game falls back to a flat top-down map.
+Use WASD, arrow keys or the on-screen joystick to move; drag to look around. Press E to interact, F to start missions or talk, B for the bag, Shift to run, Space to jump or brake, V to change camera, M for the full map, Q for the phone and P to pause.
 
-The game has three cameras that all show the same 3D world: behind your student (third person), through their eyes with your hands visible (first person), and an angled view from above. Press V, or the Camera button, to switch. On first play you design your own student, and you can change the look later from the pause menu.
+## New and updated systems
+
+- `js/campus-art.js` contains the shared title illustration, campus footway, crossings, planted verge, signs, notice board, kiosk and JQB entrance.
+- `js/world.js` and `js/vehicles.js` incorporate the earlier NPC traffic patch with updated crossing checks. The shared renderer uses diffuse asphalt and omits the environment reflection pass to avoid excessively bright roads.
+- `css/style.css` contains the title screen, shared game UI and responsive controls. `vendor/` contains Three.js r128 and its MIT license.
+
+## Building and testing
+
+Run `node tools/make-single-file.js` from the extracted folder to produce `Legon-Life.html`. No build step is required to play.
+
+Run `node tests/traffic.test.cjs` for isolated traffic checks and `node tests/campus.test.cjs . 60` for a campus traffic simulation. IK regressions are in `tests/standing-ik.cjs`, `tests/terrain-ik.cjs`, `tests/walking-ik.cjs`, `tests/stair-ik.cjs`, `tests/running-ik.cjs` and `tests/relaxed-walk.cjs`.
 
 ## Where things are
 
@@ -14,6 +24,7 @@ The game has three cameras that all show the same 3D world: behind your student 
 | `css/style.css` | All the styles |
 | `js/setup.js` | Canvases, map coordinates and small helpers |
 | `js/map.js` | Roads, buildings, open areas, trees and lamps |
+| `js/campus-art.js` | Shared campus paths, signs, crossings and scenery |
 | `js/vehicles.js` | Cars, taxis, trotros, okadas, traffic and driving |
 | `js/people.js` | Students on foot, and how you move in each camera |
 | `js/missions.js` | The five missions |

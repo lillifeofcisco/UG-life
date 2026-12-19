@@ -129,7 +129,7 @@ function render(){
  const x0=cx-vw/2/zoom-60,y0=cy-vh/2/zoom-60,x1=cx+vw/2/zoom+60,y1=cy+vh/2/zoom+60;
  const vis=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m;
  ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();drawGround(Math.max(0,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1));ctx.restore();
- drawFountain();drawStands();
+ campusDetails2D();drawFountain();drawStands();
  for(const z of Z)if(z.n&&vis(z.x+z.w/2,z.y+z.h/2,z.w))label(z.n,z.x+z.w/2,z.t==='stadium'?z.y+z.h/2+38:z.y+z.h/2,13);
  shelters.forEach(drawShelter);
  stalls.forEach(s=>{if(vis(s.x,s.y,80))drawStall(s)});

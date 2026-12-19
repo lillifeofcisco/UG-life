@@ -73,9 +73,11 @@ for(const k in LAY){const L=LAY[k],o=ROOMS[k],X=x=>o.x+x,Y=y=>o.y+y;const I={k,o
  for(const q of I.people)if(q.pose==='sit'){const st0=I.seats.find(s=>Math.hypot(s.x-q.x,s.y-q.y)<4);if(st0)st0.occ=q}
  IN[k]=I}
 function inRoom(x,y){for(const k in ROOMS){const o=ROOMS[k];if(x>=o.x&&x<=o.x+o.w&&y>=o.y&&y<=o.y+o.h)return IN[k]}return null}
-// floor height: stairs and the upstairs floor in the halls
-function zAt(x,y){if(x<INX-50)return 0;const I=inRoom(x,y);if(!I||I.k!=='hall')return 0;const u=I.L.up,lx=x-I.o.x,ly=y-I.o.y;
- if(ly<u.y)return u.z;if(lx>=u.sx&&lx<=u.sx+u.sw&&ly<=u.sy0)return clamp((u.sy0-ly)/(u.sy0-u.sy1),0,1)*u.z;return 0}
+// Floors match the visible room geometry; each stair tread uses its rendered top.
+function zAt(x,y){const I=inRoom(x,y);if(!I)return surfaceHeightAt(x,y);if(I.k!=='hall')return .8;const u=I.L.up,lx=x-I.o.x,ly=y-I.o.y;
+ if(ly<u.y)return u.z;
+ if(lx>=u.sx&&lx<=u.sx+u.sw&&ly>=u.sy1&&ly<=u.sy0){const n=12,depth=(u.sy0-u.sy1)/n,i=Math.min(n-1,Math.floor((u.sy0-ly)/depth));return(i+1)*u.z/n}
+ return .8}
 function inCollide(o,r){const I=inRoom(o.x,o.y)||(player.ins&&IN[player.ins.t]);if(!I)return collide(o,r);let hit=0;
  const list=I.solids.concat(I.doors.filter(d=>d.open<.6).map(d=>({x:d.x-d.w/2,y:d.y-4,w:d.w,h:8})));
  for(const s of list){if(s.kind==='bed'||s.kind==='desk'){const z=zAt(s.x+1,s.y+1);if(Math.abs(z-(o.z||0))>20)continue}

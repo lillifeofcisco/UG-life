@@ -5,7 +5,8 @@
 <meta name="screen-orientation" content="landscape">
 <meta name="x5-orientation" content="landscape">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Legon Life</title>
+
+<title>Legon Life · University of Ghana</title>
 <meta name="claude:search" content="Legon Life is an original open-world browser game set on a campus laid out like the University of Ghana, Legon, with a top-down view and a first-person 3D view. You walk around, hop on okadas, taxis, cars and trotros, and take on campus missions like reaching a lecture on time, a night market food run and a trotro route, earning cedis. It has a minimap, a day and night cycle, campus students and traffic, and touch controls for phones. Similar to top-down driving sandbox games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
@@ -57,20 +58,16 @@
 <div id="bigmap"><canvas id="bigC"></canvas></div>
 <button id="mapX">Close map</button>
 
-<div class="ov show" id="title"><div class="card"><div class="kente"></div><div class="in">
-  <h1>Legon <span>Life</span></h1>
-  <p>Live a student's life at Legon. Keep your health, hunger and energy up, attend lectures, pass your exams and keep your GPA high, earn MoMo, and make friends who remember how you treat them. Oversleep in Commonwealth, borrow an okada, run the trotro route from the Main Gate and make it to your exam before the lecturer locks the door. The halls, Balme, JQB, the Night Market and the N4 sit where they are on the real Legon campus.</p>
-  <span class="tag">Real Legon map</span><span class="tag">3 camera views</span><span class="tag">Make your own student</span><span class="tag">Rain and wind</span><span class="tag">Student survival</span><span class="tag">Smartphone</span><span class="tag">People with routines</span><span class="tag">Missions</span><span class="tag">Trotro, taxi, okada, car</span>
-  <button class="big" id="playB">Play (camera behind you)</button>
-  <button class="big alt" id="playFpB">Play in first person</button>
-  <button class="big alt" id="playTopB">Play in top view</button>
-  <button class="big alt" id="resetB" style="display:none">Start over (new student)</button>
-  <div class="ctl">
-    <div><b>On a phone</b>Drag on the left side to walk or steer, and drag the right side to turn the camera. Hold RUN to sprint (it brakes when driving) and watch your stamina. JUMP jumps (it honks in a vehicle). The blue button opens doors, sits, buys, charges your phone, knocks and gets you in or out of rides. The red button starts missions, uses places and talks to people. Tap your bag to eat, drink or use what you carry.</div>
-    <div><b>On a keyboard</b>WASD or arrows to move, drag the mouse to turn the camera and scroll to zoom, Shift to run, Space to jump (it brakes when driving), E to open doors, sit, buy, charge, knock or get in and out, F to start a mission, use a place or talk, B for your bag, Q for your phone, H to honk, M for the map, V to switch between behind, eyes and above.</div>
-  </div>
-</div></div></div>
-
+<div class="ov show" id="title">
+ <canvas id="cover"></canvas>
+ <div class="welcome">
+ <div class="eyebrow"><i></i> UNIVERSITY OF GHANA &nbsp; / &nbsp; LEGON</div>
+ <h1>Legon <em>Life</em></h1>
+ <h2>Explore Legon</h2>
+ <p>Explore campus, visit student spaces and take on missions at the University of Ghana.</p>
+ <div class="choices"><button id="playB">Free roam</button><button id="playFpB">First person</button><button id="playTopB">Top view</button></div>
+ <button id="resetB" style="display:none">Start over (new student)</button>
+ </div></div>
 <div class="ov" id="lookOv"><div class="card"><div class="kente"></div><div class="in">
   <h3>Create your student</h3>
   <div id="lookBox"><canvas id="lookC" width="260" height="420" aria-label="Your student"></canvas><div id="lookRows"></div></div>
@@ -82,9 +79,13 @@
   <h3>Paused</h3>
   <div id="stCard"></div>
   <ul class="list" id="misList"></ul>
-  <button class="big" id="resumeB">Resume</button>
+  <button class="big alt" id="backTitle">Return to title</button><button class="big" id="resumeB">Resume</button>
   <button class="big alt" id="lookB">Change your look</button>
   <button class="big alt" id="gfxB">Graphics: High</button>
+  <button class="big alt" id="walkingIKButton" aria-pressed="false">Realistic walk · Off</button>
+  <button class="big alt" id="relaxedWalkButton" aria-pressed="false" disabled>Relaxed walk · Requires walk</button>
+  <button class="big alt" id="runningIKButton" aria-pressed="false" disabled>Realistic run · Requires walk</button>
+  <button class="big alt" id="standingIKButton" aria-pressed="true">Standing IK · On</button>
   <button class="big red" id="quitB" style="display:none">Quit this mission</button>
 </div></div></div>
 
@@ -103,6 +104,7 @@
 </div></div></div>
 
 <!-- The game code is split into files in js/. They load in this order, and each one can use what the earlier ones made. -->
+<script src="vendor/three.min.js"></script>
 <script src="js/setup.js"></script>
 <script src="js/map.js"></script>
 <script src="js/vehicles.js"></script>
@@ -120,9 +122,15 @@
 <script src="js/world.js"></script>
 <script src="js/draw2d.js"></script>
 <script src="js/view3d.js"></script>
+<script src="js/standing-ik.js"></script>
+<script src="js/stair-ik.js"></script>
+<script src="js/running-ik.js"></script>
+<script src="js/relaxed-walk.js"></script>
+<script src="js/walking-ik.js"></script>
 <script src="js/view3d-life.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/screen.js"></script>
+<script src="js/campus-art.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

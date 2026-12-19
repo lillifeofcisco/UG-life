@@ -7,9 +7,22 @@ parkAt('jqb','car','#8e1b1b',40);
 parkAt('sarbah','okada','#d35400',-30);
 parkAt('akuafo','okada','#16a085',30);
 {const t=addVeh('trotro',mx(1188),my(563),Math.PI,'#f4f1ea');vehCollide(t)}
-NPCK.forEach((k,i)=>{let n=(i*37+11)%nodes.length;if(!nodes[n].adj.length)n=0;const to=nextNode(n,-1),A=nodes[n],Bn=nodes[to],t=R(.1,.8);
- const v=addVeh(k,A.x+(Bn.x-A.x)*t,A.y+(Bn.y-A.y)*t,0,pick(NPCC[k]),true);v.from=n;v.to=to;v.lw=edgeW(n,to);v.cruise=k==='trotro'?150:R(160,215);
- let dx=Bn.x-A.x,dy=Bn.y-A.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;const o=laneOff(v.lw);v.x+=-dy*o;v.y+=dx*o;v.a=Math.atan2(dy,dx)});
+// Spawn only into a free lane footprint. The old deterministic node formula
+// repeated some directed edges and could put NPCs on top of each other.
+NPCK.forEach((k,i)=>{
+ const v=addVeh(k,0,0,0,pick(NPCC[k]),true);v.cruise=k==='trotro'?150:R(160,215);
+ let placed=false;
+ for(let attempt=0;attempt<nodes.length*3&&!placed;attempt++){
+  const n=(i*37+11+attempt)%nodes.length,adj=nodes[n].adj;if(!adj.length)continue;
+  const e=adj[attempt%adj.length],A=nodes[n],Bn=nodes[e.to],t=R(.15,.85);
+  const dx=Bn.x-A.x,dy=Bn.y-A.y,L=Math.hypot(dx,dy)||1,off=laneOff(e.w,v);
+  if(t*L<trafficJunctionRadius(n)+v.len/2||(1-t)*L<trafficJunctionRadius(e.to)+v.len/2)continue;
+  v.x=A.x+dx*t-dy/L*off;v.y=A.y+dy*t+dx/L*off;v.a=Math.atan2(dy,dx);
+  // The player and peds already exist before world.js is loaded.
+  if(!trafficObstacle(v,v.x,v.y,v.a)){v.from=n;v.to=e.to;v.lw=e.w;placed=true}
+ }
+ if(!placed)veh.splice(veh.indexOf(v),1);
+});
 {const pl=Object.values(P);for(let i=0;i<70;i++){let x,y,ok=false;for(let k=0;k<30&&!ok;k++){const p=pl[i%pl.length];x=p.x+R(-320,320);y=p.y+R(-260,260);ok=x>20&&y>20&&x<W-20&&y<H-20&&free(x,y,9)&&!onRoad(x,y)}
  if(ok)peds.push({x,y,a:R(0,6.28),spd:R(38,62),c:pick(SHIRTS),sk:pick(SKINS),state:'idle',t:R(0,3),tx:x,ty:y,bub:null,step:R(0,6),cool:0,st:0,pant:pick(['#1f2a44','#2c3e50','#5d4037','#111'])})}}
 for(let i=0;i<22;i++){const n={x:0,y:0,t:0};placeNote(n);notes.push(n)}
