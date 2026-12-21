@@ -6,7 +6,7 @@ const RWD={hw:104,main:76,st:60};
 const RING={x:270,y:580,r:120};
 const ring=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;ring.push([+(RING.x+RING.r*Math.cos(a)).toFixed(1),+(RING.y+RING.r*Math.sin(a)).toFixed(1)])}
 const ROADS=[
- {n:'N4 Legon Road',k:'hw',p:[[1355,-430],[1329,-319],[1255,0],[1245,100],[1225,300],[1205,578],[1240,669],[1300,1069],[1330,1304],[1352,1480]]},
+ {n:'N4 Legon Road',k:'hw',p:[[1355,-430],[1329,-319],[1255,0],[1245,100],[1225,300],[1205,578],[1240,669],[1300,1069],[1330,1304],[1352,1480],[1372,1640]]},
  {n:'J. B. Danquah Avenue',k:'main',p:[ring[0],[530,577],[686,576],[745,576],[838,575],[1020,574],[1105,572],[1205,578]]},
  {n:'Legon Hill',k:'st',p:[...ring,ring[0]]},
  {n:'J.K.M. Hodasi Road',k:'st',p:[ring[14],[418,445],[530,376],[745,376],[838,376],[1020,376]]},
@@ -29,6 +29,11 @@ const ROADS=[
  {n:'Jubilee Drive',k:'st',p:[[770,862],[770,971],[770,1082],[765,1270],[810,1330],[945,1359]]},
  {n:'Academic Freedom Road',k:'st',p:[[945,1359],[1100,1320],[1330,1304]]},
  {n:'Registry spur',k:'st',p:[ring[8],[25,580]]},
+ // Volta Road carries on past Ebenezer Laing Road and bends in front of the New N Block
+ {n:'N Block Road',k:'st',p:[[530,285],[530,214],[552,188],[722,180]]},
+ // south to the Diaspora halls, then west along their front
+ {n:'Jubilee Drive',k:'st',p:[[810,1330],[838,1432]]},
+ {n:'Jubilee Link',k:'st',p:[[838,1432],[616,1432],[380,1432]]},
 ];
 const roads=ROADS.map(r=>({n:r.n,k:r.k,w:RWD[r.k],pts:r.p.map(([x,y])=>mp(x,y)),loop:r.n==='Legon Hill'}));
 const segs=[];roads.forEach(r=>{for(let i=0;i<r.pts.length-1;i++)segs.push({a:r.pts[i],b:r.pts[i+1],w:r.w,r})});
@@ -42,6 +47,7 @@ const roadPaths=roads.map(r=>{const p=new Path2D();r.pts.forEach((q,i)=>i?p.line
 
 /* ---------- buildings, at their real spots ---------- */
 // key, name, short label, centre x, centre y, w, h (map px), colour, type, 3D height
+// (the shape of each building is its blueprint, in blueprints.js)
 const BD=[
  ['registry','University Registry','Registry',25,622,50,36,'#e4ddcb','admin',45],
  ['greatHall','Great Hall','Great Hall',240,560,80,50,'#efe6d0','great',55],
@@ -54,7 +60,7 @@ const BD=[
  ['bookshop','University of Ghana Bookshop','Bookshop',712,530,34,24,'#5b83c6','dept',30],
  ['econ','Department of Economics','Economics',598,542,46,20,'#e0a458','dept',38],
  ['ugcs','UG Computing Systems','UGCS',792,500,44,30,'#9fb8c8','dept',35],
- ['nblock','New N Block','N Block',617,160,70,34,'#c9b28f','dept',50],
+ ['nblock','New N Block','New N Block',617,150,70,34,'#c9b28f','dept',50],
  ['psych','Department of Psychology','Psychology',690,226,40,22,'#a3c4a8','dept',35],
  ['polsci','Department of Political Science','Political Science',715,253,44,16,'#c8a2c8','dept',35],
  ['isser','ISSER','ISSER',877,205,50,30,'#b7a48a','dept',40],
@@ -87,6 +93,11 @@ const BD=[
  ['mosque','Legon Mosque','Mosque',852,1290,28,28,'#f7f3e8','mosque',30],
  ['jubilee','Jubilee Hall','Jubilee Hall',737,1346,56,80,'#4a90a4','hall',75],
  ['ish','International Students Hostel','ISH',662,1338,48,64,'#a56cc1','hall',75],
+ // the four Diaspora halls, side by side south of Jubilee Hall, with a garden between Sey and Kwapong
+ ['limann','Dr Hilla Limann Hall','Limann Hall',800,1515,56,117,'#b5553a','hall',90],
+ ['kwapong','Alexander Kwapong Hall','Kwapong Hall',694,1515,56,117,'#b5553a','hall',90],
+ ['sey','Elizabeth Frances Sey Hall','Sey Hall',539,1515,56,117,'#b5553a','hall',90],
+ ['aka','Jean Nelson Aka Hall','Aka Hall',433,1515,56,117,'#b5553a','hall',90],
  ['guest','University Guest Centre','Guest Centre',450,985,46,30,'#c5e0dc','dept',30],
  ['bush','Bush Canteen','Bush Canteen',1118,778,70,46,'#3f8f5a','canteen',22],
  ['ias','Institute of African Studies','African Studies',1152,640,50,30,'#c56b3a','dept',38],
@@ -94,11 +105,13 @@ const BD=[
 ];
 const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,c,t,h3:Math.round(h3*1.7)}));
 const BK={};B.forEach(b=>BK[b.k]=b);
+// each building's blueprint, and what of it you can bump into
+B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.walls=s.walls;b.posts=s.extra});
 // open areas: k, label, centre x, centre y, w, h (map px), kind
 const ZD=[
  ['oval','Athletic Oval',612,738,118,62,'track'],
  ['stadium','Legon Sports Stadium',1185,1425,150,96,'stadium'],
- ['pool','Swimming pool',1035,1398,60,28,'pool'],
+ ['pool','Swimming pool',1027.5,1416.25,125,62.5,'pool'],
  ['rugby','Rugby Stadium',985,995,64,40,'field'],
  ['market','Night Market',718,1225,66,46,'market'],
  ['tennis','Tennis Club',273,428,50,30,'court'],
@@ -107,11 +120,21 @@ const ZD=[
  ['greenB','',586,1026,34,56,'field'],
  ['nania','',1062,905,50,40,'field'],
  ['bushyard','',1115,830,80,40,'yard'],
+ ['quad','Diaspora Quadrangle',616.5,1512,72,104,'garden'],
 ];
 const Z=ZD.map(([k,n,cx,cy,w,h,t])=>({k,n,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,t}));
 const ZK={};Z.forEach(z=>ZK[z.k]=z);
+// the swimming pool, to the scale of the people (20 units to a metre): 25 m by 12.5 m of water inside a tiled deck.
+// Steps lead down into the shallow west end (1.2 m deep); the floor then slopes to 2.7 m under the diving end in the east
+const POOL=(()=>{const z=ZK.pool;return{x:z.x,y:z.y,w:z.w,h:z.h,x2:z.x+z.w,y2:z.y+z.h,cx:z.x+z.w/2,cy:z.y+z.h/2,deck:60,top:1.3,water:-2.4,shallow:24,deep:54,slope0:.35,slope1:.62,steps:5,stepD:9,stepH:4.9,stepHalf:40}})();
+function inPool(x,y,m){m=m||0;return x>=POOL.x-m&&x<=POOL.x2+m&&y>=POOL.y-m&&y<=POOL.y2+m}
+// how deep the water is at a point in the pool, and the height of the tiles under it
+function poolDepthAt(x,y){const q=POOL,u=clamp((x-q.x)/q.w,0,1),d=q.shallow+(q.deep-q.shallow)*clamp((u-q.slope0)/(q.slope1-q.slope0),0,1);
+ if(Math.abs(y-q.cy)<=q.stepHalf){const i=Math.floor((x-q.x)/q.stepD);if(i<q.steps)return Math.min(d,q.water-(q.top-(Math.max(0,i)+1)*q.stepH))}return d}
+function poolFloorAt(x,y){return POOL.water-poolDepthAt(x,y)}
 const HILL={x:mx(RING.x),y:my(RING.y),r:RING.r*K-RWD.st/2-6};
 function surfaceHeightAt(x,y){
+ if(inPool(x,y,POOL.deck))return inPool(x,y)?poolFloorAt(x,y):POOL.top;
  if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
  // the campus footway is paved above whatever it crosses (the hill included)
  if(typeof campusPath!=='undefined'){let d=Infinity;
@@ -126,20 +149,14 @@ function surfaceHeightAt(x,y){
    const dx=x-(z.x+z.w/2),dy=y-(z.y+z.h/2),outer=dx*dx/(z.w*z.w/4)+dy*dy/(z.h*z.h/4);
    if(outer<=1){const inner=dx*dx/((z.w/2-26)**2)+dy*dy/((z.h/2-26)**2);return inner<=1?1.7:1.3}
   }
-  if(z.t==='pool'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.7;
-  if(z.t==='pool'&&x>=z.x-6&&x<=z.x+z.w+6&&y>=z.y-6&&y<=z.y+z.h+6)return 1.3;
-  if(['field','market','yard','court'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
+  if(['field','market','yard','court','garden'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
  }
  return 0
 }
 
-// doors: the side of each building that faces its nearest road
+// doors: P is where you stand in front of each building's entrance, dx,dy points away from the wall
 const P={};
-B.forEach(b=>{const c={x:b.x+b.w/2,y:b.y+b.h/2},q=nearestRoad(c.x,c.y);let dx=q.x-c.x,dy=q.y-c.y;const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
- const t=Math.min(Math.abs(dx)>1e-6?b.w/2/Math.abs(dx):1e9,Math.abs(dy)>1e-6?b.h/2/Math.abs(dy):1e9);
- P[b.k]={x:c.x+dx*(t+16),y:c.y+dy*(t+16),n:b.n,dx,dy}});
-// Balme's real entrance faces the fountain, so its door is on that side
-{const b=BK.balme;P.balme={x:b.x+b.w/2,y:b.y+b.h+16,n:b.n,dx:0,dy:1}}
+B.forEach(b=>{const m=blueprint(b),f=m.frame,q=f.at(m.ex,16);P[b.k]={x:q[0],y:q[1],n:b.n,dx:f.dx,dy:f.dy}});
 P.market={...mp(758,1225),n:'Night Market'};
 P.stadium={...mp(1185,1425),n:'Legon Sports Stadium'};
 P.gate={...mp(1150,573),n:'Main Gate'};
@@ -148,7 +165,7 @@ const S={gate:{...mp(1100,582),n:'Main Gate stop'},bush:{...mp(1092,690),n:'Bush
 const shelters=[[1100,596],[1080,690],[790,1190],[660,598]].map(([x,y])=>({x:mx(x)-20,y:my(y)-7,w:40,h:14}));
 
 const solids=[];
-B.forEach(b=>solids.push(b));
+B.forEach(b=>solids.push(...b.walls,...b.posts));
 const stalls=[];const FOOD=['Waakye','Kelewele','Indomie','Banku','Sobolo','Fried rice','Kenkey','Chofi','Bofrot','Hausa koko'];
 {const z=ZK.market;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const s={x:z.x+10+c*40,y:z.y+10+r*44,w:30,h:22,n:FOOD[(r*3+c)%FOOD.length],c:['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad'][(r+c)%5]};stalls.push(s);solids.push(s)}
  const y=ZK.bushyard;for(let c=0;c<4;c++){const s={x:y.x+8+c*38,y:y.y+30,w:28,h:20,n:FOOD[(c+6)%FOOD.length],c:['#e67e22','#16a085','#c0392b','#2980b9'][c]};stalls.push(s);solids.push(s)}}
@@ -159,13 +176,19 @@ const GATE=(()=>{const c=mp(1160,573);let rw=60,bd=1e9;for(const s of segs){cons
  const half=92,inner=Math.min(half-24,rw/2+22),D=36,WL=88;return{x:c.x,z:c.y,half,inner,D,WL,rw}})();
 const pillars=[-GATE.half,-GATE.inner,GATE.inner,GATE.half].map(o=>({x:GATE.x-GATE.D/2,y:GATE.z+o-5,w:GATE.D,h:10,gate:1}));pillars.forEach(p=>solids.push(p));
 const gateWings=[-1,1].map(s=>({x:GATE.x-GATE.D/2,y:s<0?GATE.z-GATE.half-GATE.WL:GATE.z+GATE.half+5,w:GATE.D,h:GATE.WL-5,gate:1}));gateWings.forEach(w=>solids.push(w));
+// the pool itself keeps everyone out except a swimmer (see collide), and the furniture on its deck
+const poolSide=(()=>{const q=POOL,L={blocks:[],chair:{x:q.cx-60,y:q.y-34,r:8},loungers:[],table:[]};
+ for(let i=0;i<6;i++)L.blocks.push({x:q.x2+5,y:q.y+(i+.5)*q.h/6-6,w:15,h:12});
+ for(let i=0;i<7;i++)L.loungers.push({x:q.x+70+i*58+(i>3?26:0),y:q.y2+24,w:14,h:34});
+ return L})();
+solids.push({x:POOL.x,y:POOL.y,w:POOL.w,h:POOL.h,pool:1},...poolSide.blocks,...poolSide.loungers,{cx:poolSide.chair.x,cy:poolSide.chair.y,r:poolSide.chair.r});
 const FOUNT={...mp(650,497),r:18};solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r});
 
 const keep=[...Object.values(P),...Object.values(S)];
 const trees=[];
 // fan palms in front of the gate, as in the photo
 for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
-{const avoid=[...B,...Z,...shelters,...stands,{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
+{const avoid=[...B,...Z,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
  for(let i=0;i<40000&&trees.length<1500;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;
@@ -183,7 +206,7 @@ let qs=0;
 function collide(o,r,test){let hit=0;qs++;const ox=o.x,oy=o.y;
  for(let gx=Math.floor((o.x-r)/G);gx<=Math.floor((o.x+r)/G);gx++)for(let gy=Math.floor((o.y-r)/G);gy<=Math.floor((o.y+r)/G);gy++){
   const L=grid.get(gx*1000+gy);if(!L)continue;
-  for(const s of L){if(s.q===qs)continue;s.q=qs;
+  for(const s of L){if(s.q===qs||s.pool&&o.wet)continue;s.q=qs;
    if(s.r){const dx=o.x-s.cx,dy=o.y-s.cy,d=Math.hypot(dx,dy),m=r+s.r;if(d<m){hit++;if(d>.001){o.x+=dx/d*(m-d);o.y+=dy/d*(m-d)}else o.x+=m}}
    else{const px=clamp(o.x,s.x,s.x+s.w),py=clamp(o.y,s.y,s.y+s.h),dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy);
     if(d<r){hit++;if(d>.001){o.x+=dx/d*(r-d);o.y+=dy/d*(r-d)}else{const l=o.x-s.x,ri=s.x+s.w-o.x,t=o.y-s.y,bo=s.y+s.h-o.y,m=Math.min(l,ri,t,bo);

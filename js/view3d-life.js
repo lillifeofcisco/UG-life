@@ -21,7 +21,7 @@ function heldMeshes(){const g=new T.Group(),it={};const add=(k,geo,col,x,y,z,sx,
  add('food',G3.box,'#f3e3c3',1,-2.4,0,3.4,1.8,2.6);add('drink',G3.cyl,'#d14b3a',.6,-2.2,0,.9,3.6,.9);add('phone',G3.box,'#111827',.9,-2.2,0,.35,3.2,1.7);add('card',G3.box,'#1f6aa5',.8,-2.3,0,.12,1.3,2.1);add('book',G3.box,'#7c3aed',1.2,-2.4,0,2.6,3.4,.7);
  g.userData.it=it;return g}
 function showHeld(g,k){const it=g.userData.it;for(const n in it)it[n].visible=n===k}
-function rebuildPlayerRig(){if(!scene)return;if(pRig)scene.remove(pRig);pRig=mkRig(playerLook());pRig.traverse(m=>{if(m.isMesh)m.castShadow=true});const h=heldMeshes();pRig.userData.B.haR.add(h);pRig.userData.held=h;scene.add(pRig);buildArms()}
+function rebuildPlayerRig(){if(!scene)return;if(pRig)scene.remove(pRig);pRig=mkRig(player.swimwear?swimLook(playerLook()):playerLook());pRig.traverse(m=>{if(m.isMesh)m.castShadow=true});const h=heldMeshes();pRig.userData.B.haR.add(h);pRig.userData.held=h;scene.add(pRig);buildArms()}
 function placeRig(m,o,z,dt){const floor=typeof zAt==='function'?zAt(o.x,o.y):0,baseY=Number.isFinite(z)?z:floor;
  m.position.set(o.x,baseY,o.y);m.rotation.set(0,-o.a,0);if(o.anim)poseRig(m,o.anim.c);
  const pose=o.pose||(o.state==='fallen'?'fallen':null);
@@ -32,11 +32,32 @@ function placeRig(m,o,z,dt){const floor=typeof zAt==='function'?zAt(o.x,o.y):0,b
 function standingSurfaceY(mapX,mapY){if(!Number.isFinite(mapX)||!Number.isFinite(mapY)||mapX<0||mapX>W||mapY<0||mapY>H)return NaN;
  const height=zAt(mapX,mapY);return Number.isFinite(height)?height:NaN}
 
+/* ---------- your student on the motorbike ---------- */
+// where the body meets the okada, in the bike's own space (x forward, y up, z to the right)
+const RIDE={seatX:-3.2,seatXPax:-1.2,seatTop:14.7,gripX:6.1,gripY:18,gripZ:6.2,pegX:1.6,pegY:5.6,pegZ:4.4};
+// bend a two-bone arm or leg so its end reaches a point; bend is +1 for elbows, -1 for knees
+function reachLimb(rig,up,low,end,l1,l2,x,y,z,bend){const B=rig.userData.B,q=RIDE.q||(RIDE.q=new T.Vector3());
+ rig.updateMatrixWorld(true);q.set(x,y,z);rig.localToWorld(q);B[up].parent.worldToLocal(q);q.sub(B[up].position);
+ const down=Math.hypot(q.y,q.z),d=clamp(Math.hypot(q.x,down),Math.abs(l1-l2)+.01,l1+l2-.01);
+ const a=Math.acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),k=Math.PI-Math.acos(clamp((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1));
+ B[up].rotation.set(Math.atan2(-q.z,-q.y),0,Math.atan2(q.x,down)-bend*a);B[low].rotation.set(0,0,bend*k);B[end].rotation.set(0,0,0)}
+// sit your own student on the bike, moving and leaning with it: hands on the bars, feet on the pegs
+function placeRider(m,v,bike){const{B,D}=m.userData,hs=D.hs,c={};for(const k of PK)c[k]=0;
+ c.lean=.3+clamp(Math.abs(v.spd)/v.max,0,1)*.12;c.hy=-(v.steer||0)*.35;c.smile=.3;c.hem=.9;c.hair=-clamp(Math.abs(v.spd)/v.max,0,1)*.5;
+ const seat=v.pax>0?RIDE.seatXPax:RIDE.seatX;c.y=RIDE.seatTop+1.5*hs-D.hipY;
+ m.position.set(seat,0,0).applyQuaternion(bike.quaternion).add(bike.position);m.quaternion.copy(bike.quaternion);m.userData.groundCorrection=null;
+ poseRig(m,c);
+ for(const[s,n]of[[1,'R'],[-1,'L']]){
+  reachLimb(m,'sh'+n,'el'+n,'ha'+n,D.up,D.fore+1.1*hs,RIDE.gripX-seat,RIDE.gripY,s*RIDE.gripZ,1);
+  reachLimb(m,'th'+n,'kn'+n,'ft'+n,D.thigh,D.shin,RIDE.pegX-seat,RIDE.pegY+1.4*hs,s*RIDE.pegZ,-1);
+  B['ft'+n].rotation.z=-(B['th'+n].rotation.z+B['kn'+n].rotation.z)}
+ m.updateMatrixWorld(true)}
+
 /* ---------- your arms in first person ---------- */
-function buildArms(){if(fpArms)cam.remove(fpArms);const L=playerLook(),sk=LK.skin[L.skin],long=L.top==='shirt'||L.top==='hoodie',tc=L.top==='kente'?'#d4ac0d':L.top==='dress'?L.topCol:L.topCol;
+function buildArms(){if(fpArms)cam.remove(fpArms);const L=player.swimwear?swimLook(playerLook()):playerLook(),sk=LK.skin[L.skin],bare=L.top==='bare'||L.top==='swimsuit',long=L.top==='shirt'||L.top==='hoodie',tc=L.top==='kente'?'#d4ac0d':L.top==='dress'?L.topCol:L.topCol;
  fpArms=new T.Group();const arm=s=>{const g=new T.Group(),skM=lam(sk);
   const fore=new T.Mesh(new T.CylinderGeometry(.85,1.05,9,10),long?lam(tc):skM);fore.rotation.x=Math.PI/2;fore.position.set(0,0,-2.5);g.add(fore);
-  if(!long){const cuff=new T.Mesh(new T.CylinderGeometry(1.25,1.3,3,10),lam(tc));cuff.rotation.x=Math.PI/2;cuff.position.set(0,0,2.6);g.add(cuff)}
+  if(bare){}else if(!long){const cuff=new T.Mesh(new T.CylinderGeometry(1.25,1.3,3,10),lam(tc));cuff.rotation.x=Math.PI/2;cuff.position.set(0,0,2.6);g.add(cuff)}
   else{const wr=new T.Mesh(new T.CylinderGeometry(.82,.82,1.4,10),skM);wr.rotation.x=Math.PI/2;wr.position.set(0,0,-7.4);g.add(wr)}
   const hand=new T.Group();hand.position.set(0,0,-8);hand.scale.setScalar(.85);g.add(hand);
   const palm=new T.Mesh(G3.box,skM);palm.scale.set(2.3,1.1,2.6);palm.position.z=-1.2;hand.add(palm);
@@ -52,6 +73,7 @@ function poseArms(dt){const A=fpArms.userData,a=player.act,ph=player.anim?player
  if(w>.05&&!a){const s=Math.sin(ph);r.y+=Math.abs(s)*.5*w;r.z+=s*1.3*w;l.y+=Math.abs(Math.cos(ph))*.5*w+(w>.6?2.5:0);l.z-=s*1.3*w;if(w>.6){l=tgt(-6,-7.6+Math.abs(Math.cos(ph))*.6,-5-s*1.6,.3,-.1)}}
  if(mode==='phone'){r=tgt(2.2,-4.6,-9,.95,.1);showHeld(A.held,'phone')}
  else showHeld(A.held,hold?hold.k:null);
+ if(player.sw&&player.sw.m!=='wade'&&mode==='play')[r,l]=swimArms();
  if(a){const u=clamp(a.t/a.d,0,1),k=a.k;
   if(k==='eat'||k==='drink'){const c=(a.t%1.5)/1.5,up=k==='drink'?bump(u):Math.max(0,Math.sin(c*Math.PI));r=tgt(4-up*2.5,-6+up*3.6,-7+up*2.2,.4+up*.7,.15)}
   else if(k==='knock'){const kk=Math.max(0,Math.sin(a.t*16));r=tgt(2.2,-3.2,-10-kk*1.5,1.2,0)}
@@ -119,11 +141,12 @@ function mkBenchGeo(g,x,y,a,z){const ca=Math.cos(a),sa=Math.sin(a),at=(lx,lz)=>[
  const m=new T.Mesh(merge(parts),pedMat);m.castShadow=gfx==='high';m.receiveShadow=true;g.add(m);return m}
 function buildOutdoor(){const g=new T.Group();for(const b of benches)mkBenchGeo(g,b.x,b.y,b.a,0);
  for(const a of ATMS){const ca=Math.cos(a.a),sa=Math.sin(a.a),x=a.x+ca*8,z=a.y+sa*8;const box=boxM(g,x,11,z,8,22,8,lam('#1f6aa5'),-a.a);box.castShadow=true;boxM(g,x-ca*4.1,16,z-sa*4.1,.4,5,6,new T.MeshBasicMaterial({color:LIN('#7dd3fc')}),-a.a);const s=textSprite('ATM',.5);s.position.set(x,30,z);g.add(s)}
- for(const k in DOORS){const d=DOORS[k],piv=new T.Group(),mat=std('#4a3426',.55),pn=new T.Mesh(G3.box,mat);pn.castShadow=true;
-  if(d.ax==='z'){piv.position.set(d.x+d.s*.9,2,d.y-8);pn.scale.set(1.6,24,16);pn.position.set(0,12,8)}else{piv.position.set(d.x-8,2,d.y+d.s*.9);pn.scale.set(16,24,1.6);pn.position.set(8,12,0)}
-  piv.add(pn);g.add(piv);doorMesh[k]=piv;
+ for(const k in DOORS){const d=DOORS[k],m=blueprint(BK[k]),piv=new T.Group(),mat=std(m.doorCol,.55),pn=new T.Mesh(G3.box,mat);pn.castShadow=true;
+  // hung on the left post, just in front of the wall it stands against
+  const o=d.s*(m.dz+1);if(d.ax==='z'){piv.position.set(d.x+o,.6,d.y-10);pn.scale.set(1.4,m.dh,20);pn.position.set(0,m.dh/2,10)}else{piv.position.set(d.x-10,.6,d.y+o);pn.scale.set(20,m.dh,1.4);pn.position.set(10,m.dh/2,0)}
+  piv.add(pn);for(const s of[-1,1]){const kn=new T.Mesh(G3.box,lam('#d4b15a'));if(d.ax==='z'){kn.scale.set(.8,2.4,.8);kn.position.set(s*1,16,17)}else{kn.scale.set(.8,2.4,.8);kn.position.set(17,16,s*1)}piv.add(kn)}g.add(piv);doorMesh[k]=piv;
   // a dark opening behind the door
-  if(d.ax==='z')boxM(g,d.x+d.s*.2,14,d.y,.6,24,15.4,lam('#1b140f'));else boxM(g,d.x,14,d.y+d.s*.2,15.4,24,.6,lam('#1b140f'))}
+  const q=d.s*(m.dz+.15);if(d.ax==='z')boxM(g,d.x+q,m.dh/2+.6,d.y,.3,m.dh,19.4,lam('#1b140f'));else boxM(g,d.x,m.dh/2+.6,d.y+q,19.4,m.dh,.3,lam('#1b140f'))}
  scene.add(g)}
 
 /* ---------- rain, puddles, dust and skid marks ---------- */
@@ -152,10 +175,11 @@ function initLife3D(){if(!SW)swayMat(new T.MeshBasicMaterial(),1);buildRooms();b
 /* ---------- the three cameras ---------- */
 function camBlocked(x,z,y){if(player.ins){const I=IN[player.ins.t],o=I.o;if(x<o.x+6||x>o.x+o.w-6||z<o.y+6||z>o.y+o.h-6)return true;
   if(y<(ROOMH[player.ins.t]-4))for(const s of I.solids)if(s.wall&&x>s.x-3&&x<s.x+s.w+3&&z>s.y-3&&z<s.y+s.h+3){if(!s.hgt||y<s.hgt)return true}return false}
- for(const b of B)if(x>b.x-3&&x<b.x+b.w+3&&z>b.y-3&&z<b.y+b.h+3&&y<b.h3+4)return true;return false}
+ for(const b of B)if(y<b.h3+4&&x>b.x-3&&x<b.x+b.w+3&&z>b.y-3&&z<b.y+b.h+3)for(const q of b.walls)if(x>q.x-3&&x<q.x+q.w+3&&z>q.y-3&&z<q.y+q.h+3)return true;return false}
 let camD=64;
 function cameraLife(dt,o){const v=player.veh;let ex,ey,ez,tx,ty,tz;
  if(view==='top'){const hgt=player.ins?330:330,back=player.ins?150:250,z0=player.ins?player.z||0:0;tx=o.x;ty=z0;tz=o.y-10;ex=o.x;ey=z0+hgt;ez=o.y+back;cam.position.set(ex,ey,ez);cam.up.set(0,1,0);cam.lookAt(tx,ty,tz);return}
+ if(player.sw&&!v&&poolCam(dt))return;swimCam.y=null;
  // behind you: follows where you're heading unless you're dragging the camera around
  const sp=v?Math.abs(v.spd):(player.anim?player.anim.spd:0),head=v?(v.spd<-20?v.a+Math.PI:v.a):player.a;
  if(!look.on){cam3.idle+=dt;if(sp>(v?15:30)&&cam3.idle>.6){cam3.yaw+=angDiff(head,cam3.yaw)*Math.min(1,dt*(v?2.6:1.5))}if(v)cam3.pitch+=(.22-cam3.pitch)*Math.min(1,dt*1.5)}else cam3.idle=0;
@@ -179,13 +203,17 @@ function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.l
  for(const k in DOORS){const d=DOORS[k],m=doorMesh[k];if(m)m.rotation.y=(d.ax==='z'?d.s:-d.s)*d.open*1.5}
  IN.hall.doors.forEach((d,i)=>{const m=roomDoorMesh[i];if(m)m.rotation.y=-d.open*1.55});
  // your body: shown from behind and above, your arms in first person
- const showMe=!fp&&!player.veh;pRig.visible=showMe;if(showMe){placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
- if(showMe&&mode==='play'){
+ const showMe=!fp&&!player.veh,riding=!fp&&!!player.veh&&player.veh.kind==='okada';pRig.visible=showMe||riding;if(riding){placeRider(pRig,player.veh,vMesh.get(player.veh));showHeld(pRig.userData.held,null)}
+ // in the water the swimmer's pose comes from js/pool3d.js; standing in the shallows it's an ordinary walk with the arms out
+ const sw=showMe?player.sw:null,afloat=sw&&sw.m!=='wade';
+ if(showMe){if(afloat)SwimRig.pose(pRig,dt);else placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
+ if(showMe&&mode==='play'&&!afloat){
   const stair=StairIK.apply(pRig,player,dt,zAt);
   const running=!stair&&RunningIK.apply(pRig,player,dt,standingSurfaceY);
   const walking=!stair&&!running&&WalkingIK.apply(pRig,player,dt,standingSurfaceY);
   if(stair||running||walking)StandingIK.reset();else StandingIK.apply(pRig,player,dt,standingSurfaceY);
  }else{StandingIK.reset();WalkingIK.reset()}
+ if(showMe){if(sw&&!afloat)SwimRig.wade(pRig,dt);SwimRig.blend(pRig,!sw?'land':['wade','air','climb'].includes(sw.m)?sw.m:'swim',dt)}else SwimRig.reset();
  fpArms.visible=fp&&!player.veh&&mode!=='title';if(fpArms.visible)poseArms(dt);
  phoneOnCharge.visible=!!chg;if(chg){const q=chargeSpot(chg);phoneOnCharge.position.set(q.x,q.y,q.z);phoneOnCharge.children[1].material.color.set(st.bat>=100?'#22c55e':'#f59e0b').convertSRGBToLinear()}
  return dt}
@@ -211,7 +239,7 @@ function hud3D(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);if(m
   if(!mis)for(const m of MIS)if(dist(me,m.at)<110){const q=proj(m.at.x,60,m.at.y);if(q)outl(m.name+(done.has(m.id)?' (done)':''),q.x,q.y,16)}}
  else{const I=IN[player.ins.t];for(const q0 of I.people)if(q0.name&&dist(me,q0)<160){const q=proj(q0.x,(q0.z||0)+(q0.pose==='sit'?34:42),q0.y);if(q)outl(q0.name,q.x,q.y,12)}}
  let shown=0;for(const p of[...(player.ins?IN[player.ins.t].people:peds),...(player.ins?[]:veh)]){if(!p.bub||p===player.veh||shown>=3)continue;const d=dist(me,p);if(d>320)continue;const q=proj(p.x,(p.z||0)+(p.len?30:48),p.y);if(!q)continue;pill(p.bub.text,q.x,q.y,'rgba(255,255,255,.95)','#111');shown++}
- if(player.bub){const q=view==='fp'||player.veh?{x:vw/2,y:vh*.6}:proj(player.x,(player.z||0)+50,player.y);if(q)pill(player.bub.text,q.x,q.y,'rgba(252,209,22,.95)','#111')}
+ if(player.bub){const q=view==='fp'||player.veh?{x:vw/2,y:vh*.6}:proj(player.x,player.sw?player.sw.y+26:(player.z||0)+50,player.y);if(q)pill(player.bub.text,q.x,q.y,'rgba(252,209,22,.95)','#111')}
  for(const f of floats){ctx.globalAlpha=clamp(f.t,0,1);outl(f.text,vw/2,vh*.5-(1.4-f.t)*40,22,f.c);ctx.globalAlpha=1}
  if(view==='fp'&&!player.veh&&mode==='play'){ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(vw/2,vh/2,2.2,0,7);ctx.fill()}
  drawMini();hud()}

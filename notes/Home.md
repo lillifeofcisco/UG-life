@@ -7,7 +7,7 @@ tags: [home]
 Design notebook for **Legon Life**, the UG Legon campus game.
 
 ## Places: Halls and hostels
-[[African Union Hall]] · [[Akuafo Hall]] · [[Bani Hostel]] · [[Commonwealth Hall]] · [[Empire Hostel]] · [[Evandy Hostel]] · [[International Students Hostel]] · [[Jubilee Hall]] · [[Legon Hall]] · [[Mensah Sarbah Hall]] · [[Pent Hostel]] · [[Vikings Hostel]] · [[Volta Hall]]
+[[African Union Hall]] · [[Akuafo Hall]] · [[Alexander Kwapong Hall]] · [[Bani Hostel]] · [[Commonwealth Hall]] · [[Dr Hilla Limann Hall]] · [[Elizabeth Frances Sey Hall]] · [[Empire Hostel]] · [[Evandy Hostel]] · [[International Students Hostel]] · [[Jean Nelson Aka Hall]] · [[Jubilee Hall]] · [[Legon Hall]] · [[Mensah Sarbah Hall]] · [[Pent Hostel]] · [[Vikings Hostel]] · [[Volta Hall]]
 
 ## Places: Academic
 [[Balme Library]] · [[CEDI Conference Hall]] · [[College of Humanities]] · [[Department of Computer Science]] · [[Department of Economics]] · [[Department of Geography]] · [[Department of Home Science]] · [[Department of Mathematics]] · [[Department of Political Science]] · [[Department of Psychology]] · [[Department of Statistics]] · [[Faculty of Agriculture]] · [[Great Hall]] · [[ISSER]] · [[Institute of African Studies]] · [[JQB (Jones-Quartey Building)]] · [[Language Centre]] · [[Legon Centre for International Affairs]] · [[New N Block]] · [[School of Law]] · [[School of Nursing and Midwifery]] · [[School of Pharmacy]] · [[UG Computing Systems]] · [[University Guest Centre]] · [[University Registry]] · [[University of Ghana Bookshop]]
@@ -22,7 +22,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 [[8 o'clock lecture]] · [[Night market run]] · [[Pick up Esi]] · [[Trotro mate]] · [[Stats exam dash]] · [[SRC campaign posters]] · [[Esi's birthday surprise]] · [[Kojo's lost ID card]] · [[Favours and small jobs]]
 
 ## Systems
-[[Student stats]] · [[Lectures and timetable]] · [[Phone apps]] · [[Jobs and money]] · [[Food and vendors]] · [[Weekly events]] · [[Help requests]] · [[Vehicles]] · [[Cameras and controls]] · [[Characters]] · [[Physics and weather]] · [[Inside buildings]] · [[Walking and running]] · [[Campus walkway]] · [[Title screen and pause menu]] · [[Roads]]
+[[Student stats]] · [[Lectures and timetable]] · [[Phone apps]] · [[Jobs and money]] · [[Food and vendors]] · [[Weekly events]] · [[Help requests]] · [[Vehicles]] · [[Cameras and controls]] · [[Characters]] · [[Physics and weather]] · [[Inside buildings]] · [[Walking and running]] · [[Swimming]] · [[Campus walkway]] · [[Title screen and pause menu]] · [[Roads]] · [[Buildings and blueprints]]
 
 ## Devlog
 - [[2026-12-15 v1 First playable]]
@@ -39,6 +39,10 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 Friends you meet and saved acquaintances]]
 - [[2026-12-21 Test runner and game logic tests]]
 - [[2026-12-21 All fixes merged]]
+- [[2026-12-21 You show on the okada]]
+- [[2026-12-21 Buildings from real photos and new halls]]
+- [[2026-12-21 A pool you can really swim in]]
+- [[2026-12-21 Second merge round]]
 
 ## Next
 [[Ideas]]

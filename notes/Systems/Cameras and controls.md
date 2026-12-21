@@ -22,6 +22,8 @@ Since Dec 19 the 3D library comes with the game, so 3D works offline. The flat m
 | Q | Phone |
 | Esc or P | Pause |
 
+**At the pool:** E dives or jumps in from the edge, changes stroke while you swim, and climbs out at the side. Space goes under and comes back up. Shift swims fast. On phones the buttons change to DIVE IN, DIVE, UP, FAST, STYLE and OUT. See [[Swimming]].
+
 On phones: a touch joystick, on-screen buttons, full screen and landscape.
 
 ## Related

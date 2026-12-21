@@ -4,9 +4,13 @@
 /* ---------- vehicles ---------- */
 const VK={car:{len:44,wid:22,max:430,acc:270,turn:2.7},taxi:{len:44,wid:22,max:400,acc:250,turn:2.7},trotro:{len:62,wid:28,max:300,acc:170,turn:2.0},okada:{len:30,wid:11,max:390,acc:330,turn:3.6}};
 const NAMES={car:'car',taxi:'taxi',trotro:'trotro',okada:'okada'};
+// the real models on campus roads (their shapes are in vehicles3d.js). Handed out in turn
+const MODELS={car:['corolla','vitz','rav4'],taxi:['astra','vitz','picanto'],trotro:['207','sprinter']};
+const MODEL_N={corolla:'Toyota Corolla',vitz:'Toyota Vitz',rav4:'Toyota RAV4',astra:'Opel Astra',picanto:'Kia Picanto','207':'Mercedes 207',sprinter:'Mercedes Sprinter'};
+function vehName(v){const m=MODEL_N[v.model];return !m?NAMES[v.kind]:v.kind==='car'?m:m+' '+NAMES[v.kind]}
 const SLOGANS=['GOD DEY','NO KING AS GOD','SEE ME','SIKA ASEM','ONE MAN NO CHOP','PATIENCE'];
 const veh=[];
-function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,color,npc,bub:null,wait:0,stoppedFor:0,blockedFor:0,blockedBy:null,stuckFor:0,rerouteCooldown:0,back:null,backCooldown:0,backFail:0,force:0,stripe:pick(['#1f6fd1','#e74c3c','#16a085','#8e44ad']),slogan:pick(SLOGANS),pax:0},VK[kind]);veh.push(v);return v}
+function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,color,npc,bub:null,wait:0,stoppedFor:0,blockedFor:0,blockedBy:null,stuckFor:0,rerouteCooldown:0,back:null,backCooldown:0,backFail:0,force:0,stripe:pick(['#1f6fd1','#e74c3c','#16a085','#8e44ad']),slogan:pick(SLOGANS),pax:0},VK[kind]);const M=MODELS[kind];if(M)v.model=M[veh.filter(o=>o.kind===kind).length%M.length];veh.push(v);return v}
 function parkAt(k,kind,color,side){const p=P[k];const x=p.x+p.dx*20-p.dy*side,y=p.y+p.dy*20+p.dx*side;const v=addVeh(kind,x,y,Math.atan2(p.dy,p.dx)+Math.PI/2,color);v.parked=true;vehCollide(v);return v}
 const nodes=[],nkey=new Map();
 function nodeOf(p){const k=Math.round(p.x)+','+Math.round(p.y);if(!nkey.has(k)){nkey.set(k,nodes.length);nodes.push({x:p.x,y:p.y,adj:[]})}return nkey.get(k)}
@@ -14,7 +18,7 @@ roads.forEach(r=>{const ids=r.pts.map(nodeOf);for(let i=0;i<ids.length-1;i++){co
 function nextNode(n,prev){const o=nodes[n].adj.filter(e=>e.to!==prev);return o.length?pick(o).to:prev}
 function edgeW(a,b){const e=nodes[a].adj.find(e=>e.to===b);return e?e.w:60}
 const NPCK=['taxi','trotro','car','taxi','car','trotro','taxi','car','okada','taxi','car','trotro','okada','car'];
-const NPCC={taxi:['#c0392b','#2c3e50','#7f8c8d','#1e5f8c'],trotro:['#f4f1ea'],car:['#ecf0f1','#34495e','#16a085','#7d3c98','#b7950b'],okada:['#e67e22','#2e86c1']};
+const NPCC={taxi:['#c0392b','#2c3e50','#7f8c8d','#1e5f8c'],trotro:['#f4f1ea','#f2a51e','#2f6fae','#3aa08c'],car:['#ecf0f1','#34495e','#16a085','#7d3c98','#b7950b'],okada:['#e67e22','#2e86c1']};
 function laneOff(w,v){return Math.max(0,Math.min(w/4+3,w/2-(v?v.wid/2:0)-2))}
 
 

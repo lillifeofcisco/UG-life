@@ -72,7 +72,7 @@ ok('snap() uses the 3D view in third-person and top cameras',()=>{
 ok('surfaceHeightAt() grounds the player on the real campus footway',()=>{
  assert.doesNotMatch(js('map.js'),/\btrail\b/,'map.js no longer refers to trail');
  const ctx=vm.createContext({console,document:{getElementById:()=>({getContext:()=>({})}),createElement:()=>({getContext:()=>({})})},Path2D:class{moveTo(){}lineTo(){}}});
- vm.runInContext(js('setup.js')+'\n'+js('map.js'),ctx);
+ vm.runInContext(js('setup.js')+'\n'+js('blueprints.js')+'\n'+js('map.js'),ctx);
  // the footway definition from campus-art.js (first lines, before any drawing code)
  const art=js('campus-art.js');vm.runInContext(art.slice(0,art.indexOf('function campusPathAt')),ctx);
  const r=vm.runInContext(`let hit=null;for(let i=1;i<campusPath.length&&!hit;i++){const a=campusPath[i-1],b=campusPath[i];

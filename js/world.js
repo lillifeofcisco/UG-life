@@ -36,7 +36,7 @@ function update(dt){tNow+=dt;
  for(const v of veh){if(v.npc)npcUpdate(v,dt);else if(v.bub){v.bub.t-=dt;if(v.bub.t<=0)v.bub=null}suspUpdate(v,dt)}
  const o=player.veh||player;
  for(const p of peds){if(Math.abs(p.x-o.x)<1500&&Math.abs(p.y-o.y)<1200){pedUpdate(p,dt);if(!p.hidden&&Math.abs(p.x-o.x)<700&&Math.abs(p.y-o.y)<700){pedAware(p,dt);animate(p,dt,pedMood(p))}}}
- weatherUpdate(dt);fxUpdate(dt);
+ weatherUpdate(dt);fxUpdate(dt);poolTick(dt);
  if(player.ins)for(const q of IN[player.ins.t].people)animate(q,dt,q.happyT>0?'happy':q.visit?'talk':'neutral');
  if(mode!=='play'){if(!player.veh)animate(player,dt,playerMood());return}
  gameMin+=dt*.5;

@@ -31,10 +31,14 @@ ok('tickClocks() sets every hand from the game time each frame',()=>{
  vm.runInContext('gameMin=180',c);c.tickClocks();near(hm.pv.rotation.x,0,'hands move when time passes');
 });
 ok('Great Hall and Balme build their hands into clockHands, and render3D ticks them',()=>{
- const great=view3d.slice(view3d.indexOf("if(b.t==='great')"),view3d.indexOf("if(b.t==='mosque')"));
- assert.match(great,/clockHands\.push\(\{pv,k,ax:'x',sg:-s\}\)/,'both Great Hall faces turn clockwise as seen from outside');
- assert.doesNotMatch(great,/rotation\.x=a;/,'no frozen hand angles left');
- assert.match(fnSrc(view3d,'buildBalme'),/clockHands\.push\(\{pv,k,ax:'z',sg:-1\}\)/,'Balme tower hands move too');
+ const g=require('./lib/game-vm.cjs').loadGame();
+ for(const k of['greatHall','balme']){const faces=JSON.parse(g.run(`JSON.stringify(blueprint(BK.${k}).X.filter(e=>e.t==='clock'))`));
+  assert.ok(faces.length>=1,k+' has a clock');
+  for(const e of faces)assert.ok(e.y>60&&e.r>3,k+' clock is up on the tower and big enough to read')}
+ const made=read('js/buildings3d.js');
+ // each face is turned to look outwards along its own +z, so a negative turn about z is clockwise from outside
+ assert.match(made,/g\.rotation\.y=fr\.rot\+e\.a/,'each clock faces outwards');
+ assert.match(made,/clockHands\.push\(\{pv,k,ax:'z',sg:-1\}\)/,'hands turn clockwise as seen from outside');
  assert.match(fnSrc(view3d,'render3D'),/tickClocks\(\)/);
 });
 
