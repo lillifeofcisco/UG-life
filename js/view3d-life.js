@@ -32,6 +32,27 @@ function placeRig(m,o,z,dt){const floor=typeof zAt==='function'?zAt(o.x,o.y):0,b
 function standingSurfaceY(mapX,mapY){if(!Number.isFinite(mapX)||!Number.isFinite(mapY)||mapX<0||mapX>W||mapY<0||mapY>H)return NaN;
  const height=zAt(mapX,mapY);return Number.isFinite(height)?height:NaN}
 
+/* ---------- your student on the motorbike ---------- */
+// where the body meets the okada, in the bike's own space (x forward, y up, z to the right)
+const RIDE={seatX:-3.2,seatXPax:-1.2,seatTop:14.7,gripX:6.1,gripY:18,gripZ:6.2,pegX:1.6,pegY:5.6,pegZ:4.4};
+// bend a two-bone arm or leg so its end reaches a point; bend is +1 for elbows, -1 for knees
+function reachLimb(rig,up,low,end,l1,l2,x,y,z,bend){const B=rig.userData.B,q=RIDE.q||(RIDE.q=new T.Vector3());
+ rig.updateMatrixWorld(true);q.set(x,y,z);rig.localToWorld(q);B[up].parent.worldToLocal(q);q.sub(B[up].position);
+ const down=Math.hypot(q.y,q.z),d=clamp(Math.hypot(q.x,down),Math.abs(l1-l2)+.01,l1+l2-.01);
+ const a=Math.acos(clamp((l1*l1+d*d-l2*l2)/(2*l1*d),-1,1)),k=Math.PI-Math.acos(clamp((l1*l1+l2*l2-d*d)/(2*l1*l2),-1,1));
+ B[up].rotation.set(Math.atan2(-q.z,-q.y),0,Math.atan2(q.x,down)-bend*a);B[low].rotation.set(0,0,bend*k);B[end].rotation.set(0,0,0)}
+// sit your own student on the bike, moving and leaning with it: hands on the bars, feet on the pegs
+function placeRider(m,v,bike){const{B,D}=m.userData,hs=D.hs,c={};for(const k of PK)c[k]=0;
+ c.lean=.3+clamp(Math.abs(v.spd)/v.max,0,1)*.12;c.hy=-(v.steer||0)*.35;c.smile=.3;c.hem=.9;c.hair=-clamp(Math.abs(v.spd)/v.max,0,1)*.5;
+ const seat=v.pax>0?RIDE.seatXPax:RIDE.seatX;c.y=RIDE.seatTop+1.5*hs-D.hipY;
+ m.position.set(seat,0,0).applyQuaternion(bike.quaternion).add(bike.position);m.quaternion.copy(bike.quaternion);m.userData.groundCorrection=null;
+ poseRig(m,c);
+ for(const[s,n]of[[1,'R'],[-1,'L']]){
+  reachLimb(m,'sh'+n,'el'+n,'ha'+n,D.up,D.fore+1.1*hs,RIDE.gripX-seat,RIDE.gripY,s*RIDE.gripZ,1);
+  reachLimb(m,'th'+n,'kn'+n,'ft'+n,D.thigh,D.shin,RIDE.pegX-seat,RIDE.pegY+1.4*hs,s*RIDE.pegZ,-1);
+  B['ft'+n].rotation.z=-(B['th'+n].rotation.z+B['kn'+n].rotation.z)}
+ m.updateMatrixWorld(true)}
+
 /* ---------- your arms in first person ---------- */
 function buildArms(){if(fpArms)cam.remove(fpArms);const L=playerLook(),sk=LK.skin[L.skin],long=L.top==='shirt'||L.top==='hoodie',tc=L.top==='kente'?'#d4ac0d':L.top==='dress'?L.topCol:L.topCol;
  fpArms=new T.Group();const arm=s=>{const g=new T.Group(),skM=lam(sk);
@@ -179,7 +200,8 @@ function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.l
  for(const k in DOORS){const d=DOORS[k],m=doorMesh[k];if(m)m.rotation.y=(d.ax==='z'?d.s:-d.s)*d.open*1.5}
  IN.hall.doors.forEach((d,i)=>{const m=roomDoorMesh[i];if(m)m.rotation.y=-d.open*1.55});
  // your body: shown from behind and above, your arms in first person
- const showMe=!fp&&!player.veh;pRig.visible=showMe;if(showMe){placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
+ const showMe=!fp&&!player.veh,riding=!fp&&!!player.veh&&player.veh.kind==='okada';pRig.visible=showMe||riding;if(riding){placeRider(pRig,player.veh,vMesh.get(player.veh));showHeld(pRig.userData.held,null)}
+ if(showMe){placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
  if(showMe&&mode==='play'){
   const stair=StairIK.apply(pRig,player,dt,zAt);
   const running=!stair&&RunningIK.apply(pRig,player,dt,standingSurfaceY);

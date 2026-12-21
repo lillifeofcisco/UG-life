@@ -7,7 +7,7 @@ tags: [system]
 - **Car:** fastest.
 - **Taxi:** a little slower.
 - **Trotro:** big and slow.
-- **Okada:** quick to speed up and turns sharply, but crashes hurt more.
+- **Okada:** quick to speed up and turns sharply, but crashes hurt more. You can see your own student riding it.
 
 Traffic follows the roads. Cars have suspension, grip and crashes. Horn: H. Get in or out: E. Shift brakes when you're driving.
 
@@ -27,4 +27,4 @@ Traffic follows the roads. Cars have suspension, grip and crashes. Horn: H. Get 
 - The Main Gate trotro waits just off the road, clear of passing traffic.
 
 ## Related
-[[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]] · [[2026-12-21 Traffic jams fixed]]
+[[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]] · [[2026-12-21 Traffic jams fixed]] · [[2026-12-21 You show on the okada]]

@@ -340,7 +340,7 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  for(const a of V3a)if(a.userData.spin)a.rotation.y=tNow;
  const HP=headPts.geometry.attributes.position,TP=tailPts.geometry.attributes.position;let hk=0;
  for(const v of veh){const m=vMesh.get(v),far=Math.abs(v.x-o.x)>1500||Math.abs(v.y-o.y)>1500;m.visible=!(v===player.veh&&view==='fp')&&!far;m.position.set(v.x,v.heave||0,v.y);m.rotation.order='YZX';m.rotation.set(-(v.roll||0),-v.a,-(v.pitch||0));
-  if(m.userData.rider)m.userData.rider.visible=v.npc||v.pax>0;if(m.userData.pass)m.userData.pass.visible=!v.npc&&v.pax>0;
+  if(m.userData.rider)m.userData.rider.visible=!!v.npc;if(m.userData.pass)m.userData.pass.visible=!v.npc&&v.pax>0;
   if(m.visible&&(v.npc||Math.abs(v.spd)>5)){const ca=Math.cos(v.a),sa=Math.sin(v.a),L=v.len/2+1,wz=v.kind==='okada'?0:v.wid*.33;
    for(const s of v.kind==='okada'?[0]:[1,-1]){if(hk>=HP.count)break;HP.setXYZ(hk,v.x+ca*L-sa*wz*s,10,v.y+sa*L+ca*wz*s);TP.setXYZ(hk,v.x-ca*L-sa*wz*s,10.5,v.y-sa*L+ca*wz*s);hk++}}}
  for(let i=hk;i<HP.count;i++){HP.setXYZ(i,0,-999,0);TP.setXYZ(i,0,-999,0)}HP.needsUpdate=TP.needsUpdate=true;headPts.material.opacity=tailPts.material.opacity=glowOp;
