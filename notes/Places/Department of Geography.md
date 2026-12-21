@@ -8,7 +8,7 @@ tags: [place]
 
 ## What you can do here
 - Lost students sometimes ask you to walk them here.
-- Covered colonnade and a name plaque on the walkway side.
+- Long two-storey white range with ribbon windows, wide steps and a tiled roof.
 
 ## Students
 Some [[Campus students]] have their department here.

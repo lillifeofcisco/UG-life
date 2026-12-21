@@ -42,7 +42,7 @@ Object.assign(sfx,{
 
 /* ---------- moving on foot: speeding up, stamina, jumps ---------- */
 function staminaMax(){return 45+st.en*.45+st.fit*.25}
-function tryJump(){if(mode!=='play'||player.veh||player.act||player.pose||photoOn)return;const floor=typeof zAt==='function'?zAt(player.x,player.y):0;if((player.z||0)>floor+.5)return;if(st.sta<6){toast('Too tired to jump');return}
+function tryJump(){if(mode==='play'&&player.sw&&!photoOn)return Swim.jump();if(mode!=='play'||player.veh||player.act||player.pose||photoOn)return;const floor=typeof zAt==='function'?zAt(player.x,player.y):0;if((player.z||0)>floor+.5)return;if(st.sta<6){toast('Too tired to jump');return}
  player.vz=98;player.z=floor+.6;st.sta-=6;burst(1200,1,.06,.03)}
 function footPhysics(dt,dirx,diry,mag,run){
  const base=(run?165*runMul():90)*walkMul()*(player.ins?.8:1)*(wx.wet>.5&&!player.ins?.96:1),floorBefore=typeof zAt==='function'?zAt(player.x,player.y):0,air=(player.z||0)>floorBefore+.5||(player.vz||0)>0;

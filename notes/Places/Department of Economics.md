@@ -10,7 +10,7 @@ tags: [place]
 ## What you can do here
 - Study here to raise academic performance.
 - Lost students sometimes ask you to walk them here.
-- Covered colonnade and a name plaque on the walkway side.
+- Tall recessed portico on square columns, dark glass door, tiled roof with a second raised roof on top, a round window at the side.
 - A koko and bofrot kiosk stands on the walkway nearby.
 - Lectures with [[Dr. Boateng]] happen here.
 - Benches outside to sit on.

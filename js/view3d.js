@@ -53,16 +53,6 @@ function makeTextures(){const X={};
  X.track=cvTex(128,128,(g,w,h)=>{g.fillStyle='#b5523b';g.fillRect(0,0,w,h);speck(g,w,h,1500,['#a4472f','#c2634b'],1.5)});
  X.roofTile=cvTex(128,128,(g,w,h)=>{g.fillStyle='#8f3c26';g.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let c=-1;c<8;c++){const x=c*16+(r%2)*8,y=r*16;g.fillStyle=`hsl(14,55%,${36+Math.random()*12}%)`;g.fillRect(x,y,15,13);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x,y+12,15,3)}});
  X.roofFlat=cvTex(128,128,(g,w,h)=>{g.fillStyle='#8d8b86';g.fillRect(0,0,w,h);speck(g,w,h,2500,['#7d7b76','#9e9c96','#6f6d69'],2);g.fillStyle='rgba(60,50,40,.18)';for(let i=0;i<4;i++){g.beginPath();g.arc(Math.random()*w,Math.random()*h,8+Math.random()*16,0,7);g.fill()}});
- // a wall tile of 4 x 4 window bays with louvre windows; lit windows match the glow map
- const lit=[];for(let i=0;i<16;i++)lit.push(Math.random()<.5);
- X.wall=cvTex(512,512,(g,w,h)=>{g.fillStyle='#f1ede4';g.fillRect(0,0,w,h);speck(g,w,h,7000,['#e6e1d6','#f8f5ee','#d9d3c6'],2);
-  for(let i=0;i<16;i++){const x=(i%4)*128,y=(i>>2)*128;g.fillStyle='rgba(0,0,0,.08)';g.fillRect(x,y+116,128,12);g.fillStyle='rgba(0,0,0,.05)';g.fillRect(x,y,6,128);
-   g.fillStyle='#33373d';g.fillRect(x+20,y+24,88,70);const cu=Math.random();g.fillStyle=cu<.25?'#a83226':cu<.45?'#2e6da4':cu<.6?'#c9a43c':'#4d6f86';g.fillRect(x+25,y+29,78,60);
-   g.fillStyle='rgba(20,30,40,.55)';g.fillRect(x+25,y+29,78,60);for(let s=0;s<9;s++){g.fillStyle='rgba(205,218,228,.55)';g.fillRect(x+25,y+31+s*6.6,78,3)}
-   g.fillStyle='#33373d';g.fillRect(x+62,y+29,4,60);g.fillStyle='rgba(255,255,255,.16)';g.beginPath();g.moveTo(x+30,y+29);g.lineTo(x+52,y+29);g.lineTo(x+34,y+89);g.lineTo(x+25,y+89);g.fill();
-   g.fillStyle='#dcd6ca';g.fillRect(x+16,y+94,96,6);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(x+16,y+100,96,4);g.fillStyle='rgba(90,70,50,.07)';g.fillRect(x+26,y+104,5,12)}});
- X.wallE=cvTex(512,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);for(let i=0;i<16;i++){if(!lit[i])continue;const x=(i%4)*128,y=(i>>2)*128;g.fillStyle=Math.random()<.3?'#cfe3ff':'#ffd38a';g.fillRect(x+25,y+29,78,60);
-  g.fillStyle='rgba(0,0,0,.5)';for(let s=0;s<9;s++)g.fillRect(x+25,y+34+s*6.6,78,2)}});
  X.glow=cvTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(.25,'rgba(255,210,130,.7)');r.addColorStop(1,'rgba(255,180,90,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
  X.redGlow=cvTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,90,70,1)');r.addColorStop(.3,'rgba(255,40,30,.6)');r.addColorStop(1,'rgba(255,0,0,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
  X.cloud=cvTex(256,128,(g,w,h)=>{for(let i=0;i<22;i++){const x=40+Math.random()*176,y=50+Math.random()*40,r=18+Math.random()*30;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}});
@@ -123,7 +113,7 @@ function init3D(){
  // Avoid out-of-range environment reflections on mobile and software WebGL.
  const add=(m,cast,recv)=>{m.castShadow=!!cast;m.receiveShadow=recv!==false;scene.add(m);return m};
  // ground
- {const gm=lam('#ffffff',{map:TX.grass});TX.grass.repeat.set((W+5000)/110,(H+5000)/110);const ground=new T.Mesh(new T.PlaneGeometry(W+5000,H+5000),gm);ground.rotation.x=-Math.PI/2;ground.position.set(W/2,0,H/2);add(ground)}
+ {const gm=lam('#ffffff',{map:TX.grass});TX.grass.repeat.set((W+5000)/110,(H+5000)/110);add(new T.Mesh(groundWithPool(),gm))}
  {const t=TX.grass.clone();t.needsUpdate=true;t.repeat.set(HILL.r/30,HILL.r/30);const hill=new T.Mesh(new T.CircleGeometry(HILL.r,48),lam('#c9e6a8',{map:t}));hill.rotation.x=-Math.PI/2;hill.position.set(HILL.x,.4,HILL.y);add(hill)}
  // roads with kerbs, lane paint and edge lines
  {const kerb=geoBuilder(),asph=geoBuilder(),yel=geoBuilder(),wht=geoBuilder(),edge=geoBuilder();
@@ -139,69 +129,17 @@ function init3D(){
  for(const z of Z){if(z.t==='field')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.pitch,z.w/60,1)}));
   else if(z.t==='track'){flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.track,z.w/50,z.h/50)}),.8);flat(z.x+18,z.y+18,z.w-36,z.h-36,lam('#ffffff',{map:tex(TX.pitch,(z.w-36)/60,1)}),1.2)}
   else if(z.t==='stadium'){oval(z.x+z.w/2,z.y+z.h/2,z.w/2,z.h/2,lam('#ffffff',{map:tex(TX.track,2,2)}),.8);oval(z.x+z.w/2,z.y+z.h/2,z.w/2-26,z.h/2-26,lam('#ffffff',{map:tex(TX.pitch,3,1)}),1.2)}
-  else if(z.t==='pool'){flat(z.x-6,z.y-6,z.w+12,z.h+12,lam('#e8f1f5'),.8);flat(z.x,z.y,z.w,z.h,std('#3da5d9',.08,.1),1.2)}
   else if(z.t==='market'||z.t==='yard')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.dirt,z.w/90,z.h/90)}));
   else if(z.t==='court')flat(z.x,z.y,z.w,z.h,lam('#c0623b'));
+  // the garden between the Diaspora halls: lawns, crossing paths and a round bed in the middle
+  else if(z.t==='garden'){const cx=z.x+z.w/2,cz=z.y+z.h/2,pv=lam('#d8cdb6',{map:tex(TX.pave,3,6)});flat(z.x,z.y,z.w,z.h,lam('#b9d99a',{map:tex(TX.grass,z.w/110,z.h/110)}));flat(cx-9,z.y,18,z.h,pv,.94);flat(z.x,cz-9,z.w,18,pv,.94);for(const o of[-.3,.3])flat(z.x,cz+o*z.h-6,z.w,12,pv,.94);
+   oval(cx,cz,52,52,pv,.97);oval(cx,cz,26,26,lam('#b3a48d'),1.6);oval(cx,cz,23,23,lam('#4d8a3c'),2.6);const bed=new T.Mesh(G3.ico,lam('#b8406a'));bed.scale.set(16,7,16);bed.position.set(cx,4,cz);add(bed,1)}
   if(z.n){const s=textSprite(z.n,.8);s.position.set(z.x+z.w/2,40,z.y+z.h/2);scene.add(s);labelS.push(s)}}
  // instanced extras collected while building, drawn in one call each
  const IB={},ib=(k,geo,mat,cast)=>IB[k]||(IB[k]={geo,mat,cast,list:[]}),put=(k,x,y,z,sx,sy,sz,ry)=>IB[k].list.push([x,y,z,sx,sy,sz,ry||0]);
- const roofG=new T.ConeGeometry(1,1,4,1);roofG.rotateY(Math.PI/4);roofG.translate(0,.5,0);TX.roofTile.repeat.set(5,3);
- ib('plinth',G3.box,lam('#6f6a62'),0);ib('trim',G3.box,lam('#d8d0c0'),1);ib('parapet',G3.box,lam('#cfc8ba'),1);ib('tank',G3.cyl,std('#1c1d1f',.6),1);ib('ac',G3.box,lam('#d9dcdf'),1);
- ib('door',G3.box,std('#4a3426',.55),0);ib('canopy',G3.box,lam('#e3ddd0'),1);ib('step',G3.box,lam('#9e978b'),0);ib('hip',roofG,lam('#ffffff',{map:TX.roofTile}),1);
- const HIP=new Set(['hall','great','admin','lib','school','police']);const wmCache={},roofFlatM=lam('#ffffff',{map:TX.roofFlat});
- const wallMat=c=>{const k=shade(c,.45);return wmCache[k]||(wmCache[k]=(()=>{const m=lam(k,{map:TX.wall,emissive:new T.Color(0xffc870),emissiveMap:TX.wallE,emissiveIntensity:0});winMats.push(m);return m})())};
- const LEGON=new Set(['greatHall','commonwealth','volta','balme','legon','akuafo','sarbah','registry','ias']),RF=[],SOF=[];ib('plinthR',G3.box,lam('#8a3b28'),0);
  const roofM2=(()=>{const t=TX.roofTile.clone();t.needsUpdate=true;t.repeat.set(1,1);return lam('#ffffff',{map:t})})(),sofM=lam('#5a4030');
- // Balme Library from its photo: two-storey wings, an arched entrance, a tiered central block and a slim clock tower
- function buildBalme(b,wm){const p=DOORS.balme||{x:b.x+b.w/2,y:b.y+b.h,ax:'x',s:1};let th,ox,oz;
-  if(p.ax==='x'){ox=p.x;oz=p.y;th=p.s>0?0:Math.PI}else{ox=p.x;oz=p.y;th=p.s>0?Math.PI/2:-Math.PI/2}
-  const c=Math.cos(th),sn=Math.sin(th),loc=(x,z)=>[(x-ox)*c-(z-oz)*sn,(x-ox)*sn+(z-oz)*c];
-  const cs=[loc(b.x,b.y),loc(b.x+b.w,b.y),loc(b.x,b.y+b.h),loc(b.x+b.w,b.y+b.h)],L0=Math.min(...cs.map(q=>q[0])),L1=Math.max(...cs.map(q=>q[0])),DZ=Math.min(...cs.map(q=>q[1]));
-  const g=new T.Group();g.position.set(ox,0,oz);g.rotation.y=th;scene.add(g);const rf=[],sf=[];
-  const box=(x0,x1,z0,z1,y0,y1,mat)=>{const w=x1-x0,d=z1-z0,hh=y1-y0,m=new T.Mesh(wallBox(w,hh,d,136,104),mat||[wm,wm,roofFlatM,roofFlatM,wm,wm]);m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);m.castShadow=m.receiveShadow=true;g.add(m);return m};
-  const H=64,S=62;box(L0,-S,DZ,-8,4,H);box(S,L1,DZ,-8,4,H);box(-S,S,DZ,-110,4,H);
-  hipInto(rf,(L0-S)/2,H-1,DZ/2-4,-S-L0+20,-DZ+12,30,1,sf);hipInto(rf,(L1+S)/2,H-1,DZ/2-4,L1-S+20,-DZ+12,30,1,sf);
-  box(-S,S,-110,-28,4,84);hipInto(rf,0,83,-69,S*2+26,108,24,1,sf);
-  box(-34,34,-92,-46,96,118);hipInto(rf,0,117,-69,86,64,14,1,sf);
-  box(-12,12,-81,-57,126,162);hipInto(rf,0,161,-69,34,34,13,1,sf);
-  box(-48,48,-36,-1,4,46);hipInto(rf,0,45,-18,112,54,16,1,sf);
-  const spire=new T.Mesh(new T.ConeGeometry(1.4,16,8),lam('#8f3c26'));spire.position.set(0,182,-69);g.add(spire);
-  const face=new T.MeshBasicMaterial({color:LIN('#fbf7ea')}),hand=new T.MeshBasicMaterial({color:0x111111});
-  for(let k=0;k<4;k++){const a=k*Math.PI/2,fx=Math.sin(a),fz=Math.cos(a),f=new T.Mesh(new T.CylinderGeometry(8,8,1,24),face);f.rotation.set(Math.PI/2,0,0);
-   const q=new T.Group();q.position.set(fx*12.4,148,-69+fz*12.4);q.rotation.y=a;f.position.set(0,0,0);q.add(f);
-   for(const[hl,k,dz]of[[6.5,'m',.9],[4.5,'h',.8]]){const pv=new T.Group();pv.position.z=dz;const m=new T.Mesh(G3.box,hand);m.scale.set(.9,hl,.6);m.position.y=hl/2;pv.add(m);q.add(pv);clockHands.push({pv,k,ax:'z',sg:-1})}g.add(q)}
-  const arch=new T.Mesh(new T.CylinderGeometry(11,11,1.4,20,1,false,-Math.PI/2,Math.PI),lam('#3b2a20'));arch.rotation.x=Math.PI/2;arch.position.set(0,25,.4);g.add(arch);
-  for(const x of[-10.5,10.5]){const m=new T.Mesh(G3.box,lam('#3b2a20'));m.scale.set(2,25,1.4);m.position.set(x,12.5,.4);g.add(m)}
-  {const cv=document.createElement('canvas');cv.width=512;cv.height=64;const x2=cv.getContext('2d');x2.fillStyle='#2a2522';x2.font='900 34px Nunito,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('THE BALME LIBRARY',256,34);
-   const tx=new T.CanvasTexture(cv);tx.encoding=T.sRGBEncoding;const sg=new T.Mesh(new T.PlaneGeometry(40,5),new T.MeshBasicMaterial({map:tx,transparent:true}));sg.position.set(0,40,.3);g.add(sg)}
-  for(const x of[-28,28]){const w2=new T.Mesh(G3.box,lam('#2c3a44'));w2.scale.set(9,14,.6);w2.position.set(x,20,.3);g.add(w2)}
-  g.add(roofMesh(rf,roofM2));g.add(roofMesh(sf,sofM,1))}
- B.forEach((b,i)=>{const h=b.k==='balme'?64:b.h3,cx=b.x+b.w/2,cz=b.y+b.h/2,rr=((i*9301+49297)%233280)/233280;
-  put('plinth',cx,2.5,cz,b.w+5,5,b.h+5);
-  const old=LEGON.has(b.k),wm=wallMat(old?'#fbf8f0':b.c);
-  if(b.k==='balme')buildBalme(b,wm);
-  else{const body=new T.Mesh(wallBox(b.w,h-4,b.h,136,104),[wm,wm,roofFlatM,roofFlatM,wm,wm]);body.position.set(cx,4+(h-4)/2,cz);add(body,1,1);
-   for(const[sx,sz]of[[0,0],[1,0],[0,1],[1,1]])put('trim',b.x+sx*b.w,h/2,b.y+sz*b.h,3.2,h,3.2)}
-  if(old)put('plinthR',cx,3,cz,b.w+2,6,b.h+2);
-  if(HIP.has(b.t)&&b.k!=='balme'){const mn=Math.min(b.w,b.h);hipInto(RF,cx,h-1,cz,b.w+(old?22:14),b.h+(old?22:14),old?Math.min(44,Math.max(20,mn*.3)):Math.min(28,Math.max(14,mn*.32)),old,SOF)}
-  else{put('parapet',cx,h+2,b.y+1,b.w,4,2);put('parapet',cx,h+2,b.y+b.h-1,b.w,4,2);put('parapet',b.x+1,h+2,cz,2,4,b.h);put('parapet',b.x+b.w-1,h+2,cz,2,4,b.h);
-   if(rr<.75)put('tank',b.x+12+rr*(b.w-24),h+5,b.y+12,5.5,10,5.5);put('ac',cx+(rr-.5)*b.w*.5,h+3,cz+(.5-rr)*b.h*.4,9,5,7)}
-  const p=P[b.k];if(p){const dl=Math.abs(p.x-b.x),dr=Math.abs(p.x-b.x-b.w),dt=Math.abs(p.y-b.y),db=Math.abs(p.y-b.y-b.h),m=Math.min(dl,dr,dt,db);
-   const clx=Math.max(b.x+14,Math.min(b.x+b.w-14,p.x)),clz=Math.max(b.y+14,Math.min(b.y+b.h-14,p.y));
-   if(m===dl||m===dr){const x=m===dl?b.x:b.x+b.w,s=m===dl?-1:1;if(!DOORS[b.k])put('door',x+s*.6,14,clz,1.6,24,16);if(b.k!=='balme')put('canopy',x+s*7,33,clz,14,2,30);put('step',x+s*5,1,clz,10,2,24)}
-   else{const z=m===dt?b.y:b.y+b.h,s=m===dt?-1:1;if(!DOORS[b.k])put('door',clx,14,z+s*.6,16,24,1.6);if(b.k!=='balme')put('canopy',clx,33,z+s*7,30,2,14);put('step',clx,1,z+s*5,24,2,10)}}
-  if(b.t==='great'){const tw=new T.Mesh(wallBox(34,130,34,136,104),wm);tw.position.set(cx,65,cz);add(tw,1);
-   hipInto(RF,cx,129,cz,52,52,16,1,SOF);const sp=new T.Mesh(new T.ConeGeometry(1.6,18,8),lam('#8f3c26'));sp.position.set(cx,152,cz);add(sp,1);
-   const faceM=new T.MeshBasicMaterial({color:LIN('#fbf7ea')}),handM=new T.MeshBasicMaterial({color:0x111111});
-   for(const s of[1,-1]){const face=new T.Mesh(new T.CylinderGeometry(11,11,2,24),faceM);face.rotation.z=Math.PI/2;face.position.set(cx+s*18,110,cz);scene.add(face);
-    // seen from outside (+x or -x) clockwise is a turn about x of -s times the hand's angle
-    for(const[hl,k,dx]of[[9,'m',19.5],[6,'h',19.2]]){const pv=new T.Group();pv.position.set(cx+s*dx,110,cz);const hand=new T.Mesh(G3.box,handM);hand.scale.set(1,hl,1.2);hand.position.y=hl/2;pv.add(hand);scene.add(pv);clockHands.push({pv,k,ax:'x',sg:-s})}}}
-  if(b.t==='mosque'){const d=new T.Mesh(new T.SphereGeometry(b.w*.32,20,12,0,Math.PI*2,0,Math.PI/2),std('#2e8b57',.35,.2));d.position.set(cx,h,cz);add(d,1);
-   const mn=new T.Mesh(new T.CylinderGeometry(4,5,70,10),lam('#f7f3e8'));mn.position.set(b.x+6,35,b.y+6);add(mn,1);const mt=new T.Mesh(new T.ConeGeometry(5,10,10),std('#2e8b57',.35,.2));mt.position.set(b.x+6,75,b.y+6);add(mt,1)}
-  if(b.t==='clinic'){const cr=new T.Group();for(const[w,hh]of[[14,4],[4,14]]){const m=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));m.scale.set(w,hh,4);cr.add(m)}cr.position.set(cx,h+12,cz);cr.userData.spin=1;scene.add(cr);V3a.push(cr)}
-  if(b.t==='fuel'){const can=new T.Mesh(G3.box,lam('#f4f4f4'));can.scale.set(b.w+30,3,b.h+20);can.position.set(cx,h+10,cz);add(can,1)}
-  const s=textSprite(b.s,b.w>150?1:.8);s.position.set(cx,b.k==='balme'?200:h+(b.t==='great'?110:HIP.has(b.t)?(old?50:34):22),cz);scene.add(s);labelS.push(s)});
- scene.add(roofMesh(RF,roofM2),roofMesh(SOF,sofM,1));
+ // every building, from its blueprint
+ buildBuildings3D();
  // main gate, rebuilt from a photo of the real one: white walls, square pillars, a dark pierced screen,
  // round windows, terracotta hipped roofs, dark windows over a red-brown plinth on the wings
  {const g=GATE,X=g.x,Zc=g.z,D=g.D,hf=g.half,inr=g.inner,cream=lam('#f4f0e6'),plin=lam('#8a3b28'),rf=[],sf=[];
@@ -246,7 +184,7 @@ function init3D(){
  // hedges and bushes beside buildings and paths
  {const list=[];for(const b of B){const n=Math.round((b.w+b.h)/22);for(let k=0;k<n;k++){const side=k%4,u=Math.random();let x,y;
    if(side===0){x=b.x+u*b.w;y=b.y-9}else if(side===1){x=b.x+u*b.w;y=b.y+b.h+9}else if(side===2){x=b.x-9;y=b.y+u*b.h}else{x=b.x+b.w+9;y=b.y+u*b.h}
-   const p=P[b.k];if(p&&Math.hypot(p.x-x,p.y-y)<34)continue;if(!onRoad(x,y))list.push([x,y])}}
+   const p=P[b.k];if(p&&Math.hypot(p.x-x,p.y-y)<44)continue;if(!b.walls.some(q=>x>q.x-12&&x<q.x+q.w+12&&y>q.y-12&&y<q.y+q.h+12)||b.posts.some(q=>q.r&&Math.hypot(q.cx-x,q.cy-y)<12))continue;if(!onRoad(x,y))list.push([x,y])}}
   const d=new T.Object3D(),col=new T.Color();bushes=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),swayMat(new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:4,specular:0x111111}),.5),Math.max(1,list.length));
   list.forEach((q,i)=>{const s=5+Math.random()*4;d.position.set(q[0],s*.55,q[1]);d.rotation.set(Math.random(),Math.random()*6,0);d.scale.set(s*1.3,s*.9,s*1.3);d.updateMatrix();bushes.setMatrixAt(i,d.matrix);
    col.set(Math.random()<.15?'#b8406a':Math.random()<.5?'#3d7f34':'#4e8f3a').convertSRGBToLinear();bushes.setColorAt(i,col)});
@@ -286,36 +224,7 @@ function init3D(){
  const bar=new T.Group();bar.add(hm(G3.cyl,chrome,.9,28,.9,0,-10,-15,0,0,Math.PI/2),hm(G3.cyl,dk,1.4,6,1.4,-12,-10,-15,0,0,Math.PI/2),hm(G3.cyl,dk,1.4,6,1.4,12,-10,-15,0,0,Math.PI/2),
   hm(G3.cyl,chrome,.35,8,.35,-13,-6,-17,0,0,.3),hm(G3.cyl,chrome,.35,8,.35,13,-6,-17,0,0,-.3),hm(G3.box,chrome,2.8,1.8,.5,-14.5,-2.2,-17),hm(G3.box,chrome,2.8,1.8,.5,14.5,-2.2,-17),hm(G3.cyl,lam('#222'),3,1.2,3,0,-8.5,-14,1.1));
  const tank=hm(G3.box,hoodMat,9,4,15,0,-15,-9);
- hood.add(hb,dash,bar,tank);hoodParts={hb,dash,bar,tank};initLife3D();buildCampusScenery3D()}
-function mkVeh(v){const g=new T.Group(),L=v.len,Wd=v.wid,Pp={paint:[],glass:[],matte:[],light:[]};
- const bx=(k,col,w,h,d,x,y,z,rx,ry,rz)=>Pp[k].push(part(G3.box,col,x,y,z,rx,ry,rz,w,h,d));
- const wheel=(x,z,r,wd)=>{Pp.matte.push(part(G3.cyl,'#141414',x,r,z,Math.PI/2,0,0,r,wd,r));Pp.paint.push(part(G3.cyl,'#c9ccd1',x,r,z+(z>0?1:-1)*wd*.42,Math.PI/2,0,0,r*.58,wd*.2,r*.58))};
- const c=v.color;
- if(v.kind==='okada'){for(const sx of[1,-1]){Pp.matte.push(part(G3.torus,'#141414',sx*(L/2-5),5.5,0));bx('paint','#bbbbbb',2.4,2.4,2.4,sx*(L/2-5),5.5,0)}
-  bx('paint',c,L*.34,4.5,5,1.5,12.5,0);bx('matte','#1a1a1a',L*.4,2.2,5.6,-L*.16,13.6,0);bx('matte','#4d5055',8,6,5,0,8,0);bx('paint',c,8,1.4,4,-L/2+5,10.6,0);
-  Pp.paint.push(part(G3.cyl,'#cfd2d6',-L*.18,6.5,-3.4,0,0,Math.PI/2,1.1,L*.42,1.1));
-  for(const sz of[2.2,-2.2])bx('paint','#8a8d92',1.1,12,1.1,L/2-6.5,10.5,sz,0,0,-.35);bx('matte','#222',1.2,1.2,15,L/2-8.5,17.5,0);bx('light','#fff6c8',1.2,2.8,2.8,L/2-4.6,14.5,0);bx('light','#e0322b',.8,1.4,2.6,-L/2+3.6,12,0);
-  const rider=[part(G3.box,v.npc?'#e67e22':'#222222',-1,22,0,0,0,-.15,5,12,8),part(G3.sph,'#5b3a26',0,31,0,0,0,0,3.6,4,3.6),part(G3.sph,v.npc?'#c0392b':'#1f3b52',.2,32,0,0,0,0,4.3,3.8,4.3),
-   part(G3.box,'#5b3a26',4,22,4.6,0,0,1.25,2,10,2),part(G3.box,'#5b3a26',4,22,-4.6,0,0,1.25,2,10,2),part(G3.box,'#1f2a44',1,14,3,0,0,1.4,3,11,3),part(G3.box,'#1f2a44',1,14,-3,0,0,1.4,3,11,3)];
-  const r=new T.Mesh(merge(rider),vMats.matte);r.castShadow=true;g.add(r);g.userData.rider=r;
-  const pass=new T.Mesh(merge([part(G3.box,'#ec4899',-9,21,0,0,0,0,4.6,11,7.5),part(G3.sph,'#4a2e1e',-9,30.5,0,0,0,0,3.6,4,3.6),part(G3.sph,'#111',-9.3,31.4,0,0,0,0,3.8,3.4,3.8),part(G3.box,'#1f2a44',-6,14,2.8,0,0,1.4,3,10,3),part(G3.box,'#1f2a44',-6,14,-2.8,0,0,1.4,3,10,3)]),vMats.matte);
-  pass.castShadow=true;g.add(pass);g.userData.pass=pass}
- else if(v.kind==='trotro'){bx('paint','#f2efe6',L,18,Wd,0,15,0);bx('paint',c,L+.3,4,Wd+.3,0,9,0);bx('paint',v.stripe,L+.3,1.6,Wd+.3,0,12,0);
-  bx('glass','#1d2a36',L*.82,6.5,Wd+.4,-L*.05,19.5,0);bx('glass','#1d2a36',1,8.5,Wd*.9,L/2+.3,19.5,0,0,0,.12);bx('paint','#f2efe6',L*.95,1.4,Wd*.96,0,24.6,0);
-  bx('matte','#14161a',10,14,.6,L*.18,14.5,Wd/2+.25);bx('matte','#2a2c30',2.2,4,Wd*1.02,L/2+.6,6.5,0);bx('matte','#2a2c30',2.2,4,Wd*1.02,-L/2-.6,6.5,0);
-  bx('light','#fff8d6',.8,2.6,Wd*.18,L/2+.6,10,Wd*.34);bx('light','#fff8d6',.8,2.6,Wd*.18,L/2+.6,10,-Wd*.34);bx('light','#e0322b',.8,3,Wd*.14,-L/2-.6,11,Wd*.36);bx('light','#e0322b',.8,3,Wd*.14,-L/2-.6,11,-Wd*.36);
-  bx('matte','#3a3a3a',L*.7,.8,Wd*.82,-L*.05,26,0);bx('matte','#6d4c2f',10,4.5,8,-L*.22,28.5,3);bx('matte','#2d5d8a',8,4,9,L*.06,28.2,-3);bx('matte','#7b2d26',6,3.5,6,-L*.02,28,5);
-  for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]])wheel(sx*L*.32,sz*(Wd/2-1.6),5.4,3.6);
-  const sl=v.slogan||'GOD DEY';const t=cvTex(256,64,(q,w,h)=>{q.fillStyle='#f2efe6';q.fillRect(0,0,w,h);q.fillStyle='#b8231a';q.font='900 26px Nunito,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText(sl,w/2,34,240)});
-  const back=new T.Mesh(new T.PlaneGeometry(Wd*.9,Wd*.22),new T.MeshLambertMaterial({map:t}));back.rotation.y=-Math.PI/2;back.position.set(-L/2-.25,18,0);g.add(back)}
- else{bx('paint',c,L,7,Wd,0,8,0);bx('paint',c,L*.34,2,Wd*.96,L*.31,12,0,0,0,-.1);bx('glass','#1d2a36',L*.5,7.4,Wd*.86,-L*.05,15.4,0);bx('paint',c,L*.42,1.4,Wd*.84,-L*.07,19.5,0);bx('paint',c,1.6,7.4,Wd*.88,-L*.05,15.4,0);
-  bx('matte','#2a2c30',2.2,3.6,Wd*1.02,L/2+.4,6.4,0);bx('matte','#2a2c30',2.2,3.6,Wd*1.02,-L/2-.4,6.4,0);bx('matte','#0e0f11',.6,2.6,Wd*.46,L/2+.7,9.4,0);
-  bx('matte','#f2f2f2',.4,2.2,7,L/2+1.6,6.6,0);bx('matte','#f2f2f2',.4,2.2,7,-L/2-1.6,6.6,0);
-  for(const sz of[1,-1]){bx('light','#fff8d6',.8,2.2,Wd*.2,L/2+.4,10,sz*Wd*.33);bx('light','#e0322b',.8,2,Wd*.2,-L/2-.4,10,sz*Wd*.33);bx('paint',c,2,1.6,1.6,L*.17,14,sz*(Wd/2+1.2))}
-  if(v.kind==='taxi'){bx('paint','#f7c600',L*.2,7.2,Wd+.3,L*.38,8,0);bx('paint','#f7c600',L*.2,7.2,Wd+.3,-L*.38,8,0);bx('light','#ffd23f',6,2.6,10,-L*.08,21.6,0)}
-  for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]])wheel(sx*L*.32,sz*(Wd/2-1.2),4.6,3.2)}
- for(const k in Pp)if(Pp[k].length){const m=new T.Mesh(merge(Pp[k]),vMats[k]);m.castShadow=k!=='light';m.receiveShadow=k!=='light';g.add(m)}
- scene.add(g);return g}
+ hood.add(hb,dash,bar,tank);hoodParts={hb,dash,bar,tank};buildPool3D();initLife3D();buildCampusScenery3D()}
 function mkPed(p){return mkPedRig(p)}
 const SKYK={dayTop:'#3b7fd0',dayHor:'#c4e4f4',goldTop:'#3b4f8f',goldHor:'#f5a35a',nightTop:'#03060e',nightHor:'#141d33'};
 function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||player,hi=gfx==='high';
@@ -340,7 +249,7 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  for(const a of V3a)if(a.userData.spin)a.rotation.y=tNow;
  const HP=headPts.geometry.attributes.position,TP=tailPts.geometry.attributes.position;let hk=0;
  for(const v of veh){const m=vMesh.get(v),far=Math.abs(v.x-o.x)>1500||Math.abs(v.y-o.y)>1500;m.visible=!(v===player.veh&&view==='fp')&&!far;m.position.set(v.x,v.heave||0,v.y);m.rotation.order='YZX';m.rotation.set(-(v.roll||0),-v.a,-(v.pitch||0));
-  if(m.userData.rider)m.userData.rider.visible=v.npc||v.pax>0;if(m.userData.pass)m.userData.pass.visible=!v.npc&&v.pax>0;
+  if(m.userData.rider)m.userData.rider.visible=!!v.npc;if(m.userData.pass)m.userData.pass.visible=!v.npc&&v.pax>0;
   if(m.visible&&(v.npc||Math.abs(v.spd)>5)){const ca=Math.cos(v.a),sa=Math.sin(v.a),L=v.len/2+1,wz=v.kind==='okada'?0:v.wid*.33;
    for(const s of v.kind==='okada'?[0]:[1,-1]){if(hk>=HP.count)break;HP.setXYZ(hk,v.x+ca*L-sa*wz*s,10,v.y+sa*L+ca*wz*s);TP.setXYZ(hk,v.x-ca*L-sa*wz*s,10.5,v.y-sa*L+ca*wz*s);hk++}}}
  for(let i=hk;i<HP.count;i++){HP.setXYZ(i,0,-999,0);TP.setXYZ(i,0,-999,0)}HP.needsUpdate=TP.needsUpdate=true;headPts.material.opacity=tailPts.material.opacity=glowOp;
@@ -353,12 +262,12 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  const v=player.veh;
  if(view==='fp'){let ex,ey,eh,yaw,roll=0;
   if(v){const seat={car:[-2,15],taxi:[-2,15],trotro:[10,22],okada:[-3,25]}[v.kind];yaw=v.a+look.yaw;ex=v.x+Math.cos(v.a)*seat[0];ey=v.y+Math.sin(v.a)*seat[0];eh=seat[1]+(v.heave||0);if(v.kind==='okada')roll=-(v.steer||0)*.08;else roll=(v.roll||0)*.5}
-  else{yaw=player.a;ex=player.x;ey=player.y;const sp=player.anim?player.anim.spd:0;eh=(player.z||0)+(player.pose==='sit'?19:player.pose==='lie'?13:player.state==='fallen'?8:27+Math.sin(player.step*2)*(sp>150?1.4:.8)-(player.land||0)*4);roll=Math.sin(player.step)*.006}
+  else{yaw=player.a;ex=player.x;ey=player.y;const sp=player.anim?player.anim.spd:0,eye=player.sw?swimEye():null;eh=(player.z||0)+(player.pose==='sit'?19:player.pose==='lie'?13:player.state==='fallen'?8:27+Math.sin(player.step*2)*(sp>150?1.4:.8)-(player.land||0)*4);roll=Math.sin(player.step)*.006;if(eye){eh=eye.y;roll=eye.roll}}
   let sx=0,sy2=0;if(shake>.2){sx=(Math.random()-.5)*shake*.6;sy2=(Math.random()-.5)*shake*.6;shake*=.88}
   cam.position.set(ex+sx,eh+sy2,ey);cam.rotation.set(player.pose==='lie'&&!v?.9:look.pitch-(v?(v.pitch||0)*.6:0),-yaw-Math.PI/2,roll)}
  else cameraLife(dtL,o);
  skyMesh.position.copy(cam.position);stars.position.copy(cam.position);
- weather3D(dtL,cam.position.x,cam.position.z);
+ weather3D(dtL,cam.position.x,cam.position.z);pool3D();
  hood.visible=!!v&&view==='fp';if(v){const ok=v.kind==='okada',tr=v.kind==='trotro';hoodParts.hb.visible=!ok&&!tr;hoodParts.dash.visible=!ok;hoodParts.bar.visible=hoodParts.tank.visible=ok;
   if(lastHoodCol!==v.color){hoodMat.color.set(v.color).convertSRGBToLinear();lastHoodCol=v.color}}
  if(hi&&!fpsDone&&mode==='play'){const now=Date.now();if(!fpsT0)fpsT0=now;fpsN++;if(now-fpsT0>5000){fpsDone=true;if(fpsN/((now-fpsT0)/1000)<22){setGfx('low');toast('Switched to low graphics so the game runs smoothly. You can change it in the menu.')}}}

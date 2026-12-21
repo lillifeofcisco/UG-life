@@ -15,7 +15,7 @@ const TRAITS={
  party:{d:'Party lover',hi:['Night Market on Friday, you dey come?','Where is the jam tonight?','Life is short, chale!'],intro:'If there\'s a party on campus, I\'m there. Find me at the Night Market on Friday.'},
  sporty:{d:'Sporty',hi:['Training at the stadium later?','Inter-hall match on Saturday!','Did you run today?'],intro:'I play for my hall team. Come and watch on Saturday at the stadium.'}};
 const TKEYS=Object.keys(TRAITS);
-const PHALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani'];
+const PHALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','limann','kwapong','sey','aka'];
 const PDEPTS=['jqb','nblock','econ','stats','maths','compsci','law','psych','polsci','geog','humanities','ugcs','nursing','pharmacy'];
 const PFOOD=['market','bush','market','bush','mall'];
 const pidx=a=>a[Math.floor(Math.random()*a.length)];

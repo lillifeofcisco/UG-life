@@ -75,7 +75,7 @@ function hurt(s){if(!player.veh)return;const d=Math.max(0,(s-170)/35)*(player.ve
 /* ---------- places ---------- */
 const SPOTS=[],spotFns=[];
 function spot(k,kind,label,p,extra){if(!p)return;SPOTS.push(Object.assign({k,kind,label,x:p.x,y:p.y,r:52},extra||{}))}
-const HALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','empire','vikings'];
+const HALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','empire','vikings','limann','kwapong','sey','aka'];
 const EAT={
  market:{n:'Night Market',vendor:'akos',menu:[['Waakye with shito',15,45,4],['Kelewele',8,22,2],['Banku and tilapia',30,65,4],['Sobolo',4,6,10]]},
  bush:{n:'Bush Canteen',vendor:'dede',menu:[['Jollof and chicken',35,60,5],['Fried rice and egg',28,55,4],['Indomie and egg',18,48,3],['Bottled water',3,2,6]]},
@@ -88,13 +88,13 @@ spot('greatHall','exam','Write an exam at the Great Hall',P.greatHall);
 spot('stadium','gym','Exercise at the stadium',P.stadium,{r:110});
 spot('oval','gym','Exercise at the Athletic Oval',P.oval,{r:100});
 spot('court','gym','Play basketball',{x:ZK.court.x+ZK.court.w/2,y:ZK.court.y+ZK.court.h/2},{r:90,ball:1});
-spot('pool','gym','Swim at the pool',{x:ZK.pool.x+ZK.pool.w/2,y:ZK.pool.y+ZK.pool.h/2},{r:90,swim:1});
+spot('pool','gym','Swim training with the coach',{x:poolSide.chair.x-26,y:poolSide.chair.y+2},{r:34,swim:1});
 spot('hospital','doc','See a doctor at UG Hospital',P.hospital);
 spot('medical','doc','Check-up at the Medical Centre',P.medical,{free:1});
 const KIND_ICON={eat:'🍲',sleep:'🛏️',study:'📚',exam:'📝',gym:'🏃',doc:'➕',lecture:'🎓',job:'💼',meet:'🤝'};
 function lectureSpot(){for(const l of lecturesOn(dayN())){if(st.att[l.key])continue;if(gameMin>=l.at-30&&gameMin<=l.at+l.lec.late){const p=P[l.v];return{k:'lec',kind:'lecture',label:'Attend '+l.code+' with '+l.lec.n,x:p.x,y:p.y,r:60,l}}}return null}
 function allSpots(){const a=[];const l=lectureSpot();if(l)a.push(l);for(const f of spotFns){const s=f();if(s)a.push(s)}return a.concat(SPOTS)}
-function nearSpot(){if(player.veh||mode!=='play')return null;let best=null,bd=1e9;for(const s of allSpots()){const d=dist(player,s);if(d<s.r&&d<bd){bd=d;best=s}}return best}
+function nearSpot(){if(player.veh||player.sw||mode!=='play')return null;let best=null,bd=1e9;for(const s of allSpots()){const d=dist(player,s);if(d<s.r&&d<bd){bd=d;best=s}}return best}
 
 /* ---------- action cards ---------- */
 let cardOpts=[];
@@ -176,7 +176,7 @@ function writeExam(c){fade(()=>{
 /* exercise */
 function gymCard(s){const o=[];const ev=eventNow();
  if(s.ball)o.push({t:'Pick-up basketball',d:'1 hour · +8 health, +5 fitness, +4 reputation',dis:st.en<20,why:'Too tired to play',fn:()=>work(60,{hp:8,fit:5,rep:4,en:-20,hun:-10})});
- else if(s.swim)o.push({t:'Swim  '+fmtM(10),d:'45 min · +12 health, +6 fitness',dis:st.en<16,why:'Too tired to swim',fn:()=>{if(pay(10,'Swimming pool'))work(45,{hp:12,fit:6,en:-16,hun:-10})}});
+ else if(s.swim)o.push({t:'Swim training  '+fmtM(10),d:'45 min · +12 health, +6 fitness',dis:st.en<16,why:'Too tired to swim',fn:()=>{if(pay(10,'Swimming pool'))work(45,{hp:12,fit:6,en:-16,hun:-10})}});
  else{o.push({t:'Jog four laps',d:'30 min · +6 health, +4 fitness, -12 energy',dis:st.en<15,why:'Too tired to jog',fn:()=>work(30,{hp:6,fit:4,en:-12,hun:-6,rep:s.k==='stadium'?1:0})});
   o.push({t:'Full training session',d:'1 hour · +12 health, +8 fitness, -24 energy',dis:st.en<28,why:'Not enough energy for full training',fn:()=>work(60,{hp:12,fit:8,en:-24,hun:-12})})}
  if(ev&&ev.k===s.k)o.unshift({t:ev.n,d:'1 hour · +7 reputation',fn:()=>{const at=gameMin;passTime(60);addSt({rep:7,en:-4});toast('What a match! Reputation up');if(typeof meetCheck==='function')meetCheck(s.k,at)}});
@@ -209,7 +209,7 @@ function studentChecks(){
   if(gameMin>=l.at+l.lec.late){st.att[l.key]='n';addSt({ac:l.lec.miss});toast('You missed '+l.code+'. Academic '+Math.round(st.ac)+'%')}}
  if(wday()===1&&tod()>=7*60&&st.allow!==d){st.allow=d;cash(100,null,'Allowance from Mum');msg('Mum','I have sent your feeding money for the week, GH₵100. Don\'t spend it all on Indomie.')}
  if(st.hp<=0)faint()}
-function faint(){const bill=Math.min(save.money,40);fade(()=>{if(player.pose)standUp();player.ins=null;player.act=null;if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
+function faint(){const bill=Math.min(save.money,40);fade(()=>{if(player.pose)standUp();Swim.leave();player.ins=null;player.act=null;if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
  const h=P.hospital;player.x=h.x;player.y=h.y;collide(player,8);passTime(180,true);st.hp=60;addSt({hun:Math.max(0,40-st.hun),en:Math.max(0,40-st.en)});if(bill>0)cash(-bill,null,'Hospital bill');
  banner('You fainted','You woke up at UG Hospital'+(bill>0?' · bill '+fmtM(bill):''),1);msg('Mum','The hospital called me! Please eat well and sleep. Your health comes first.')})}
 

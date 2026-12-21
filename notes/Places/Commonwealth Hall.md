@@ -10,7 +10,7 @@ tags: [place]
 - Your own room is here. Sleep in your room to rest and pass the night.
 - Go inside: lobby with the porter, stairs, and rooms upstairs where you can knock on friends' doors.
 - Charge your phone at your desk upstairs.
-- A name plaque out front. The paved campus walkway to JQB starts here.
+- The hall name is over the gate. The paved campus walkway to JQB starts here.
 - Benches outside to sit on.
 
 ## People

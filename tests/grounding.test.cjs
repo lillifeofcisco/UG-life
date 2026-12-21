@@ -3,7 +3,7 @@ const game=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 const source=name=>fs.readFileSync(path.join(game,'js',name),'utf8');
 const ctx=vm.createContext({console,document:{getElementById:()=>({getContext:()=>({})}),createElement:()=>({getContext:()=>({})})},Path2D:class{moveTo(){}lineTo(){}},Math:Object.create(Math)});
 let rand=426;ctx.Math.random=()=>{rand=(rand*16807)%2147483647;return rand/2147483647};
-vm.runInContext(source('setup.js')+'\n'+source('map.js'),ctx);
+vm.runInContext(source('setup.js')+'\n'+source('blueprints.js')+'\n'+source('map.js'),ctx);
 const result=vm.runInContext(`
 const road=segs.find(s=>s.r.n==='N4 Legon Road'),dx=road.b.x-road.a.x,dy=road.b.y-road.a.y,len=Math.hypot(dx,dy);
 const mid={x:(road.a.x+road.b.x)/2,y:(road.a.y+road.b.y)/2};
@@ -13,7 +13,7 @@ let field=null;for(const z of Z.filter(q=>q.t==='field'))for(let x=z.x+4;x<z.x+z
 campusPath=[{x:500,y:500},{x:700,y:500}];
 const pool=ZK.pool,track=ZK.oval,stadium=ZK.stadium;
 ({road:surfaceHeightAt(mid.x,mid.y),kerb:surfaceHeightAt(curb.x,curb.y),grass:grass&&surfaceHeightAt(grass.x,grass.y),
- hill:surfaceHeightAt(HILL.x,HILL.y),field:field&&surfaceHeightAt(field.x,field.y),pool:surfaceHeightAt(pool.x+pool.w/2,pool.y+pool.h/2),
+ hill:surfaceHeightAt(HILL.x,HILL.y),field:field&&surfaceHeightAt(field.x,field.y),pool:surfaceHeightAt(pool.x+pool.w/2,pool.y+pool.h/2),poolBottom:POOL.water-poolDepthAt(pool.x+pool.w/2,pool.y+pool.h/2),
  poolDeck:surfaceHeightAt(pool.x-4,pool.y+pool.h/2),trackInner:surfaceHeightAt(track.x+track.w/2,track.y+track.h/2),
  trackOuter:surfaceHeightAt(track.x+4,track.y+track.h/2),stadiumPitch:surfaceHeightAt(stadium.x+stadium.w/2,stadium.y+stadium.h/2),
  path:surfaceHeightAt(600,500),pathEdge:surfaceHeightAt(600,516)})
@@ -23,7 +23,8 @@ assert.equal(result.kerb,.7,'roadside kerb has its own surface height');
 assert.equal(result.grass,0,'grass remains at ground-plane height');
 assert.equal(result.hill,.4,'raised grassy hill matches its rendered surface');
 assert.equal(result.field,1.4,'raised outdoor field matches its rendered top');
-assert.equal(result.pool,1.7,'pool water matches its rendered surface');
+assert.equal(result.pool,result.poolBottom,'inside the pool the ground is the tiled floor under the water');
+assert.ok(result.pool<-20,'the pool goes down into the ground');
 assert.equal(result.poolDeck,1.3,'pool surround matches its rendered deck');
 assert.equal(result.trackInner,1.7,'athletic track field matches its rendered top');
 assert.equal(result.trackOuter,1.3,'athletic track matches its rendered top');
