@@ -1,5 +1,5 @@
 // Shared campus cover art and scenery.
-const campusPath=[[1481,4319],[1490,4294],[1545,4185],[1576,4090],[1586,4020],[1626,3980],[1750,3977],[2200,3967],[2440,3965],[2510,3956],[2550,3944],[2610,3944],[2680,3963],[2824,3962],[3060,3960],[3432,3958],[3760,3955],[4030,3952],[4198,3952],[4210,3860],[4210,3540],[4212,3480]].map(([x,y])=>({x,y}));
+const campusPath=[[1590,3995],[1626,3980],[1750,3977],[2200,3967],[2440,3965],[2510,3956],[2550,3944],[2610,3944],[2680,3963],[2824,3962],[3060,3960],[3432,3958],[3760,3955],[4030,3952],[4198,3952],[4210,3860],[4210,3540],[4212,3480]].map(([x,y])=>({x,y}));
 campusPath[0].s=0;
 for(let i=1;i<campusPath.length;i++)campusPath[i].s=campusPath[i-1].s+dist(campusPath[i],campusPath[i-1]);
 const campusPathLength=campusPath[campusPath.length-1].s;
@@ -9,11 +9,11 @@ function campusPathAt(s,side=0){
  return{x:a.x+(s-a.s)*dx-side*dy,y:a.y+(s-a.s)*dy+side*dx,a:Math.atan2(dy,dx)}
 }
 const campusSigns=[
- [49,-35,'COMMONWEALTH HALL','JQB   ↑'],[270,-29,'LEGON HILL','J. B. Danquah Ave   →'],
- [560,-30,'VOLTA HALL','Volta Road   ←'],[1003,-34,'ECONOMICS','JQB   ↑'],
- [1360,-34,'BALME LIBRARY','Library   ←     JQB   ↑'],[1580,-31,'UNIVERSITY BOOKSHOP','Print & copy   ←'],
- [2000,-31,'BOTANICAL GARDENS RD','JQB   ↑'],[2460,-31,'GEOGRAPHY','Annie Jiagge Rd   ↑'],
- [2770,-31,'JONES-QUARTEY','Cross, then turn left'],[3150,27,'JQB','Lecture halls   ↑']
+ [95,-30,'COMMONWEALTH HALL','Great Hall   ·   Legon Hill'],
+ [223,-30,'VOLTA HALL','Volta Road   ←'],[666,-34,'ECONOMICS','JQB   ↑'],
+ [1023,-34,'BALME LIBRARY','Library   ←     JQB   ↑'],[1243,-31,'UNIVERSITY BOOKSHOP','Print & copy   ←'],
+ [1663,-31,'BOTANICAL GARDENS RD','JQB   ↑'],[2123,-31,'GEOGRAPHY','Annie Jiagge Rd   ↑'],
+ [2433,-31,'JONES-QUARTEY','Cross, then turn left'],[2813,27,'JQB','Lecture halls   ↑']
 ];
 const campusCrossings=[[2200,3967],[3060,3960],[3432,3958],[4160,3952]];
 function paintCover(){
@@ -102,17 +102,17 @@ function buildCampusScenery3D(){
   plaque(q.x+Math.sin(rot)*.7,30,q.y+Math.cos(rot)*.7,40,11,rot,title,sub)
  }
  // Shade trees and a planted verge along the avenue.
- for(let s=170;s<3100;s+=78+r()*49){
-  const q=campusPathAt(s,-50-r()*14);if(!free(q.x,q.y,18)||BGROUND.has(q.x,q.y)||onRoad(q.x,q.y,24)||Math.abs(s-1025)<75)continue;
+ for(let s=60;s<2763;s+=78+r()*49){
+  const q=campusPathAt(s,-50-r()*14);if(!free(q.x,q.y,18)||hillZone(q.x,q.y)||BGROUND.has(q.x,q.y)||onRoad(q.x,q.y,24)||Math.abs(s-688)<75)continue;
   const h=59+r()*20;cyl(q.x,h/2,q.y,3.5,h,'#775035');
   for(let j=0;j<7;j++)sphere(q.x+Math.sin(j*2.4)*21,h+6+r()*14,q.y+Math.cos(j*2.4)*19,20+r()*12,10+r()*10,21+r()*14,['#527636','#3c632e','#769441','#405f32'][j%4]);
   for(let j=0;j<7;j++)sphere(q.x+r()*38-19,3,q.y+r()*14-7,6,4+r()*4,6,'#687f3f')
  }
- for(let s=390;s<2850;s+=35){
+ for(let s=60;s<2513;s+=35){
   const q=campusPathAt(s,19);if(onRoad(q.x,q.y,3))continue;
   box(q.x,1,q.y,33,1.4,2.5,'#aa8562',-q.a)
  }
- const a=campusPathAt(1025,-27);
+ const a=campusPathAt(688,-27);
  box(a.x,7,a.y,38,14,12,'#b96535');box(a.x,15,a.y,41,2,14,'#f1c58e');
  for(const side of [-1,1])cyl(a.x+side*18,20,a.y-5,.85,40,'#6c4a2e');
  for(let j=-4;j<=4;j++)box(a.x+5*j,40,a.y-4,5.1,2.5,30,j%2?'#e49f27':'#fff1c8');
@@ -120,7 +120,7 @@ function buildCampusScenery3D(){
  cyl(a.x-10,20,a.y,5,8,'#adbbc1');cyl(a.x-10,24.5,a.y,5.6,1,'#53575e');
  for(let j=0;j<9;j++)sphere(a.x+3+(j%3)*4,17+Math.floor(j/6)*2,a.y+Math.floor(j/3)*3-3,2.3,2.25,2.2,j%2?'#b45d26':'#da8a33');
  // A notice board outside the bookshop with timetables and tutorial notices.
- const nt=campusPathAt(1669,-30);
+ const nt=campusPathAt(1332,-30);
  box(nt.x,22,nt.y,46,25,2,'#634634');box(nt.x,22,nt.y+1.1,43,22,.5,'#b68853');
  for(let j=0;j<5;j++){
   box(nt.x-16+8*j,22+r()*5,nt.y+1.6,7,10,.2,['#fdf3dc','#f8cf57','#dce2db','#d0eff1','#eed1c0'][j]);
@@ -137,7 +137,7 @@ function campusDetails2D(){
   ctx.fillStyle='#43484c';ctx.fillRect(x-30,y-18,60,36);ctx.fillStyle='#f3e5c7';
   for(let i=-3;i<=3;i++)ctx.fillRect(x+i*9-2,y-14,5,28)
  }
- const a=campusPathAt(1025,-30);for(let i=-4;i<=4;i++){ctx.fillStyle=i%2?'#e49f27':'#fff1c8';ctx.fillRect(a.x+i*5-2.5,a.y-12,5,24)}
+ const a=campusPathAt(688,-30);for(let i=-4;i<=4;i++){ctx.fillStyle=i%2?'#e49f27':'#fff1c8';ctx.fillRect(a.x+i*5-2.5,a.y-12,5,24)}
  for(const [s,l,n] of campusSigns){const p=campusPathAt(s,l);if(Math.abs(p.x-cx)<vw/zoom&&Math.abs(p.y-cy)<vh/zoom)label(n,p.x,p.y,11)}
  ctx.restore()
 }

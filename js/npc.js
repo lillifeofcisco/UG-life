@@ -60,10 +60,15 @@ function routine(p){const t=tod()/60,wd=wday(),we=wd===0||wd===6,h=p.hash+dayN()
  return{k:p.trait==='studious'?'balme':p.dept}}
 function courseVenue(t){const l=lecturesOn(dayN()).find(l=>gameMin>=l.at-20&&gameMin<l.at+120);return l?l.v:null}
 function goalPos(p,k){if(k==='stall')return p.fixed;if(k==='stay')return{x:p.x,y:p.y};return P[k]||P.market}
-function relocate(p,g){for(let i=0;i<25;i++){const x=g.x+R(-110,110),y=g.y+R(-90,90);if(x>20&&y>20&&x<W-20&&y<H-20&&free(x,y,8)&&!onRoad(x,y)){p.x=x;p.y=y;p.tx=x;p.ty=y;return}}p.x=g.x;p.y=g.y;p.tx=g.x;p.ty=g.y}
+// on Legon Hill, a spot near a place only counts if you can walk from it to the place without going far round
+const hillBy=(x,y,g)=>!onHill(x,y)||hillOpen(x,y)&&hillDist(x,y,g.x,g.y)<320;
+function relocate(p,g){for(let i=0;i<25;i++){const x=g.x+R(-110,110),y=g.y+R(-90,90);if(x>WX+20&&y>20&&x<W-20&&y<H-20&&free(x,y,8)&&!onRoad(x,y)&&hillBy(x,y,g)){p.x=x;p.y=y;p.tx=x;p.ty=y;return}}p.x=g.x;p.y=g.y;p.tx=g.x;p.ty=g.y}
 let rT=0;
 function npcTick(dt,force){rT-=dt;if(rT>0&&!force)return;rT=1.2;acqSync();
- for(const p of peds){if(p.follow||p.hold)continue;const g=routine(p),key=g.k+(g.sleep?'*':'');const far=dist(p,player)>850;
+ for(const p of peds){if(p.follow||p.hold)continue;
+  // nobody is left standing where the hill's walls shut them in
+  if(force&&!p.hidden&&!p.fixed&&onHill(p.x,p.y)&&hillSnap(p.x,p.y)<0)relocate(p,P[p.home]||P.market);
+  const g=routine(p),key=g.k+(g.sleep?'*':'');const far=dist(p,player)>850;
   if(key!==p.gk||force){p.gk=key;const pos=goalPos(p,g.k);p.gx=pos.x;p.gy=pos.y;p.sleepGoal=!!g.sleep;
    if(p.fixed&&!g.sleep){p.hidden=false;p.x=pos.x;p.y=pos.y;continue}
    if(far){if(g.sleep){p.hidden=true;p.x=pos.x;p.y=pos.y}else{p.hidden=false;if(g.k==='stall'){p.x=pos.x;p.y=pos.y}else relocate(p,pos)}}
@@ -71,11 +76,16 @@ function npcTick(dt,force){rT-=dt;if(rT>0&&!force)return;rT=1.2;acqSync();
   else if(far&&!g.sleep&&!p.fixed&&Math.hypot(p.x-p.gx,p.y-p.gy)>500)relocate(p,{x:p.gx,y:p.gy});
   if(!p.hidden&&p.sleepGoal&&(far||Math.hypot(p.x-p.gx,p.y-p.gy)<45))p.hidden=true}}
 function routineTarget(p){if(p.gx===undefined)return false;const d=Math.hypot(p.x-p.gx,p.y-p.gy);
- if(d>150){p.tx=p.gx+R(-35,35);p.ty=p.gy+R(-35,35);return true}
- for(let k=0;k<8;k++){const x=p.gx+R(-120,120),y=p.gy+R(-100,100);if(free(x,y,9)&&(!onRoad(x,y)||Math.random()<.1)){p.tx=x;p.ty=y;return true}}return false}
+ const at={x:p.gx,y:p.gy};
+ if(d>150){p.tx=p.gx+R(-35,35);p.ty=p.gy+R(-35,35);if(onHill(p.tx,p.ty)&&!(free(p.tx,p.ty,8)&&hillBy(p.tx,p.ty,at))){p.tx=p.gx;p.ty=p.gy}return true}
+ for(let k=0;k<8;k++){const x=p.gx+R(-120,120),y=p.gy+R(-100,100);if(free(x,y,9)&&(!onRoad(x,y)||Math.random()<.1)&&hillBy(x,y,at)){p.tx=x;p.ty=y;return true}}return false}
 function specialPed(p,dt){if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
  if(p.fixed){p.x=p.fixed.x;p.y=p.fixed.y;const d=dist(p,player);if(d<160)p.a=Math.atan2(player.y-p.y,player.x-p.x);if(d<120&&!p.bub&&Math.random()<dt*.15)say(p,pick(['Waakye! Hot waakye!','Come and buy, my dear!','Kelewele dey!','Fresh banku and tilapia!']),2);return true}
- if(p.follow){const d=dist(p,player);if(d>45){const s=Math.min(175,d*2);p.x+=(player.x-p.x)/d*s*dt;p.y+=(player.y-p.y)/d*s*dt;p.a=Math.atan2(player.y-p.y,player.x-p.x);p.step+=dt*s*.16;p.state='walk';collide(p,7)}else p.state='idle';
+ if(p.follow){const d=dist(p,player);if(d>45){
+   // on Legon Hill they take the stairs after you; if you went into a building there, they wait at its door
+   const door=player.ins&&player.ins.door,to=door&&onHill(door.ox,door.oy)?{x:door.ox,y:door.oy}:player,way=hillWay(p,to.x,to.y,dt),q=way||to,e=Math.hypot(q.x-p.x,q.y-p.y);
+   if(to!==player&&!way&&e<45)p.state='idle';
+   else{const s=way?Math.min(175,Math.max(110,d*2)):Math.min(175,d*2);if(e>0){const m=way?Math.min(s*dt,e):s*dt;p.x+=(q.x-p.x)/e*m;p.y+=(q.y-p.y)/e*m;p.a=Math.atan2(q.y-p.y,q.x-p.x)}p.step+=dt*s*.16;p.state='walk';collide(p,7)}}else p.state='idle';
   if(d>320&&!p.bub)say(p,'Wait for me!',1.5);return true}
  if(p.hold){p.state='idle';if(dist(p,player)<200)p.a=Math.atan2(player.y-p.y,player.x-p.x);if(p.need&&!p.bub&&Math.random()<dt*.25)say(p,p.need.cry,2.2);return true}
  return false}
@@ -136,12 +146,12 @@ function helped(p,r){addSt({rep:r});p.rel=cl(p.rel+25);p.mem.helped=1;p.mem.met=
 /* ---------- unlockable missions ---------- */
 const EXTRA={
  src:{when:()=>st.helped>=2,from:'Nana Yaw (SRC candidate)',text:'People say you help others. I need someone reliable to put up my campaign posters. Meet me at Bush Canteen.',
-  m:{id:'src',extra:1,name:'SRC campaign posters',col:'#0ea5e9',k:'bush',time:200,reward:45,intro:'Nana Yaw is running for SRC president. Put his posters up at Commonwealth, Legon Hall, Akuafo and Mensah Sarbah before the electoral commission closes the board.',steps:[{to:'commonwealth',text:'Put up a poster at Commonwealth Hall'},{to:'legon',text:'Put up a poster at Legon Hall'},{to:'akuafo',text:'Put up a poster at Akuafo Hall'},{to:'sarbah',text:'Put up a poster at Mensah Sarbah Hall',msg:'Posters up! Nana Yaw owes you.'}]}},
+  m:{id:'src',extra:1,name:'SRC campaign posters',col:'#0ea5e9',k:'bush',time:230,reward:45,intro:'Nana Yaw is running for SRC president. Put his posters up at Commonwealth, Legon Hall, Akuafo and Mensah Sarbah before the electoral commission closes the board.',steps:[{to:'commonwealth',text:'Put up a poster at Commonwealth Hall'},{to:'legon',text:'Put up a poster at Legon Hall'},{to:'akuafo',text:'Put up a poster at Akuafo Hall'},{to:'sarbah',text:'Put up a poster at Mensah Sarbah Hall',msg:'Posters up! Nana Yaw owes you.'}]}},
  bday:{when:()=>rel('esi')>=70,from:'Kojo',text:'Chale, Esi\'s birthday is today. Let\'s surprise her! Buy a cake at Legon Mall and take it to Volta Hall.',
   m:{id:'bday',extra:1,name:'Esi\'s birthday surprise',col:'#ec4899',k:'mall',time:160,reward:30,intro:'It\'s Esi\'s birthday. Buy a cake at Legon Mall and get it to Volta Hall before she comes back from Balme.',steps:[{to:'mall',text:'Buy a cake at Legon Mall',cost:40,msg:'Got a chocolate cake for ₵40'},{to:'volta',text:'Take the cake to Volta Hall',msg:'SURPRISE! Esi is in tears.'}],done:()=>addRel('esi',15)}},
  idcard:{when:()=>rel('kojo')>=65,from:'Kojo',text:'Chale, I lost my student ID and I need it for the exam! I think I left it at Bush Canteen. Please help me.',
-  m:{id:'idcard',extra:1,name:'Kojo\'s lost ID card',col:'#2563eb',k:'commonwealth',time:170,reward:35,intro:'Kojo lost his student ID before his exam. Find it at Bush Canteen, get it checked at the Registry, then bring it back to Commonwealth Hall.',steps:[{to:'bush',text:'Find Kojo\'s ID at Bush Canteen',msg:'Found it under a table!'},{to:'registry',text:'Get it checked at the Registry'},{to:'commonwealth',text:'Bring the ID to Kojo at Commonwealth',msg:'Kojo: "You be my brother for life!"'}],done:()=>addRel('kojo',12)}}};
-function addExtra(id){const e=EXTRA[id];if(MIS.some(m=>m.id===id))return;const m=Object.assign({},e.m);m.at=nearDoor(m.k,50);const o={x:m.at.x,y:m.at.y};collide(o,14);m.at=o;
+  m:{id:'idcard',extra:1,name:'Kojo\'s lost ID card',col:'#2563eb',k:'commonwealth',time:200,reward:35,intro:'Kojo lost his student ID before his exam. Find it at Bush Canteen, get it checked at the Registry, then bring it back to Commonwealth Hall.',steps:[{to:'bush',text:'Find Kojo\'s ID at Bush Canteen',msg:'Found it under a table!'},{to:'registry',text:'Get it checked at the Registry'},{to:'commonwealth',text:'Bring the ID to Kojo at Commonwealth',msg:'Kojo: "You be my brother for life!"'}],done:()=>addRel('kojo',12)}}};
+function addExtra(id){const e=EXTRA[id];if(MIS.some(m=>m.id===id))return;const m=Object.assign({},e.m);m.at=nearDoor(m.k,m.k==='commonwealth'?-90:50);const o={x:m.at.x,y:m.at.y};collide(o,14);m.at=o;
  m.steps=m.steps.map(s=>Object.assign({},s,{to:P[s.to]}));MIS.push(m)}
 function checkUnlocks(){for(const id in EXTRA){if(st.unl.includes(id))continue;if(EXTRA[id].when()){st.unl.push(id);addExtra(id);msg(EXTRA[id].from,EXTRA[id].text);setTimeout(()=>banner('New mission unlocked',EXTRA[id].m.name),900);persist()}}}
 st.unl.forEach(addExtra);

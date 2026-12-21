@@ -61,6 +61,8 @@ function footPhysics(dt,dirx,diry,mag,run){
  player.brT=(player.brT||0)-dt;if(player.breath>.2&&player.brT<=0){player.brT=1.7-player.breath*1.15;sfx.breath(player.breath)}
  // jumping and landing
  const fz=typeof zAt==='function'?zAt(player.x,player.y):0;player.z=player.z||0;player.vz=player.vz||0;
+ // walking down the hill or its stairs keeps your feet on the ground instead of falling a little at every step
+ if(!air&&!player.ins&&player.z>fz&&player.z-fz<14&&landNear(player,player))player.z=fz;
  if(player.z>fz+.5||player.vz>0){player.vz-=380*dt;player.z+=player.vz*dt;if(player.z<=fz){const h=-player.vz;player.z=fz;player.vz=0;if(h>60){player.land=.22;sfx.land(h);puff(player.x,player.y,fz,'dust',6);if(h>200){shake=4;addSt({hp:-Math.round((h-200)/30)})}}}}
  else{player.z+=(fz-player.z)*Math.min(1,dt*14);player.vz=0}
  if(player.land>0)player.land=Math.max(0,player.land-dt);
@@ -69,7 +71,7 @@ function footPhysics(dt,dirx,diry,mag,run){
  const footstep=typeof WalkingIK!=='undefined'?WalkingIK.footstep(player,ph):{index:Math.floor(ph/Math.PI),minSpeed:25};
  const fs=footstep.index;if(fs!==player.lastFs){player.lastFs=fs;if(sp>footstep.minSpeed&&!air)sfx.step(surfaceAt(player.x,player.y),typeof RunningIK!=='undefined'&&typeof WalkingIK!=='undefined'?RunningIK.heavyStep(player,sp,run,WalkingIK.enabled,run&&sp>160):run&&sp>160)}
  return sp}
-function surfaceAt(x,y){if(player.ins)return'tile';if(wx.wet>.25){for(const p of wx.puddles)if(Math.abs(p.x-x)<p.r&&Math.abs(p.y-y)<p.r&&Math.hypot(p.x-x,p.y-y)<p.r*Math.min(1,wx.wet*1.4)){puff(x,y,0,'splash',4);return'splash'}}return onRoad(x,y,-6)?'road':'grass'}
+function surfaceAt(x,y){if(player.ins)return'tile';if(wx.wet>.25){for(const p of wx.puddles)if(Math.abs(p.x-x)<p.r&&Math.abs(p.y-y)<p.r&&Math.hypot(p.x-x,p.y-y)<p.r*Math.min(1,wx.wet*1.4)){puff(x,y,landH(x,y),'splash',4);return'splash'}}return onRoad(x,y,-6)?'road':'grass'}
 /* bump into people on foot */
 function bumpPeds(dt){if(player.veh)return;const sp=Math.hypot(player.vx||0,player.vy||0);
  for(const p of peds){if(p.hidden||p.fixed||p.pose==='sit')continue;const dx=p.x-player.x,dy=p.y-player.y,d=Math.hypot(dx,dy);if(d>15||d<.01)continue;const push=15-d;
@@ -80,7 +82,7 @@ function bumpPeds(dt){if(player.veh)return;const sp=Math.hypot(player.vx||0,play
 /* ---------- dust, sparks, splashes and skid marks ---------- */
 const fx=[],skids=[];
 function puff(x,y,z,k,n){for(let i=0;i<n;i++){const a=Math.random()*6.283,s=k==='spark'?R(80,220):R(15,55);fx.push({x,y,z:z+(k==='splash'?1:2),vx:Math.cos(a)*s,vy:Math.sin(a)*s,vz:k==='spark'?R(40,120):k==='splash'?R(40,90):R(10,30),t:k==='spark'?R(.25,.5):R(.4,.8),m:0,k})}if(fx.length>260)fx.splice(0,fx.length-260)}
-function fxUpdate(dt){for(const f of fx){f.m+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=(f.k==='dust'?40:300)*dt;f.vx*=1-dt*2;f.vy*=1-dt*2;if(f.z<0)f.z=0}for(let i=fx.length-1;i>=0;i--)if(fx[i].m>fx[i].t)fx.splice(i,1);
+function fxUpdate(dt){for(const f of fx){f.m+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt;f.vz-=(f.k==='dust'?40:300)*dt;f.vx*=1-dt*2;f.vy*=1-dt*2;const g0=landH(f.x,f.y);if(f.z<g0)f.z=g0}for(let i=fx.length-1;i>=0;i--)if(fx[i].m>fx[i].t)fx.splice(i,1);
  for(const s of skids)s.t-=dt*.02;while(skids.length&&skids[0].t<=0)skids.shift()}
 function skidMark(v){const ca=Math.cos(v.a),sa=Math.sin(v.a),bx=v.x-ca*v.len*.3,by=v.y-sa*v.len*.3,wz=v.kind==='okada'?0:v.wid*.36;
  for(const s of v.kind==='okada'?[0]:[1,-1]){const x=bx-sa*wz*s,y=by+ca*wz*s,k='l'+s;if(v[k]&&Math.hypot(x-v[k].x,y-v[k].y)<24)skids.push({x1:v[k].x,y1:v[k].y,x2:x,y2:y,t:1});v[k]={x,y}}if(skids.length>420)skids.splice(0,skids.length-420)}
@@ -118,10 +120,10 @@ function drivePhysics(v,dt,thr,steerIn,brake,hand){const m=MASS[v.kind]||1,off=!
 /* crashing into walls and other vehicles: bounce, spin and share momentum */
 function crashWall(v,ox,oy){const nx=v.x-ox,ny=v.y-oy,nl=Math.hypot(nx,ny);if(nl<.01)return;const n1=nx/nl,n2=ny/nl,vn=v.vx*n1+v.vy*n2;if(vn>=0)return;
  const imp=-vn;v.vx-=1.3*vn*n1;v.vy-=1.3*vn*n2;const ca=Math.cos(v.a),sa=Math.sin(v.a);v.spd=v.vx*ca+v.vy*sa;v.a+=clamp((-sa*n1+ca*n2)*imp*.0012,-.35,.35);
- if(imp>90){shake=Math.min(12,imp/30);sfx.crash(imp);puff(v.x-n1*v.wid*.5,v.y-n2*v.wid*.5,8,'spark',Math.min(14,imp/25|0));v.hv-=imp*.02;v.pv+=(Math.random()-.5)*imp*.004}
+ if(imp>90){shake=Math.min(12,imp/30);sfx.crash(imp);puff(v.x-n1*v.wid*.5,v.y-n2*v.wid*.5,landH(v.x,v.y)+8,'spark',Math.min(14,imp/25|0));v.hv-=imp*.02;v.pv+=(Math.random()-.5)*imp*.004}
  if(imp>170)hurt(imp+60)}
 function crashVeh(v,o){const dx=v.x-o.x,dy=v.y-o.y,d=Math.hypot(dx,dy)||1,n1=dx/d,n2=dy/d;const ovx=Math.cos(o.a)*o.spd+(o.kx||0),ovy=Math.sin(o.a)*o.spd+(o.ky||0);
  const rv=(v.vx-ovx)*n1+(v.vy-ovy)*n2;if(rv>=0)return 0;const m1=MASS[v.kind]||1,m2=(MASS[o.kind]||1)*(o.npc?1.1:1),j=-(1.25)*rv/(1/m1+1/m2);
  v.vx+=j/m1*n1;v.vy+=j/m1*n2;const ca=Math.cos(v.a),sa=Math.sin(v.a);v.spd=v.vx*ca+v.vy*sa;
  o.kx=(o.kx||0)-j/m2*n1;o.ky=(o.ky||0)-j/m2*n2;o.ks=(Math.random()-.5)*j*.004;o.spd*=.3;o.wait=0;o.force=0;o.dazed=1.5;
- const imp=-rv;if(imp>70){shake=Math.min(10,imp/35);sfx.crash(imp);puff((v.x+o.x)/2,(v.y+o.y)/2,10,'spark',Math.min(12,imp/30|0));o.hv=(o.hv||0)-imp*.015}return imp}
+ const imp=-rv;if(imp>70){shake=Math.min(10,imp/35);sfx.crash(imp);puff((v.x+o.x)/2,(v.y+o.y)/2,landH(v.x,v.y)+10,'spark',Math.min(12,imp/30|0));o.hv=(o.hv||0)-imp*.015}return imp}

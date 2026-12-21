@@ -5,7 +5,7 @@ unlockable: true
 
 # SRC campaign posters
 
-**Unlocks:** after you help two people · **From:** [[Nana Yaw]] · **Starts at:** [[Bush Canteen]] · **Time limit:** 200 s · **Reward:** GH₵45
+**Unlocks:** after you help two people · **From:** [[Nana Yaw]] · **Starts at:** [[Bush Canteen]] · **Time limit:** 230 s · **Reward:** GH₵45
 
 ## Steps
 1. Put up a poster at [[Commonwealth Hall]].

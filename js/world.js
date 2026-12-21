@@ -1,7 +1,10 @@
 // The world: puts the cars and people on the map, then updates everything each frame.
 
 // spawn the world's vehicles and people now that the helpers exist
-parkAt('commonwealth','car','#2f6fd6',30);
+// the car park in front of Commonwealth Hall: your ride for the first mission is the blue one, and a red van waits by the wall.
+// The bays right in front of the steps stay empty so people can get by
+for(const[u,kind,col]of[[93.3,'car','#2f6fd6'],[-93.3,'car','#d9dde0'],[-120,'car','#7f8c8d'],[120,'car','#23282d'],[-173.3,'car','#8e1b1b'],[146.7,'car','#ecf0f1'],[200,'car','#4a5a66']]){const v=addVeh(kind,527,HY+u,Math.PI,col);v.parked=true;vehCollide(v)}
+{const v=addVeh('trotro',615,HY-70,Math.PI/2,'#9b2436');v.parked=true;vehCollide(v)}
 parkAt('balme','taxi','#c0392b',-240); // in the car park beside the terrace
 parkAt('jqb','car','#8e1b1b',40);
 parkAt('sarbah','okada','#d35400',-30);
@@ -25,7 +28,7 @@ NPCK.forEach((k,i)=>{
  }
  if(!placed)veh.splice(veh.indexOf(v),1);
 });
-{const pl=Object.values(P);for(let i=0;i<70;i++){let x,y,ok=false;for(let k=0;k<30&&!ok;k++){const p=pl[i%pl.length];x=p.x+R(-320,320);y=p.y+R(-260,260);ok=x>20&&y>20&&x<W-20&&y<H-20&&free(x,y,9)&&!onRoad(x,y)}
+{const pl=Object.values(P);for(let i=0;i<70;i++){let x,y,ok=false;for(let k=0;k<30&&!ok;k++){const p=pl[i%pl.length];x=p.x+R(-320,320);y=p.y+R(-260,260);ok=x>WX+20&&y>20&&x<W-20&&y<H-20&&free(x,y,9)&&!onRoad(x,y)}
  if(ok)peds.push({x,y,a:R(0,6.28),spd:R(38,62),c:pick(SHIRTS),sk:pick(SKINS),state:'idle',t:R(0,3),tx:x,ty:y,bub:null,step:R(0,6),cool:0,st:0,pant:pick(['#1f2a44','#2c3e50','#5d4037','#111'])})}}
 for(let i=0;i<22;i++){const n={x:0,y:0,t:0};placeNote(n);notes.push(n)}
 spawnPeople();npcTick(0,true);

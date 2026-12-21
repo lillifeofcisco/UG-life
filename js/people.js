@@ -42,11 +42,13 @@ function pedUpdate(p,dt){if(p.hidden)return;if(specialPed(p,dt)){p.cool-=dt;retu
   const s=Math.sign(pv.spd),ca=Math.cos(pv.a)*s,sa=Math.sin(pv.a)*s,f=dx*ca+dy*sa,l=-dx*sa+dy*ca;
   if(f>0&&f<150&&Math.abs(l)<42&&p.state!=='flee'){p.state='flee';p.t=.7;const sd=l>=0?1:-1;p.fx=-sa*sd;p.fy=ca*sd;if(p.cool<=0&&Math.random()<.6){say(p,pick(DODGE),1.4);p.cool=2.5}}}
  if(p.state==='flee'){p.t-=dt;p.x+=p.fx*170*dt;p.y+=p.fy*170*dt;p.a=Math.atan2(p.fy,p.fx);p.step+=dt*16;collide(p,7);if(p.t<=0){p.state='idle';p.t=R(.4,1.4)}return}
- if(p.state==='idle'){p.t-=dt;if(p.t<=0){pickTarget(p);p.state='walk';p.st=0;if(Math.random()<.04&&!p.bub)say(p,pick(CHAT),2.2)}return}
- const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
+ if(p.state==='idle'){pushOffVeh(p,7);p.t-=dt;if(p.t<=0){pickTarget(p);p.state='walk';p.st=0;if(Math.random()<.04&&!p.bub)say(p,pick(CHAT),2.2)}return}
+ let dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
  if(d<8){p.state='idle';p.t=R(1,4);return}
+ // on Legon Hill people follow the stairs and paths (js/hill-paths.js); everywhere else they walk straight
+ const way=hillWay(p,p.tx,p.ty,dt);if(way){dx=way.x-p.x;dy=way.y-p.y;d=Math.max(1,Math.hypot(dx,dy))}
  const ox=p.x,oy=p.y;p.x+=dx/d*p.spd*dt;p.y+=dy/d*p.spd*dt;p.a=Math.atan2(dy,dx);p.step+=dt*p.spd*.16;
  pushOffVeh(p,7);collide(p,7);
  if(Math.hypot(p.x-ox,p.y-oy)<p.spd*dt*.3){p.st+=dt;if(p.st>1.2){p.state='idle';p.t=.3}}}
-function pickTarget(p){if(routineTarget(p))return;for(let k=0;k<10;k++){const x=p.x+R(-320,320),y=p.y+R(-320,320);if(x<40||y<40||x>W-40||y>H-40)continue;if(!free(x,y,9))continue;if(onRoad(x,y)&&Math.random()<.85)continue;p.tx=x;p.ty=y;return}p.tx=p.x;p.ty=p.y}
+function pickTarget(p){if(routineTarget(p))return;for(let k=0;k<10;k++){const x=p.x+R(-320,320),y=p.y+R(-320,320);if(x<WX+40||y<40||x>W-40||y>H-40)continue;if(!free(x,y,9))continue;if((onHill(x,y)||onHill(p.x,p.y))&&!(hillOpen(x,y)&&hillClear(p.x,p.y,x,y)))continue;if(onRoad(x,y)&&Math.random()<.85)continue;p.tx=x;p.ty=y;return}p.tx=p.x;p.ty=p.y}
 

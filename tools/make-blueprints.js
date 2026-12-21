@@ -9,7 +9,7 @@ const root=path.join(__dirname,'..'),pics=process.argv[2]?path.resolve(process.a
 const read=f=>fs.readFileSync(path.join(root,'js',f),'utf8');
 const blank=()=>({getContext:()=>({})});
 const ctx=vm.createContext({console,document:{getElementById:blank,createElement:blank},Path2D:class{moveTo(){}lineTo(){}},Math});
-const G=vm.runInContext(read('setup.js')+'\n'+read('blueprints.js')+'\n'+read('balme.js')+'\n'+read('map.js')+`
+const G=vm.runInContext(read('setup.js')+'\n'+read('blueprints.js')+'\n'+read('hill.js')+'\n'+read('hill-garden.js')+'\n'+read('balme.js')+'\n'+read('map.js')+`
 ;({roads,Z,BLUE,list:B.map(b=>({b,m:blueprint(b)}))})`,ctx);
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

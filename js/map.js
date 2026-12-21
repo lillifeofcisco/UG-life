@@ -3,13 +3,16 @@
 
 /* ---------- roads (traced from the real campus) ---------- */
 const RWD={hw:104,main:76,st:60};
-const RING={x:270,y:580,r:120};
-const ring=[];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;ring.push([+(RING.x+RING.r*Math.cos(a)).toFixed(1),+(RING.y+RING.r*Math.sin(a)).toFixed(1)])}
+// the Legon Hill ring road goes right round Commonwealth Hall and its gardens: a long oval with squared-off ends
+const RING={x:85,y:580,rx:305,ry:200,n:24};
+const ring=[];for(let i=0;i<RING.n;i++){const a=i/RING.n*Math.PI*2,q=v=>Math.sign(v)*Math.pow(Math.abs(v),1/1.3);ring.push([+(RING.x+RING.rx*q(Math.cos(a))).toFixed(1),+(RING.y+RING.ry*q(Math.sin(a))).toFixed(1)])}
+// a road given in the hill's own units (see hill.js): x along the line up the hill, u to the side of it
+const hillPt=(x,u)=>[x/K-OX,(HY+u)/K-OY];
 const ROADS=[
  {n:'N4 Legon Road',k:'hw',p:[[1355,-430],[1329,-319],[1255,0],[1245,100],[1225,300],[1205,578],[1240,669],[1300,1069],[1330,1304],[1352,1480],[1372,1640]]},
  {n:'J. B. Danquah Avenue',k:'main',p:[ring[0],[530,577],[686,576],[745,576],[838,575],[1020,574],[1105,572],[1205,578]]},
  {n:'Legon Hill',k:'st',p:[...ring,ring[0]]},
- {n:'J.K.M. Hodasi Road',k:'st',p:[ring[14],[418,445],[530,376],[745,376],[838,376],[1020,376]]},
+ {n:'J.K.M. Hodasi Road',k:'st',p:[ring[21],[418,445],[530,376],[745,376],[838,376],[1020,376]]},
  {n:'Volta Road',k:'st',p:[[530,285],[530,376],[530,577]]},
  {n:'Barimah Road',k:'st',p:[[530,577],[530,862],[530,1082],[480,1160],[330,1260],[240,1300]]},
  {n:"Cruise O'Brien Road",k:'st',p:[[745,376],[745,576]]},
@@ -28,30 +31,34 @@ const ROADS=[
  {n:'Agyei Barimah Crescent',k:'st',p:[[745,576],[752,770],[770,862]]},
  {n:'Jubilee Drive',k:'st',p:[[770,862],[770,971],[770,1082],[765,1270],[810,1330],[945,1359]]},
  {n:'Academic Freedom Road',k:'st',p:[[945,1359],[1100,1320],[1330,1304]]},
- {n:'Registry spur',k:'st',p:[ring[8],[25,580]]},
+ // up to the car park in front of Commonwealth Hall, and round the Great Hall. Quiet: no through traffic
+ {n:'Commonwealth Drive',k:'st',quiet:1,p:[ring[6],hillPt(560,600),hillPt(560,460)]},
+ {n:'Great Hall Drive',k:'st',quiet:1,p:[ring[11],hillPt(-900,262),hillPt(-1300,262)]},
+ {n:'Great Hall Drive',k:'st',quiet:1,p:[ring[13],hillPt(-900,-262),hillPt(-1300,-262)]},
  // Volta Road carries on past Ebenezer Laing Road and bends in front of the New N Block
  {n:'N Block Road',k:'st',p:[[530,285],[530,214],[552,188],[722,180]]},
  // south to the Diaspora halls, then west along their front
  {n:'Jubilee Drive',k:'st',p:[[810,1330],[838,1432]]},
  {n:'Jubilee Link',k:'st',p:[[838,1432],[616,1432],[380,1432]]},
 ];
-const roads=ROADS.map(r=>({n:r.n,k:r.k,w:RWD[r.k],pts:r.p.map(([x,y])=>mp(x,y)),loop:r.n==='Legon Hill'}));
+const roads=ROADS.map(r=>({n:r.n,k:r.k,quiet:!!r.quiet,w:RWD[r.k],pts:r.p.map(([x,y])=>mp(x,y)),loop:r.n==='Legon Hill'}));
 const segs=[];roads.forEach(r=>{for(let i=0;i<r.pts.length-1;i++)segs.push({a:r.pts[i],b:r.pts[i+1],w:r.w,r})});
 const SG=200,sgrid=new Map();
 segs.forEach(s=>{const e=s.w/2+64,x0=Math.min(s.a.x,s.b.x)-e,x1=Math.max(s.a.x,s.b.x)+e,y0=Math.min(s.a.y,s.b.y)-e,y1=Math.max(s.a.y,s.b.y)+e;
  for(let gx=Math.floor(x0/SG);gx<=Math.floor(x1/SG);gx++)for(let gy=Math.floor(y0/SG);gy<=Math.floor(y1/SG);gy++){const k=gx*1000+gy;if(!sgrid.has(k))sgrid.set(k,[]);sgrid.get(k).push(s)}});
 function segDist(px,py,s){const ax=s.a.x,ay=s.a.y,dx=s.b.x-ax,dy=s.b.y-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);return Math.hypot(px-ax-dx*t,py-ay-dy*t)}
 function nearestRoad(px,py){let best=null,bd=1e9;for(const s of segs){const ax=s.a.x,ay=s.a.y,dx=s.b.x-ax,dy=s.b.y-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);const qx=ax+dx*t,qy=ay+dy*t,d=Math.hypot(px-qx,py-qy)-s.w/2;if(d<bd){bd=d;best={x:qx,y:qy,s,d}}}return best}
-const onRoad=(x,y,pad=0)=>{if(x<0||y<0)return false;const L=sgrid.get(Math.floor(x/SG)*1000+Math.floor(y/SG));if(!L)return false;for(const s of L)if(segDist(x,y,s)<s.w/2+pad)return true;return false};
+const onRoad=(x,y,pad=0)=>{if(x<WX||y<0)return false;const L=sgrid.get(Math.floor(x/SG)*1000+Math.floor(y/SG));if(!L)return false;for(const s of L)if(segDist(x,y,s)<s.w/2+pad)return true;return false};
 const roadPaths=roads.map(r=>{const p=new Path2D();r.pts.forEach((q,i)=>i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y));return p});
 
 /* ---------- buildings, at their real spots ---------- */
 // key, name, short label, centre x, centre y, w, h (map px), colour, type, 3D height
 // (the shape of each building is its blueprint, in blueprints.js)
 const BD=[
- ['registry','University Registry','Registry',25,622,50,36,'#e4ddcb','admin',45],
- ['greatHall','Great Hall','Great Hall',240,560,80,50,'#efe6d0','great',55],
- ['commonwealth','Commonwealth Hall','Commonwealth Hall',305,618,70,60,'#d98c3f','hall',70],
+ // the three on Legon Hill stand on the levels laid out in hill.js
+ ['registry','University Registry','Registry',-272.5,580,70,95,'#e4ddcb','admin',45],
+ ['greatHall','Great Hall','Great Hall',-398.75,580,92.5,100,'#efe6d0','great',55],
+ ['commonwealth','Commonwealth Hall','Commonwealth Hall',-53.75,580,282.5,330,'#d98c3f','hall',70],
  ['pharmacy','School of Pharmacy','Pharmacy',490,318,40,24,'#cfd8dc','dept',40],
  ['nursing','School of Nursing and Midwifery','Nursing',452,345,40,24,'#b0c4de','dept',40],
  ['volta','Volta Hall','Volta Hall',480,485,56,70,'#c4674a','hall',65],
@@ -106,7 +113,9 @@ const BD=[
 const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,c,t,h3:Math.round(h3*1.7)}));
 const BK={};B.forEach(b=>BK[b.k]=b);
 // each building's blueprint, and what of it you can bump into
-B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.walls=s.walls;b.posts=s.extra});
+B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.walls=s.walls;b.posts=s.extra;
+ // z0: the height of the ground at the front door, which the drawing's heights are measured from
+ const f=m.frame.at(m.ex,8);b.z0=landH(f[0],f[1])});
 // the fountain in the quadrangle behind Balme, and all of the library's grounds (balme.js)
 const FOUNT={...mp(646,330.5),r:24},BGROUND=balmeGrounds(BK.balme,FOUNT);
 // open areas: k, label, centre x, centre y, w, h (map px), kind
@@ -116,7 +125,7 @@ const ZD=[
  ['pool','Swimming pool',1027.5,1416.25,125,62.5,'pool'],
  ['rugby','Rugby Stadium',985,995,64,40,'field'],
  ['market','Night Market',718,1225,66,46,'market'],
- ['tennis','Tennis Club',273,428,50,30,'court'],
+ ['tennis','Tennis Club',272.5,345,50,30,'court'],
  ['court','Basketball court',1100,-262,40,28,'court'],
  ['greenA','',575,916,40,60,'field'],
  ['greenB','',586,1026,34,56,'field'],
@@ -134,17 +143,17 @@ function inPool(x,y,m){m=m||0;return x>=POOL.x-m&&x<=POOL.x2+m&&y>=POOL.y-m&&y<=
 function poolDepthAt(x,y){const q=POOL,u=clamp((x-q.x)/q.w,0,1),d=q.shallow+(q.deep-q.shallow)*clamp((u-q.slope0)/(q.slope1-q.slope0),0,1);
  if(Math.abs(y-q.cy)<=q.stepHalf){const i=Math.floor((x-q.x)/q.stepD);if(i<q.steps)return Math.min(d,q.water-(q.top-(Math.max(0,i)+1)*q.stepH))}return d}
 function poolFloorAt(x,y){return POOL.water-poolDepthAt(x,y)}
-const HILL={x:mx(RING.x),y:my(RING.y),r:RING.r*K-RWD.st/2-6};
-function surfaceHeightAt(x,y){
+// what you stand on: the land itself (hill.js) and whatever is laid on it
+function surfaceHeightAt(x,y){return landH(x,y)+surfaceTrim(x,y)}
+function surfaceTrim(x,y){
  if(inPool(x,y,POOL.deck))return inPool(x,y)?poolFloorAt(x,y):POOL.top;
  const bg=BGROUND.height(x,y);if(bg!==undefined)return bg;
  if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
- // the campus footway is paved above whatever it crosses (the hill included)
+ // the campus footway is paved above whatever it crosses
  if(typeof campusPath!=='undefined'){let d=Infinity;
   for(let i=1;i<campusPath.length;i++)d=Math.min(d,segDist(x,y,{a:campusPath[i-1],b:campusPath[i]}));
   if(d<=15)return .8;if(d<=17)return .63;
  }
- if(Math.hypot(x-HILL.x,y-HILL.y)<=HILL.r)return .4;
  for(const z of Z){
   if(z.t==='track'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){
    return x>=z.x+18&&x<=z.x+z.w-18&&y>=z.y+18&&y<=z.y+z.h-18?1.7:1.3}
@@ -168,7 +177,7 @@ const S={gate:{...mp(1100,582),n:'Main Gate stop'},bush:{...mp(1092,690),n:'Bush
 const shelters=[[1100,596],[1080,690],[790,1190],[660,598]].map(([x,y])=>({x:mx(x)-20,y:my(y)-7,w:40,h:14}));
 
 const solids=[];
-B.forEach(b=>solids.push(...b.walls,...b.posts));
+B.forEach(b=>solids.push(...b.walls,...b.posts));solids.push(...hillSolids);
 const stalls=[];const FOOD=['Waakye','Kelewele','Indomie','Banku','Sobolo','Fried rice','Kenkey','Chofi','Bofrot','Hausa koko'];
 {const z=ZK.market;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const s={x:z.x+10+c*40,y:z.y+10+r*44,w:30,h:22,n:FOOD[(r*3+c)%FOOD.length],c:['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad'][(r+c)%5]};stalls.push(s);solids.push(s)}
  const y=ZK.bushyard;for(let c=0;c<4;c++){const s={x:y.x+8+c*38,y:y.y+30,w:28,h:20,n:FOOD[(c+6)%FOOD.length],c:['#e67e22','#16a085','#c0392b','#2980b9'][c]};stalls.push(s);solids.push(s)}}
@@ -191,16 +200,23 @@ const keep=[...Object.values(P),...Object.values(S)];
 const trees=[];
 // fan palms in front of the gate, as in the photo
 for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
+for(const t of HTREES)trees.push({cx:t.x,cy:t.y,r:t.palm?5:8,s:t.s,palm:!!t.palm,h:t.h,hill:1,own:t.own});
 for(const[x,z,s,h,palm]of BGROUND.trees){const q=BGROUND.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:!!palm,h,tall:palm?0:16})}
-{const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
- for(let i=0;i<40000&&trees.length<1500;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
+{const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60},...HZ.map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0,h:z.y1-z.y0}))];
+ for(let i=0;i<40000&&trees.length<1500+HTREES.length;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;
-  if(Math.hypot(x-HILL.x,y-HILL.y)<HILL.r-40&&rnd()<.6)continue;
   if(keep.some(p=>Math.hypot(p.x-x,p.y-y)<80))continue;
   if(Math.hypot(x-FOUNT.x,y-FOUNT.y)<60)continue;
   if(trees.some(t=>Math.hypot(t.cx-x,t.cy-y)<s+t.s+10))continue;
-  trees.push({cx:x,cy:y,r:10,s,palm:rnd()<.3,h:rnd()});}}
+  trees.push({cx:x,cy:y,r:10,s,palm:rnd()<.3,h:rnd()});}
+ // the wooded sides of Legon Hill: bigger trees, close together, thinning out at the edges
+ for(let i=0,n=0;i<30000&&n<620;i++){const x=R(WX+30,20),y=R(1500,6700),s=R(20,36);
+  if(rnd()>1-Math.max(0,Math.abs(y-HY)-1500)/1300)continue;
+  if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
+  if(onRoad(x,y,s+16))continue;
+  if(trees.some(t=>Math.hypot(t.cx-x,t.cy-y)<(s+t.s)*.8+8))continue;
+  trees.push({cx:x,cy:y,r:10,s,palm:rnd()<.06,h:rnd()});n++}}
 trees.forEach(t=>solids.push(t));
 
 const G=200,grid=new Map();
@@ -210,12 +226,12 @@ let qs=0;
 function collide(o,r,test){let hit=0;qs++;const ox=o.x,oy=o.y;
  for(let gx=Math.floor((o.x-r)/G);gx<=Math.floor((o.x+r)/G);gx++)for(let gy=Math.floor((o.y-r)/G);gy<=Math.floor((o.y+r)/G);gy++){
   const L=grid.get(gx*1000+gy);if(!L)continue;
-  for(const s of L){if(s.q===qs||s.pool&&o.wet)continue;s.q=qs;
+  for(const s of L){if(s.q===qs||s.pool&&o.wet||s.car&&!o.car)continue;s.q=qs;
    if(s.r){const dx=o.x-s.cx,dy=o.y-s.cy,d=Math.hypot(dx,dy),m=r+s.r;if(d<m){hit++;if(d>.001){o.x+=dx/d*(m-d);o.y+=dy/d*(m-d)}else o.x+=m}}
    else{const px=clamp(o.x,s.x,s.x+s.w),py=clamp(o.y,s.y,s.y+s.h),dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy);
     if(d<r){hit++;if(d>.001){o.x+=dx/d*(r-d);o.y+=dy/d*(r-d)}else{const l=o.x-s.x,ri=s.x+s.w-o.x,t=o.y-s.y,bo=s.y+s.h-o.y,m=Math.min(l,ri,t,bo);
      if(m===l)o.x=s.x-r;else if(m===ri)o.x=s.x+s.w+r;else if(m===t)o.y=s.y-r;else o.y=s.y+s.h+r}}}}}
- if(o.x<r){o.x=r;hit++}if(o.x>W-r){o.x=W-r;hit++}if(o.y<r){o.y=r;hit++}if(o.y>H-r){o.y=H-r;hit++}
+ if(o.x<WX+r){o.x=WX+r;hit++}if(o.x>W-r){o.x=W-r;hit++}if(o.y<r){o.y=r;hit++}if(o.y>H-r){o.y=H-r;hit++}
  if(test){o.x=ox;o.y=oy}
  return hit}
 const free=(x,y,r)=>!collide({x,y},r,true);

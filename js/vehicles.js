@@ -14,7 +14,7 @@ function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,co
 function parkAt(k,kind,color,side){const p=P[k];const x=p.x+p.dx*20-p.dy*side,y=p.y+p.dy*20+p.dx*side;const v=addVeh(kind,x,y,Math.atan2(p.dy,p.dx)+Math.PI/2,color);v.parked=true;vehCollide(v);return v}
 const nodes=[],nkey=new Map();
 function nodeOf(p){const k=Math.round(p.x)+','+Math.round(p.y);if(!nkey.has(k)){nkey.set(k,nodes.length);nodes.push({x:p.x,y:p.y,adj:[]})}return nkey.get(k)}
-roads.forEach(r=>{const ids=r.pts.map(nodeOf);for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];if(a===b)continue;nodes[a].adj.push({to:b,w:r.w});nodes[b].adj.push({to:a,w:r.w})}});
+roads.forEach(r=>{if(r.quiet)return;const ids=r.pts.map(nodeOf);for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];if(a===b)continue;nodes[a].adj.push({to:b,w:r.w});nodes[b].adj.push({to:a,w:r.w})}});
 function nextNode(n,prev){const o=nodes[n].adj.filter(e=>e.to!==prev);return o.length?pick(o).to:prev}
 function edgeW(a,b){const e=nodes[a].adj.find(e=>e.to===b);return e?e.w:60}
 const NPCK=['taxi','trotro','car','taxi','car','trotro','taxi','car','okada','taxi','car','trotro','okada','car'];
@@ -34,7 +34,7 @@ function driveUpdate(v,dt){let thr=0,steer=0;const k=kb(),chase=v3==='ready'&&(v
   if(d<m&&d>.01){const p=m-d;v.x+=dx/d*p*(o.npc?.75:.6);v.y+=dy/d*p*(o.npc?.75:.6);o.x-=dx/d*p*(o.npc?.25:.4);o.y-=dy/d*p*(o.npc?.25:.4);vehCollide(o);
    const imp=crashVeh(v,o);if(imp>130){hurt(imp+40);if(o.npc&&!o.bub)say(o,pick(['Chale!','Herh, my car!','Massa, take time!','Who taught you?']),1.6)}vehCollide(v)}}}
 function vehCollide(v){const ca=Math.cos(v.a),sa=Math.sin(v.a),off=v.len*.27,r=v.wid*.6;let hit=0;
- for(const s of[-1,1]){const bx=v.x+ca*off*s,by=v.y+sa*off*s,o={x:bx,y:by};const h=collide(o,r);if(h){v.x+=o.x-bx;v.y+=o.y-by;hit+=h}}return hit}
+ for(const s of[-1,1]){const bx=v.x+ca*off*s,by=v.y+sa*off*s,o={x:bx,y:by,car:1};const h=collide(o,r);if(h){v.x+=o.x-bx;v.y+=o.y-by;hit+=h}}return hit}
 
 function pushOffVeh(p,r){for(const v of veh){const dx=p.x-v.x,dy=p.y-v.y,d=Math.hypot(dx,dy),m=r+v.len*.34;if(d<m&&d>.01){p.x+=dx/d*(m-d);p.y+=dy/d*(m-d)}}}
 // Traffic keeps a real footprint even at rest. SAT fits narrow okadas much

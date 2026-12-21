@@ -8,6 +8,8 @@ const night=document.createElement('canvas'),nctx=night.getContext('2d');
 const OX=20,OY=430,K=4;
 const mx=x=>(x+OX)*K,my=y=>(y+OY)*K,mp=(x,y)=>({x:mx(x),y:my(y)});
 const W=(1440+OX)*K,H=(1640+OY)*K,UNIT_M=.375;
+// the west edge of the map: Legon Hill runs out past x = 0, so nothing east of it had to move
+const WX=-2200;
 let vw=0,vh=0,dpr=1;
 function resize(){dpr=Math.min(window.devicePixelRatio||1,2);vw=innerWidth;vh=innerHeight;cv.width=Math.round(vw*dpr);cv.height=Math.round(vh*dpr);night.width=Math.ceil(vw/2);night.height=Math.ceil(vh/2);sizeMini();resize3D()}
 let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};

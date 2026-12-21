@@ -21,6 +21,7 @@ Run `npm test` (or `node tests/run.cjs`) to run every test in `tests/`. Nothing 
 - Walking and IK: `standing-ik.cjs`, `terrain-ik.cjs`, `walking-ik.cjs`, `stair-ik.cjs`, `running-ik.cjs`, `relaxed-walk.cjs` and `grounding.test.cjs`.
 - Bug fixes and polish: `phase1-bugs.test.cjs` (Phase 1 regressions) and `phase4-visuals.test.cjs` (clocks, kiosk phone, pause menu, puddles).
 - Buildings and cars: `blueprints.test.cjs` checks that every building fits its plot and can be reached on foot, that the Diaspora halls work, and that the car shapes fit their footprint.
+- Legon Hill: `hill.test.cjs` checks the ground, the stairs, the walls and the roads on the hill, and that people find their way up and down it.
 - Swimming: `swimming.test.cjs` checks the rules (depths, ways in and out, breath, speeds, strokes) and `swimming-3d.test.cjs` checks the pool, the body and the camera in a browser.
 - Social and saves: `social-save.test.cjs` checks friend meetings, save defaults and remembered acquaintances in headless Chromium (needs Playwright).
 
@@ -38,6 +39,9 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 | `css/style.css` | All the styles |
 | `js/setup.js` | Canvases, map coordinates and small helpers |
 | `js/blueprints.js` | The shape of every building, drawn once and used by the 3D view, the flat map, the walls and the printed blueprints |
+| `js/hill.js` | The shape of the land on Legon Hill: terraces, stairs, courts and their heights |
+| `js/hill-garden.js` | The gardens on the hill: fountain, stone walls, hedges, pools, benches and trees |
+| `js/hill-paths.js` | How people find their way up and down the hill |
 | `js/map.js` | Roads, buildings, open areas, trees and lamps |
 | `js/campus-art.js` | Shared campus paths, signs, crossings and scenery |
 | `js/vehicles.js` | Cars, taxis, trotros, okadas, traffic and driving |
@@ -58,6 +62,7 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 | `js/view3d.js` | The 3D world (three.js): sky, light, ground, trees, and graphics settings |
 | `js/buildings3d.js` | Turns the blueprints into the 3D buildings: wall and window finishes, roofs, signs and clocks |
 | `js/vehicles3d.js` | The cars, taxis, trotros and okadas in 3D, shaped after real models |
+| `js/hill3d.js`, `js/hill-garden3d.js` | The hill and its gardens in 3D |
 | `js/pool3d.js` | The pool in 3D: tiles, water that bends light and reflects the sky, splashes and bubbles, the swimmer's body and the camera in the water |
 | `js/view3d-life.js` | People in 3D, your hands in first person, inside rooms, swinging doors, benches, rain and puddles, and the three cameras |
 | `js/hud.js` | Minimap, full map and on-screen info |

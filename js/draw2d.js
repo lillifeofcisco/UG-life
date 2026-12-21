@@ -20,9 +20,15 @@ function drawZone(z){
  else if(z.t==='garden'){const X=z.x+z.w/2,Y=z.y+z.h/2;ctx.fillStyle='#7fbf5c';ctx.fillRect(z.x,z.y,z.w,z.h);ctx.fillStyle='#d8cdb6';ctx.fillRect(X-9,z.y,18,z.h);for(const o of[-.3,0,.3])ctx.fillRect(z.x,Y+o*z.h-(o?6:9),z.w,o?12:18);ellipse(X,Y,52,52);ctx.fillStyle='#b3a48d';ellipse(X,Y,26,26);ctx.fillStyle='#4d8a3c';ellipse(X,Y,23,23);ctx.fillStyle='#b8406a';ellipse(X,Y,13,13)}
  else if(z.t==='market'||z.t==='yard'){ctx.fillStyle='#a8825d';ctx.fillRect(z.x,z.y,z.w,z.h);ctx.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<14;i++)ellipse(z.x+((i*137)%z.w),z.y+((i*89)%z.h),14,6)}
  else if(z.t==='court'){ctx.fillStyle='#c0623b';ctx.fillRect(z.x,z.y,z.w,z.h);ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(z.x+5,z.y+5,z.w-10,z.h-10);ctx.beginPath();ctx.moveTo(z.x+z.w/2,z.y+5);ctx.lineTo(z.x+z.w/2,z.y+z.h-5);ctx.stroke()}}
+// Legon Hill from above: a paler patch that lightens as it climbs, then the terraces, courts and stairs
+const HILL2D={grass:'#79b85a',pave:'#cfc3ae',asph:'#45474d',step:'#bdb2a0'};
+function drawHill2D(g){for(let k=0;k<7;k++){g.fillStyle='rgba(176,205,120,.13)';g.beginPath();g.ellipse(-900+k*60,HY,2500-k*300,1700-k*190,0,0,7);g.fill()}
+ for(let i=HZ.length-1;i>=0;i--){const z=HZ[i];if(z.k==='tennis')continue;g.fillStyle=HILL2D[z.t];g.fillRect(z.x0,z.y0,z.x1-z.x0,z.y1-z.y0);
+  if(z.t==='step'){g.fillStyle='rgba(60,45,35,.28)';for(let j=0;j<z.n;j++){if(z.along)g.fillRect(z.x0,z.y0+(z.y1-z.y0)*j/z.n,z.x1-z.x0,1.6);else g.fillRect(z.x0+(z.x1-z.x0)*j/z.n,z.y0,1.6,z.y1-z.y0)}}}
+ g.fillStyle='#a2583f';for(const s of hillSolids)if(s.edge)g.fillRect(s.x,s.y,s.w,s.h);drawHillGarden2D(g)}
 function drawGround(x0,y0,x1,y1){
  ctx.fillStyle=grassPat;ctx.fillRect(x0,y0,x1-x0,y1-y0);
- ctx.fillStyle='rgba(150,200,100,.35)';ellipse(HILL.x,HILL.y,HILL.r,HILL.r);
+ drawHill2D(ctx);
  for(const z of Z)if(z.x<x1&&z.x+z.w>x0&&z.y<y1&&z.y+z.h>y0)drawZone(z);
  ctx.lineCap='round';ctx.lineJoin='round';
  roads.forEach((r,i)=>{ctx.strokeStyle='#b9b1a1';ctx.lineWidth=r.w+16;ctx.stroke(roadPaths[i])});
@@ -124,12 +130,12 @@ function render(){
  const la=player.veh?player.veh.spd*.35:0,tx=o.x+(player.veh?Math.cos(player.veh.a)*la:0),ty=o.y+(player.veh?Math.sin(player.veh.a)*la:0);
  cx+=(tx-cx)*.1;cy+=(ty-cy)*.1;
  let sx=0,sy=0;if(shake>.2){sx=(Math.random()-.5)*shake;sy=(Math.random()-.5)*shake;shake*=.88}
- cx=clamp(cx,vw/2/zoom-200,W-vw/2/zoom+200);cy=clamp(cy,vh/2/zoom-200,H-vh/2/zoom+200);
+ cx=clamp(cx,WX+vw/2/zoom-200,W-vw/2/zoom+200);cy=clamp(cy,vh/2/zoom-200,H-vh/2/zoom+200);
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#2b4d27';ctx.fillRect(0,0,cv.width,cv.height);
  ctx.setTransform(dpr*zoom,0,0,dpr*zoom,dpr*(vw/2-cx*zoom+sx),dpr*(vh/2-cy*zoom+sy));
  const x0=cx-vw/2/zoom-60,y0=cy-vh/2/zoom-60,x1=cx+vw/2/zoom+60,y1=cy+vh/2/zoom+60;
  const vis=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m;
- ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.clip();drawGround(Math.max(0,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1));ctx.restore();
+ ctx.save();ctx.beginPath();ctx.rect(WX,0,W-WX,H);ctx.clip();drawGround(Math.max(WX,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1));ctx.restore();
  campusDetails2D();for(const f of planOf(BGROUND)){ctx.fillStyle=f.c;ctx.beginPath();f.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill()}drawFountain();drawStands();
  for(const z of Z)if(z.n&&vis(z.x+z.w/2,z.y+z.h/2,z.w))label(z.n,z.x+z.w/2,z.t==='stadium'?z.y+z.h/2+38:z.y+z.h/2,13);
  shelters.forEach(drawShelter);

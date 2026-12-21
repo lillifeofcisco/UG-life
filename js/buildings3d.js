@@ -61,27 +61,27 @@ function buildBuildings3D(){
  for(const k in fac){const m=lam('#ffffff',{map:fac[k].map,vertexColors:true,emissive:new T.Color(0xffc870),emissiveMap:fac[k].emi,emissiveIntensity:0});winMats.push(m);mats[k]=m}
  const cols=new Map(),colOf=c=>{let v=cols.get(c);if(!v){v=LIN(c);cols.set(c,v)}return v};
  const a=new T.Vector3(),b2=new T.Vector3(),nn=new T.Vector3(),signs=[];
- const add=(f,fr)=>{const mat=mats[f.m]?f.m:'plain',q=buf[mat]||(buf[mat]={p:[],n:[],u:[],c:[]}),P=f.p.map(v=>{const w=fr.at(v[0],v[2]);return[w[0],v[1],w[1]]}),c=colOf(f.c);
+ let base=0;const add=(f,fr)=>{const mat=mats[f.m]?f.m:'plain',q=buf[mat]||(buf[mat]={p:[],n:[],u:[],c:[]}),P=f.p.map(v=>{const w=fr.at(v[0],v[2]);return[w[0],v[1]+base,w[1]]}),c=colOf(f.c);
   a.set(P[1][0]-P[0][0],P[1][1]-P[0][1],P[1][2]-P[0][2]);b2.set(P[2][0]-P[0][0],P[2][1]-P[0][1],P[2][2]-P[0][2]);nn.crossVectors(a,b2).normalize();
   for(let i=1;i<P.length-1;i++)for(const j of[0,i,i+1]){q.p.push(...P[j]);q.n.push(nn.x,nn.y,nn.z);q.c.push(c.r,c.g,c.b);const u=f.uv?f.uv[j]:[0,0],k=FACADES[mat]?.25:1;q.u.push(u[0]*k,u[1]*k)}};
- for(const b of B){const m=blueprint(b),fr=m.frame;for(const f of m.F)add(f,fr);
+ for(const b of B){const m=blueprint(b),fr=m.frame,z0=base=b.z0;for(const f of m.F)add(f,fr);
   // doors nobody can open yet are part of the wall; the rest are hung in view3d-life.js so they can swing
   if(!m.nodoor&&!DOORS[b.k]){const d=makeModel(fr.W,fr.D);d.box(m.doorCol,m.ex-10,m.ex+10,0,m.dh,m.dz,m.dz+.8);d.box('#2b2522',m.ex-.4,m.ex+.4,0,m.dh,m.dz+.7,m.dz+1);for(const s of[-1,1])d.box('#d4b15a',m.ex+s*2.4-.6,m.ex+s*2.4+.6,15,17,m.dz+.8,m.dz+1.6);for(const f of d.F)add(f,fr)}
   for(const e of m.X){const w=fr.at(e.x,e.z);
-   if(e.t==='sign')signs.push({e,fr});
-   else if(e.t==='clock'){const g=new T.Group();g.position.set(w[0],e.y,w[1]);g.rotation.y=fr.rot+e.a;
+   if(e.t==='sign')signs.push({e,fr,z0});
+   else if(e.t==='clock'){const g=new T.Group();g.position.set(w[0],e.y+z0,w[1]);g.rotation.y=fr.rot+e.a;
     const f=new T.Mesh(new T.CylinderGeometry(e.r,e.r,.8,24),new T.MeshBasicMaterial({color:LIN('#fbf7ea')}));f.rotation.x=Math.PI/2;g.add(f);
     for(const[l,k,z]of[[e.r*.82,'m',.9],[e.r*.56,'h',.7]]){const pv=new T.Group();pv.position.z=z;const h=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:0x111111}));h.scale.set(.9,l,.5);h.position.y=l/2;pv.add(h);g.add(pv);clockHands.push({pv,k,ax:'z',sg:-1})}scene.add(g)}
-   else if(e.t==='cross'){const g=new T.Group();for(const[x,y]of[[14,4],[4,14]]){const c=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));c.scale.set(x,y,4);g.add(c)}g.position.set(w[0],e.y,w[1]);g.userData.spin=1;scene.add(g);V3a.push(g)}}
-  const s=textSprite(b.s,b.w>150?1:.8),q=m.frame.at(0,-Math.min(m.frame.D/2,14));s.position.set(q[0],m.top+18,q[1]);scene.add(s);labelS.push(s)}
+   else if(e.t==='cross'){const g=new T.Group();for(const[x,y]of[[14,4],[4,14]]){const c=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));c.scale.set(x,y,4);g.add(c)}g.position.set(w[0],e.y+z0,w[1]);g.userData.spin=1;scene.add(g);V3a.push(g)}}
+  const s=textSprite(b.s,b.w>150?1:.8),q=m.frame.at(0,-Math.min(m.frame.D/2,14));s.position.set(q[0],z0+(m.labelY||m.top)+18,q[1]);scene.add(s);labelS.push(s)}
  for(const f of BGROUND.m.F)add(f,BGROUND.fr); // the steps, car parks and garden in front of Balme
  for(const k in buf){const q=buf[k],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));
   const o=new T.Mesh(g,mats[k]);o.castShadow=o.receiveShadow=true;o.name='buildings-'+k;scene.add(o)}
  // all the lettering on one picture, two signs to a row
  {const N=Math.ceil(signs.length/2),RH=64,c=document.createElement('canvas');c.width=2048;c.height=Math.max(64,T.MathUtils.ceilPowerOfTwo(N*RH));const g=c.getContext('2d'),p=[],n=[],u=[];
-  signs.forEach(({e,fr},i)=>{const x=(i%2)*1024,y=(i>>1)*RH,s=Math.min(1024/e.w,RH/e.h),pw=e.w*s,ph=e.h*s;if(e.bg){g.fillStyle=e.bg;g.fillRect(x,y,pw,ph)}
+  signs.forEach(({e,fr,z0},i)=>{const x=(i%2)*1024,y=(i>>1)*RH,s=Math.min(1024/e.w,RH/e.h),pw=e.w*s,ph=e.h*s;if(e.bg){g.fillStyle=e.bg;g.fillRect(x,y,pw,ph)}
    g.fillStyle=e.fg;g.textAlign='center';g.textBaseline='middle';g.font=`900 ${ph*.8}px Nunito,Arial,sans-serif`;g.fillText(e.s,x+pw/2,y+ph*.54,pw*.96);
-   const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const w=fr.at(e.x+a*e.w/2,e.z);return{v:[w[0],e.y+b*e.h/2,w[1]],t:[(x+(a+1)/2*pw)/c.width,1-(y+(1-b)/2*ph)/c.height]}});
+   const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>{const w=fr.at(e.x+a*e.w/2,e.z);return{v:[w[0],z0+e.y+b*e.h/2,w[1]],t:[(x+(a+1)/2*pw)/c.width,1-(y+(1-b)/2*ph)/c.height]}});
    for(const j of[0,1,2,0,2,3]){p.push(...q[j].v);u.push(...q[j].t);n.push(fr.dx,0,fr.dy)}});
   const tx=new T.CanvasTexture(c);tx.encoding=T.sRGBEncoding;try{tx.anisotropy=Math.min(8,R3.capabilities.getMaxAnisotropy())}catch(e){}
   const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(p,3));o.setAttribute('normal',new T.Float32BufferAttribute(n,3));o.setAttribute('uv',new T.Float32BufferAttribute(u,2));

@@ -72,16 +72,16 @@ ok('snap() uses the 3D view in third-person and top cameras',()=>{
 ok('surfaceHeightAt() grounds the player on the real campus footway',()=>{
  assert.doesNotMatch(js('map.js'),/\btrail\b/,'map.js no longer refers to trail');
  const ctx=vm.createContext({console,document:{getElementById:()=>({getContext:()=>({})}),createElement:()=>({getContext:()=>({})})},Path2D:class{moveTo(){}lineTo(){}}});
- vm.runInContext(js('setup.js')+'\n'+js('blueprints.js')+'\n'+js('balme.js')+'\n'+js('map.js'),ctx);
+ vm.runInContext(js('setup.js')+'\n'+js('blueprints.js')+'\n'+js('hill.js')+'\n'+js('hill-garden.js')+'\n'+js('balme.js')+'\n'+js('map.js'),ctx);
  // the footway definition from campus-art.js (first lines, before any drawing code)
  const art=js('campus-art.js');vm.runInContext(art.slice(0,art.indexOf('function campusPathAt')),ctx);
  const r=vm.runInContext(`let hit=null;for(let i=1;i<campusPath.length&&!hit;i++){const a=campusPath[i-1],b=campusPath[i];
    for(let t=.1;t<.9&&!hit;t+=.1){const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;if(!onRoad(x,y,9))hit={x,y}}}
    let n=0,bad=[];for(let i=1;i<campusPath.length;i++){const a=campusPath[i-1],b=campusPath[i];
-   for(let t=0;t<1;t+=.05){const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;if(onRoad(x,y,9))continue;n++;if(surfaceHeightAt(x,y)!==.8)bad.push([x,y])}}
-   ({hit,h:hit&&surfaceHeightAt(hit.x,hit.y),n,bad:bad.length})`,ctx);
+   for(let t=0;t<1;t+=.05){const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;if(onRoad(x,y,9))continue;n++;if(surfaceHeightAt(x,y)!==landH(x,y)+.8)bad.push([x,y])}}
+   ({hit,h:hit&&surfaceHeightAt(hit.x,hit.y)-landH(hit.x,hit.y),n,bad:bad.length})`,ctx);
  assert.ok(r.hit,'found a footway point away from roads');
- assert.equal(r.h,.8,'footway surface matches its rendered paving');
+ assert.ok(Math.abs(r.h-.8)<1e-9,'footway surface matches its rendered paving');
  assert.ok(r.n>100,'sampled the whole footway');
  assert.equal(r.bad,0,'every off-road footway point (including across the hill) is at paving height');
 });
