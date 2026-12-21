@@ -103,7 +103,7 @@ function buildCampusScenery3D(){
  }
  // Shade trees and a planted verge along the avenue.
  for(let s=170;s<3100;s+=78+r()*49){
-  const q=campusPathAt(s,-50-r()*14);if(!free(q.x,q.y,18)||onRoad(q.x,q.y,24)||Math.abs(s-1025)<75)continue;
+  const q=campusPathAt(s,-50-r()*14);if(!free(q.x,q.y,18)||BGROUND.has(q.x,q.y)||onRoad(q.x,q.y,24)||Math.abs(s-1025)<75)continue;
   const h=59+r()*20;cyl(q.x,h/2,q.y,3.5,h,'#775035');
   for(let j=0;j<7;j++)sphere(q.x+Math.sin(j*2.4)*21,h+6+r()*14,q.y+Math.cos(j*2.4)*19,20+r()*12,10+r()*10,21+r()*14,['#527636','#3c632e','#769441','#405f32'][j%4]);
   for(let j=0;j<7;j++)sphere(q.x+r()*38-19,3,q.y+r()*14-7,6,4+r()*4,6,'#687f3f')

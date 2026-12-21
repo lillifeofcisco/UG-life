@@ -55,10 +55,10 @@ const BD=[
  ['pharmacy','School of Pharmacy','Pharmacy',490,318,40,24,'#cfd8dc','dept',40],
  ['nursing','School of Nursing and Midwifery','Nursing',452,345,40,24,'#b0c4de','dept',40],
  ['volta','Volta Hall','Volta Hall',480,485,56,70,'#c4674a','hall',65],
- ['cedi','CEDI Conference Hall','CEDI',588,505,40,30,'#d8c070','dept',35],
- ['balme','Balme Library','Balme Library',640,440,96,46,'#e6d9b8','lib',60],
- ['bookshop','University of Ghana Bookshop','Bookshop',712,530,34,24,'#5b83c6','dept',30],
- ['econ','Department of Economics','Economics',598,542,46,20,'#e0a458','dept',38],
+ ['cedi','CEDI Conference Hall','CEDI',492,540,36,28,'#d8c070','dept',35],
+ ['balme','Balme Library','Balme Library',646,427,172,70,'#e6d9b8','lib',60],
+ ['bookshop','University of Ghana Bookshop','Bookshop',690.5,526,19,48,'#5b83c6','dept',30],
+ ['econ','Department of Economics','Economics',601.5,526,19,48,'#e0a458','dept',38],
  ['ugcs','UG Computing Systems','UGCS',792,500,44,30,'#9fb8c8','dept',35],
  ['nblock','New N Block','New N Block',617,150,70,34,'#c9b28f','dept',50],
  ['psych','Department of Psychology','Psychology',690,226,40,22,'#a3c4a8','dept',35],
@@ -107,6 +107,8 @@ const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w
 const BK={};B.forEach(b=>BK[b.k]=b);
 // each building's blueprint, and what of it you can bump into
 B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.walls=s.walls;b.posts=s.extra});
+// the fountain in the quadrangle behind Balme, and all of the library's grounds (balme.js)
+const FOUNT={...mp(646,330.5),r:24},BGROUND=balmeGrounds(BK.balme,FOUNT);
 // open areas: k, label, centre x, centre y, w, h (map px), kind
 const ZD=[
  ['oval','Athletic Oval',612,738,118,62,'track'],
@@ -135,6 +137,7 @@ function poolFloorAt(x,y){return POOL.water-poolDepthAt(x,y)}
 const HILL={x:mx(RING.x),y:my(RING.y),r:RING.r*K-RWD.st/2-6};
 function surfaceHeightAt(x,y){
  if(inPool(x,y,POOL.deck))return inPool(x,y)?poolFloorAt(x,y):POOL.top;
+ const bg=BGROUND.height(x,y);if(bg!==undefined)return bg;
  if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
  // the campus footway is paved above whatever it crosses (the hill included)
  if(typeof campusPath!=='undefined'){let d=Infinity;
@@ -182,13 +185,14 @@ const poolSide=(()=>{const q=POOL,L={blocks:[],chair:{x:q.cx-60,y:q.y-34,r:8},lo
  for(let i=0;i<7;i++)L.loungers.push({x:q.x+70+i*58+(i>3?26:0),y:q.y2+24,w:14,h:34});
  return L})();
 solids.push({x:POOL.x,y:POOL.y,w:POOL.w,h:POOL.h,pool:1},...poolSide.blocks,...poolSide.loungers,{cx:poolSide.chair.x,cy:poolSide.chair.y,r:poolSide.chair.r});
-const FOUNT={...mp(650,497),r:18};solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r});
+solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r},...BGROUND.solids);
 
 const keep=[...Object.values(P),...Object.values(S)];
 const trees=[];
 // fan palms in front of the gate, as in the photo
 for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
-{const avoid=[...B,...Z,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
+for(const[x,z,s,h,palm]of BGROUND.trees){const q=BGROUND.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:!!palm,h,tall:palm?0:16})}
+{const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
  for(let i=0;i<40000&&trees.length<1500;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;

@@ -3,7 +3,7 @@ const game=path.resolve(process.argv[2]||path.join(__dirname,'..'));
 const source=name=>fs.readFileSync(path.join(game,'js',name),'utf8');
 const ctx=vm.createContext({console,document:{getElementById:()=>({getContext:()=>({})}),createElement:()=>({getContext:()=>({})})},Path2D:class{moveTo(){}lineTo(){}},Math:Object.create(Math)});
 let rand=426;ctx.Math.random=()=>{rand=(rand*16807)%2147483647;return rand/2147483647};
-vm.runInContext(source('setup.js')+'\n'+source('blueprints.js')+'\n'+source('map.js'),ctx);
+vm.runInContext(source('setup.js')+'\n'+source('blueprints.js')+'\n'+source('balme.js')+'\n'+source('map.js'),ctx);
 const result=vm.runInContext(`
 const road=segs.find(s=>s.r.n==='N4 Legon Road'),dx=road.b.x-road.a.x,dy=road.b.y-road.a.y,len=Math.hypot(dx,dy);
 const mid={x:(road.a.x+road.b.x)/2,y:(road.a.y+road.b.y)/2};

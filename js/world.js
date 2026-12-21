@@ -2,7 +2,7 @@
 
 // spawn the world's vehicles and people now that the helpers exist
 parkAt('commonwealth','car','#2f6fd6',30);
-parkAt('balme','taxi','#c0392b',-40);
+parkAt('balme','taxi','#c0392b',-240); // in the car park beside the terrace
 parkAt('jqb','car','#8e1b1b',40);
 parkAt('sarbah','okada','#d35400',-30);
 parkAt('akuafo','okada','#16a085',30);
