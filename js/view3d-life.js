@@ -134,19 +134,19 @@ function chargeSpot(c){const K=c.t==='mall'&&IN.mall&&IN.mall.L.kiosk;
  return{x:c.x,y:(c.z||0)+(c.ins==='commonwealth'?12:11.6),z:c.y}}
 
 /* ---------- benches, ATMs and outdoor doors ---------- */
-function mkBenchGeo(g,x,y,a,z){const ca=Math.cos(a),sa=Math.sin(a),at=(lx,lz)=>[x+lx*ca-lz*sa,y+lx*sa+lz*ca],parts=[];
- const wood='#9a6b3f',iron='#2b2b2b';const P2=(geo,col,lx,yy,lz,sx,sy,sz)=>{const[wx,wz]=at(lx,lz);parts.push(part(geo,col,wx,(z||0)+yy,wz,0,-a,0,sx,sy,sz))};
+function mkBenchGeo(g,x,y,a,z,white){const ca=Math.cos(a),sa=Math.sin(a),at=(lx,lz)=>[x+lx*ca-lz*sa,y+lx*sa+lz*ca],parts=[];
+ const wood=white?'#f1efe9':'#9a6b3f',iron=white?'#dcd9d1':'#2b2b2b';const P2=(geo,col,lx,yy,lz,sx,sy,sz)=>{const[wx,wz]=at(lx,lz);parts.push(part(geo,col,wx,(z||0)+yy,wz,0,-a,0,sx,sy,sz))};
  for(const lz of[-11,0,11])P2(G3.box,wood,lz===0?0:0,8.2,lz,9,1.1,10.6);for(const lz of[-14,14]){P2(G3.box,iron,2.5,4,lz,1,8,1);P2(G3.box,iron,-3.5,8,lz,1,16,1)}
  P2(G3.box,wood,-4.3,13,0,1,2.4,33);P2(G3.box,wood,-4.3,16.6,0,1,2.4,33);
  const m=new T.Mesh(merge(parts),pedMat);m.castShadow=gfx==='high';m.receiveShadow=true;g.add(m);return m}
-function buildOutdoor(){const g=new T.Group();for(const b of benches)mkBenchGeo(g,b.x,b.y,b.a,0);
+function buildOutdoor(){const g=new T.Group();for(const b of benches)mkBenchGeo(g,b.x,b.y,b.a,b.z||0,b.white);
  for(const a of ATMS){const ca=Math.cos(a.a),sa=Math.sin(a.a),x=a.x+ca*8,z=a.y+sa*8;const box=boxM(g,x,11,z,8,22,8,lam('#1f6aa5'),-a.a);box.castShadow=true;boxM(g,x-ca*4.1,16,z-sa*4.1,.4,5,6,new T.MeshBasicMaterial({color:LIN('#7dd3fc')}),-a.a);const s=textSprite('ATM',.5);s.position.set(x,30,z);g.add(s)}
  for(const k in DOORS){const d=DOORS[k],m=blueprint(BK[k]),piv=new T.Group(),mat=std(m.doorCol,.55),pn=new T.Mesh(G3.box,mat);pn.castShadow=true;
   // hung on the left post, just in front of the wall it stands against
-  const o=d.s*(m.dz+1);if(d.ax==='z'){piv.position.set(d.x+o,.6,d.y-10);pn.scale.set(1.4,m.dh,20);pn.position.set(0,m.dh/2,10)}else{piv.position.set(d.x-10,.6,d.y+o);pn.scale.set(20,m.dh,1.4);pn.position.set(10,m.dh/2,0)}
+  const o=d.s*(m.dz+1),up=m.lift||0;if(d.ax==='z'){piv.position.set(d.x+o,.6+up,d.y-10);pn.scale.set(1.4,m.dh,20);pn.position.set(0,m.dh/2,10)}else{piv.position.set(d.x-10,.6+up,d.y+o);pn.scale.set(20,m.dh,1.4);pn.position.set(10,m.dh/2,0)}
   piv.add(pn);for(const s of[-1,1]){const kn=new T.Mesh(G3.box,lam('#d4b15a'));if(d.ax==='z'){kn.scale.set(.8,2.4,.8);kn.position.set(s*1,16,17)}else{kn.scale.set(.8,2.4,.8);kn.position.set(17,16,s*1)}piv.add(kn)}g.add(piv);doorMesh[k]=piv;
   // a dark opening behind the door
-  const q=d.s*(m.dz+.15);if(d.ax==='z')boxM(g,d.x+q,m.dh/2+.6,d.y,.3,m.dh,19.4,lam('#1b140f'));else boxM(g,d.x,m.dh/2+.6,d.y+q,19.4,m.dh,.3,lam('#1b140f'))}
+  const q=d.s*(m.dz+.15);if(d.ax==='z')boxM(g,d.x+q,m.dh/2+.6+up,d.y,.3,m.dh,19.4,lam('#1b140f'));else boxM(g,d.x,m.dh/2+.6+up,d.y+q,19.4,m.dh,.3,lam('#1b140f'))}
  scene.add(g)}
 
 /* ---------- rain, puddles, dust and skid marks ---------- */
