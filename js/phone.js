@@ -21,7 +21,7 @@ const unread=()=>st.chat.filter(c=>!c.r).length;
 function phoneBadge(){const b=$('phBadge');if(!b)return;const n=unread();b.textContent=n>9?'9+':n;b.style.display=n?'flex':'none'}
 const PLACES=['commonwealth','volta','legon','akuafo','sarbah','jubilee','limann','kwapong','sey','aka','pent','balme','jqb','econ','stats','nblock','maths','greatHall','registry','ugcs','bush','market','mall','stadium','oval','pool','hospital','medical','gate'];
 function placeName(k){return k==='commonwealth'?'Commonwealth Hall (your room)':P[k]&&P[k].n||BK[k]&&BK[k].n||ZK[k]&&ZK[k].n||k}
-function placePos(k){if(P[k])return{x:P[k].x,y:P[k].y};const z=ZK[k];return{x:z.x+z.w/2,y:z.y+z.h/2}}
+function placePos(k){if(P[k])return{x:P[k].x,y:P[k].y};if(k==='pool')return{x:POOL.x-30,y:POOL.cy};const z=ZK[k];return{x:z.x+z.w/2,y:z.y+z.h/2}}
 function nearPlace(o,r){let best=null,bd=r||1e9;for(const k of PLACES){const d=dist(o,placePos(k));if(d<bd){bd=d;best=k}}return best}
 const shortName=k=>BK[k]?BK[k].s:placeName(k);
 

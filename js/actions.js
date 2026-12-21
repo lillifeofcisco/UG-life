@@ -4,7 +4,7 @@
 /* ---------- actions ---------- */
 function nearVeh(){let best=null,bd=1e9;for(const v of veh){if(v.npc)continue;const d=dist(v,player);if(d<v.len/2+30&&d<bd){bd=d;best=v}}return best}
 function nearMission(){if(mis)return null;const o=player.veh||player;return MIS.find(m=>dist(o,m.at)<(player.veh?60:42))||null}
-function enterExit(){if(mode!=='play'||busy()||player.ins)return;if(player.pose)standUp();
+function enterExit(){if(mode!=='play'||busy()||player.ins||player.sw)return;if(player.pose)standUp();
  if(player.veh){const v=player.veh,ca=Math.cos(v.a),sa=Math.sin(v.a),off=v.wid/2+14;
   const tries=[[sa,-ca],[-sa,ca],[-ca*1.4,-sa*1.4],[ca*1.4,sa*1.4]];
   for(const[tx,ty]of tries){const x=v.x+tx*off,y=v.y+ty*off;if(free(x,y,8)){player.x=x;player.y=y;player.veh=null;player.a=v.a;v.spd=0;look.yaw=0;return}}

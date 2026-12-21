@@ -142,7 +142,7 @@ function useItem(i){const it=inv()[i];if(!it)return;
   if(it.fun){doAct('read',5,{fn:()=>{passTime(40);addSt({en:3,rep:0});player.hold=null;player.happyT=3;toast('A few good chapters. You feel calmer')}});return}
   doAct('read',2,{fn:()=>{player.hold=null;toast('A clean notebook. Studying goes a little better with it in your bag')}});return}
  if(st.hun>=97&&!it.dr)return toast('You are full');inv().splice(i,1);consume(it)}
-function bagCard(){if(busy())return;const L=inv();const opts=L.map((it,i)=>({t:(it.dr?'Drink ':it.k==='book'?'Read ':it.k==='power'?'Charge with ':'Eat ')+it.n,d:it.h?'+'+it.h+' hunger'+(it.e?', +'+it.e+' energy':''):it.k==='power'?'+60% battery':it.ac?'+'+it.ac+' academic, once a day':'',fn:()=>useItem(i)}));
+function bagCard(){if(busy())return;if(player.sw){toast('Your bag is on the deck. Climb out to use it.');return}const L=inv();const opts=L.map((it,i)=>({t:(it.dr?'Drink ':it.k==='book'?'Read ':it.k==='power'?'Charge with ':'Eat ')+it.n,d:it.h?'+'+it.h+' hunger'+(it.e?', +'+it.e+' energy':''):it.k==='power'?'+60% battery':it.ac?'+'+it.ac+' academic, once a day':'',fn:()=>useItem(i)}));
  if(L.length)opts.push({t:'Drop something',d:'Make room in your bag',fn:()=>card('Drop which one?','',L.map((it,i)=>({t:it.n,fn:()=>{inv().splice(i,1);bagPill();toast('You dropped '+it.n)}})),'#64748b')});
  card('Your bag',L.length?L.length+' of '+bagCap()+' spaces used.':'Your bag is empty. Buy food to take away, or things at the mall and bookshop.',opts,'#64748b')}
 
@@ -190,7 +190,8 @@ function plugIn(s){if(s.price&&!pay(s.price,'Phone charging'))return;faceTo(s.x,
  doAct('plug',1.3,{fn:()=>{sfx.plug();player.hold=null;chg={x:s.x,y:s.y,z:s.z||0,ins:player.ins?player.ins.k:null,t:player.ins?player.ins.t:null};bagPill();toast('Phone charging. Come back for it with E.')}})}
 function nearCharger(){if(!chg)return null;if((chg.ins||null)!==(player.ins?player.ins.k:null))return null;return Math.hypot(player.x-chg.x,player.y-chg.y)<40?chg:null}
 function unplug(){faceTo(chg.x,chg.y);doAct('pick',1,{fn:()=>{sfx.plug();chg=null;bagPill();toast('Phone back in your pocket. Battery '+Math.round(st.bat)+'%')}})}
-{const op=openPhone;openPhone=function(app){if(chg&&mode==='play'){toast('Your phone is on charge'+(chg.ins?' in '+BK[chg.ins].s:'')+'. Pick it up first.');return}
+{const op=openPhone;openPhone=function(app){if(player.sw&&mode==='play'){toast('Your phone is dry on the deck. Climb out to use it.');return}
+  if(chg&&mode==='play'){toast('Your phone is on charge'+(chg.ins?' in '+BK[chg.ins].s:'')+'. Pick it up first.');return}
   if(phoneDead()&&mode==='play'){toast('Your phone is dead. Charge it in your room, at Balme, the mall or a power bank.');return}op(app)}}
 
 /* ---------- knocking on doors in the halls ---------- */
@@ -213,6 +214,7 @@ function answerDoor(d,who){if(!who){say(player,'Nobody\'s home',1.4);toast(pick(
 /* ---------- what E does right now, shown on the button ---------- */
 function interactNow(){if(mode!=='play'||photoOn||player.veh)return null;
  if(player.pose)return{l:'Stand up',b:'STAND',fn:()=>standUp()};
+ if(player.sw)return Swim.action();
  if(nearCharger())return{l:'Pick up your phone',b:'PHONE',fn:unplug};
  if(player.ins){const I=IN[player.ins.t];
   if(Math.hypot(player.x-I.exit.x,player.y-I.exit.y)<40)return{l:'Go outside',b:'EXIT',fn:goOut};
@@ -225,7 +227,7 @@ function interactNow(){if(mode!=='play'||photoOn||player.veh)return null;
  if(player.ins&&player.ins.t==='hall'&&player.ins.k==='commonwealth'&&(player.z||0)>30){const I=IN.hall,b=I.L.bed;if(Math.abs(player.x-(I.o.x+b.x+b.w/2))<40&&Math.abs(player.y-(I.o.y+b.y+b.h/2))<50)return{l:'Lie on your bed',b:'BED',fn:lieDown}}
  const seat=nearSeat();if(seat)return{l:seat.bench?'Sit on the bench':'Sit down',b:'SIT',fn:()=>sitDown(seat)};
  const d=nearBDoor();if(d)return{l:'Open the door to '+BK[d.k].s,b:'OPEN',fn:()=>goIn(d)};
- return null}
+ return Swim.action()}
 function lieDown(){const I=IN.hall,b=I.L.bed;player.vx=player.vy=0;doAct('wait',.4,{fn:()=>{player.x=I.o.x+b.x+b.w/2;player.y=I.o.y+b.y+b.h/2;player.a=Math.PI/2;player.pose='lie';player.bedH=12;player.seat=null;
  card('Your bed','Energy '+Math.round(st.en)+'%.',[{t:'Take a nap',d:'2 hours · +22 energy',fn:()=>{sleep(120);setTimeout(standUp,1200)}},{t:tod()>=20*60||tod()<5*60?'Sleep until 6:30 AM':'Sleep for 8 hours',fn:()=>{const t=tod(),m=t>=20*60||t<5*60?((6*60+30)-t+1440)%1440:480;sleep(m);setTimeout(standUp,1200)}},{t:'Just lie here a bit',d:'Rest slowly',fn:()=>{}}],'#6366f1',()=>{})}})}
 // spots inside rooms that use F (study at library tables, your desk)
@@ -240,5 +242,5 @@ function seatTick(dt){if(player.pose==='sit')addSt({en:dt*8/60});if(player.pose=
  // people in the rooms move a little
  if(player.ins)for(const q of IN[player.ins.t].people){if(q.act&&q.act.d<1e8){q.act.t+=dt;if(q.act.t>=q.act.d)q.act=null}if(q.happyT>0)q.happyT-=dt}}
 function interactTick(dt){actTick(dt);batTick(dt);seatTick(dt);bagPillT-=dt;if(bagPillT<=0){bagPillT=1;bagPill()}
- const h=$('bHorn');if(h){const n=player.veh?'HORN':'JUMP';if(h.textContent!==n)h.textContent=n}}
+ const h=$('bHorn');if(h){const n=player.veh?'HORN':Swim.label()||'JUMP';if(h.textContent!==n)h.textContent=n}}
 let bagPillT=0;

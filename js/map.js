@@ -111,7 +111,7 @@ B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.wall
 const ZD=[
  ['oval','Athletic Oval',612,738,118,62,'track'],
  ['stadium','Legon Sports Stadium',1185,1425,150,96,'stadium'],
- ['pool','Swimming pool',1035,1398,60,28,'pool'],
+ ['pool','Swimming pool',1027.5,1416.25,125,62.5,'pool'],
  ['rugby','Rugby Stadium',985,995,64,40,'field'],
  ['market','Night Market',718,1225,66,46,'market'],
  ['tennis','Tennis Club',273,428,50,30,'court'],
@@ -124,8 +124,17 @@ const ZD=[
 ];
 const Z=ZD.map(([k,n,cx,cy,w,h,t])=>({k,n,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,t}));
 const ZK={};Z.forEach(z=>ZK[z.k]=z);
+// the swimming pool, to the scale of the people (20 units to a metre): 25 m by 12.5 m of water inside a tiled deck.
+// Steps lead down into the shallow west end (1.2 m deep); the floor then slopes to 2.7 m under the diving end in the east
+const POOL=(()=>{const z=ZK.pool;return{x:z.x,y:z.y,w:z.w,h:z.h,x2:z.x+z.w,y2:z.y+z.h,cx:z.x+z.w/2,cy:z.y+z.h/2,deck:60,top:1.3,water:-2.4,shallow:24,deep:54,slope0:.35,slope1:.62,steps:5,stepD:9,stepH:4.9,stepHalf:40}})();
+function inPool(x,y,m){m=m||0;return x>=POOL.x-m&&x<=POOL.x2+m&&y>=POOL.y-m&&y<=POOL.y2+m}
+// how deep the water is at a point in the pool, and the height of the tiles under it
+function poolDepthAt(x,y){const q=POOL,u=clamp((x-q.x)/q.w,0,1),d=q.shallow+(q.deep-q.shallow)*clamp((u-q.slope0)/(q.slope1-q.slope0),0,1);
+ if(Math.abs(y-q.cy)<=q.stepHalf){const i=Math.floor((x-q.x)/q.stepD);if(i<q.steps)return Math.min(d,q.water-(q.top-(Math.max(0,i)+1)*q.stepH))}return d}
+function poolFloorAt(x,y){return POOL.water-poolDepthAt(x,y)}
 const HILL={x:mx(RING.x),y:my(RING.y),r:RING.r*K-RWD.st/2-6};
 function surfaceHeightAt(x,y){
+ if(inPool(x,y,POOL.deck))return inPool(x,y)?poolFloorAt(x,y):POOL.top;
  if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
  // the campus footway is paved above whatever it crosses (the hill included)
  if(typeof campusPath!=='undefined'){let d=Infinity;
@@ -140,8 +149,6 @@ function surfaceHeightAt(x,y){
    const dx=x-(z.x+z.w/2),dy=y-(z.y+z.h/2),outer=dx*dx/(z.w*z.w/4)+dy*dy/(z.h*z.h/4);
    if(outer<=1){const inner=dx*dx/((z.w/2-26)**2)+dy*dy/((z.h/2-26)**2);return inner<=1?1.7:1.3}
   }
-  if(z.t==='pool'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.7;
-  if(z.t==='pool'&&x>=z.x-6&&x<=z.x+z.w+6&&y>=z.y-6&&y<=z.y+z.h+6)return 1.3;
   if(['field','market','yard','court','garden'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
  }
  return 0
@@ -169,13 +176,19 @@ const GATE=(()=>{const c=mp(1160,573);let rw=60,bd=1e9;for(const s of segs){cons
  const half=92,inner=Math.min(half-24,rw/2+22),D=36,WL=88;return{x:c.x,z:c.y,half,inner,D,WL,rw}})();
 const pillars=[-GATE.half,-GATE.inner,GATE.inner,GATE.half].map(o=>({x:GATE.x-GATE.D/2,y:GATE.z+o-5,w:GATE.D,h:10,gate:1}));pillars.forEach(p=>solids.push(p));
 const gateWings=[-1,1].map(s=>({x:GATE.x-GATE.D/2,y:s<0?GATE.z-GATE.half-GATE.WL:GATE.z+GATE.half+5,w:GATE.D,h:GATE.WL-5,gate:1}));gateWings.forEach(w=>solids.push(w));
+// the pool itself keeps everyone out except a swimmer (see collide), and the furniture on its deck
+const poolSide=(()=>{const q=POOL,L={blocks:[],chair:{x:q.cx-60,y:q.y-34,r:8},loungers:[],table:[]};
+ for(let i=0;i<6;i++)L.blocks.push({x:q.x2+5,y:q.y+(i+.5)*q.h/6-6,w:15,h:12});
+ for(let i=0;i<7;i++)L.loungers.push({x:q.x+70+i*58+(i>3?26:0),y:q.y2+24,w:14,h:34});
+ return L})();
+solids.push({x:POOL.x,y:POOL.y,w:POOL.w,h:POOL.h,pool:1},...poolSide.blocks,...poolSide.loungers,{cx:poolSide.chair.x,cy:poolSide.chair.y,r:poolSide.chair.r});
 const FOUNT={...mp(650,497),r:18};solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r});
 
 const keep=[...Object.values(P),...Object.values(S)];
 const trees=[];
 // fan palms in front of the gate, as in the photo
 for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
-{const avoid=[...B,...Z,...shelters,...stands,{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
+{const avoid=[...B,...Z,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60}];
  for(let i=0;i<40000&&trees.length<1500;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;
@@ -193,7 +206,7 @@ let qs=0;
 function collide(o,r,test){let hit=0;qs++;const ox=o.x,oy=o.y;
  for(let gx=Math.floor((o.x-r)/G);gx<=Math.floor((o.x+r)/G);gx++)for(let gy=Math.floor((o.y-r)/G);gy<=Math.floor((o.y+r)/G);gy++){
   const L=grid.get(gx*1000+gy);if(!L)continue;
-  for(const s of L){if(s.q===qs)continue;s.q=qs;
+  for(const s of L){if(s.q===qs||s.pool&&o.wet)continue;s.q=qs;
    if(s.r){const dx=o.x-s.cx,dy=o.y-s.cy,d=Math.hypot(dx,dy),m=r+s.r;if(d<m){hit++;if(d>.001){o.x+=dx/d*(m-d);o.y+=dy/d*(m-d)}else o.x+=m}}
    else{const px=clamp(o.x,s.x,s.x+s.w),py=clamp(o.y,s.y,s.y+s.h),dx=o.x-px,dy=o.y-py,d=Math.hypot(dx,dy);
     if(d<r){hit++;if(d>.001){o.x+=dx/d*(r-d);o.y+=dy/d*(r-d)}else{const l=o.x-s.x,ri=s.x+s.w-o.x,t=o.y-s.y,bo=s.y+s.h-o.y,m=Math.min(l,ri,t,bo);

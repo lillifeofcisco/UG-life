@@ -43,6 +43,10 @@ function ensureLook(p){if(p.look)return p.look;let sex=p.named&&NAMESEX[p.named]
 function playerLook(){if(!save.look){const L=randLook(Math.random,'m');L.hair='fade';L.top='tee';L.topCol='#ce1126';L.bottom='jeans';L.botCol='#2d4a7a';L.bag='backpack';L.skin=5;L.build='average';L.glasses=false;L.beard='none';save.look=L}
  const L=save.look;player.look=L;player.c=L.topCol;player.sk=LK.skin[L.skin];player.pant=L.botCol;return L}
 
+// what you swim in: trunks, or a one-piece with shorts, a cap over long hair, goggles, bare feet, no bag
+function swimLook(L){const f=L.sex==='f',pale=c=>['#ecf0f1','#f1c40f','#d4ac0d'].includes(c),c=pale(L.topCol)?'#1f4e8c':L.topCol;
+ return Object.assign({},L,{top:f?'swimsuit':'bare',topCol:c,bottom:'shorts',botCol:f?shade(c,-.3):c,shoes:'bare',bag:'none',glasses:false,goggles:true,apron:0,hair:['fade','bald','cornrows'].includes(L.hair)?L.hair:'cap',capCol:f?shade(c,.15):'#f1f5f9'})}
+
 /* body measurements from a look; game units, a person is about 34 tall */
 function dimsOf(L){const f=L.sex==='f',hs=(L.h||1)*(f?.96:1),g={slim:.86,average:1,athletic:1.05,heavy:1.24}[L.build]||1;
  return{hs,g,f,sw:(f?.9:1)*({athletic:1.13,heavy:1.1}[L.build]||1)*(L.build==='slim'?.94:1),hip:(f?1.14:1)*(L.build==='heavy'?1.12:1),arm:L.build==='athletic'?1.16:L.build==='heavy'?1.2:L.build==='slim'?.88:1,
@@ -96,6 +100,8 @@ function animBody(o,dt){const A=o.anim||(o.anim=newAnim()),c=A.c,T={};for(const 
    case'cheer':T.shL=T.shR=2.6;T.aoL=T.aoR=.3;T.elL=T.elR=.3;break;
    case'shrug':T.shL=T.shR=.3*bump(u);T.aoL=T.aoR=.4*bump(u);T.elL=T.elR=1.4*bump(u);break;
    case'read':T.shL=T.shR=.8;T.elL=T.elR=1.5;T.aoL=T.aoR=-.25;T.hp=.45;break;
+   // on the edge of the pool: arms swing back, knees bend, then spring
+   case'dive':case'hop':{const big=act.k==='dive'?1:.6,c2=bump(clamp(u*1.12,0,1)),go=clamp((u-.5)/.32,0,1);T.y=-6*big*c2;T.thL=T.thR=1.15*big*c2;T.knL=T.knR=1.75*big*c2;T.ftL=T.ftR=.5*big*c2;T.lean=.75*big*c2+.25*go;T.shL=T.shR=-1*big*c2*(1-go)+2.5*big*go;T.elL=T.elR=.15;T.aoL=T.aoR=.1;break}
    case'sitdown':case'standup':break}
  }
  // where the head looks
@@ -127,6 +133,13 @@ function pedAware(p,dt){p.awT=(p.awT||0)-dt;if(p.angryT>0)p.angryT-=dt;if(p.happ
  if(p.wavedT)p.wavedT=Math.max(0,p.wavedT-.3)}
 
 /* ---------- map-view drawing from the skeleton (used when 3D can't load) ---------- */
+// a swimmer from above: the same poses as the 3D body, laid flat
+function drawSwimmer2D(o){const s=o.sw,L=swimLook(playerLook()),D=o._dims||(o._dims=dimsOf(L)),hs=D.hs,S=Stroke.mix(s,Stroke.blank()),sp=Math.sin(S.pitch),cp=Math.cos(S.pitch),sk=LK.skin[L.skin],pt=(x,y,z)=>[(y*sp+x*cp)*hs,z*hs],
+ line=(col,w,...ps)=>{ctx.strokeStyle=col;ctx.lineWidth=w*hs;ctx.beginPath();ps.forEach((q,i)=>i?ctx.lineTo(...q):ctx.moveTo(...q));ctx.stroke()};
+ ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.a);ctx.lineCap=ctx.lineJoin='round';if(s.y<POOL.water-4)ctx.globalAlpha=clamp(1+(s.y-POOL.water)/60,.4,.8);
+ for(const[k,d]of[['r',1],['l',-1]]){const a=S[k+'th'],b=a-S[k+'kn'],z=d*(1.65+Math.sin(S[k+'ab'])*7),h=pt(0,-2.3,d*1.65),n=pt(Math.sin(a)*7.6,-2.3-Math.cos(a)*7.6,z),f=pt(Math.sin(a)*7.6+Math.sin(b)*9,-2.3-Math.cos(a)*7.6-Math.cos(b)*9,z+d*Math.sin(S[k+'ab'])*4);line(sk,2.4,h,n,f);line(L.botCol,3.2,h,[h[0]+(n[0]-h[0])*.6,h[1]+(n[1]-h[1])*.6]);
+  const q=pt(0,Stroke.SH,d*4.2),t=pt(S[k+'x'],S[k+'y'],S[k+'z']);line(sk,2.3,q,[(q[0]+t[0])/2,(q[1]+t[1])/2+d*1.2],t)}
+ line(L.top==='bare'?sk:L.topCol,6.6,pt(0,-1,0),pt(0,5.5,0));line(L.botCol,6,pt(0,-2.5,-.4),pt(0,-1.5,.4));const h=pt(1,11.2,0);ctx.fillStyle=L.hair==='cap'?L.capCol:LK.hairCol[L.hairCol];ellipse(h[0],h[1],2.7*hs,2.3*hs);ctx.restore()}
 function drawBody2D(o,isP){const L=o.look||ensureLook(o),c=o.anim?o.anim.c:null;if(!c){drawPerson(o,isP);return}
  const D=o._dims||(o._dims=dimsOf(L)),hs=D.hs,sk=LK.skin[L.skin],hc=LK.hairCol[L.hairCol],floor=typeof zAt==='function'?zAt(o.x,o.y):0,zz=Math.max(0,(o.z||0)-floor);
  ctx.save();ctx.translate(o.x,o.y-zz*.6);ctx.fillStyle='rgba(0,0,0,.22)';ellipse(2+zz*.3,3+zz*.6,8*hs,9*hs);
@@ -206,6 +219,15 @@ const BONES=['hips','spine','chest','neck','head','lids','browR','browL','mouthR
 function rigGeos(){if(RG)return RG;const limb=new T.CylinderGeometry(1,.82,1,9,1);limb.translate(0,-.5,0);const sph=new T.SphereGeometry(1,14,10),hsph=new T.SphereGeometry(1,14,8,0,Math.PI*2,0,Math.PI*.58),box=new T.BoxGeometry(1,1,1),cyl=new T.CylinderGeometry(1,1,1,10),cone=new T.CylinderGeometry(.62,1,1,12,1,true);
  const rbox=new T.BoxGeometry(1,1,1,2,2,2);{const p=rbox.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),l=Math.max(Math.abs(x),Math.abs(y),Math.abs(z))*2;const k=(x*x+y*y+z*z)>.6?.88:1;p.setXYZ(i,x*k,y*k,z*k)}rbox.computeVertexNormals()}
  RG={limb,sph,hsph,box,cyl,cone,rbox};return RG}
+// A swimmer shows most of their body, so in swimwear it is one smooth skin instead of separate parts: rings round
+// the torso, arms and legs, with the skin shared between two bones at each joint so elbows, knees and hips bend softly.
+// Rows are [height, front, back, half width], in units of a 34-tall person, measured in the rest pose (arms hanging).
+const SWIM_BODY={
+ torso:[[14.3,.5,.6,1.2],[14.7,1.6,2,2.7],[16,2.1,2.65,3.35],[17.3,2.12,2.5,3.45],[18.6,2.02,2.1,3.25],[19.8,1.95,1.85,3.02],[21,1.98,1.85,3],[22.4,2.15,2,3.3],[24,2.4,2.2,3.7],[25.4,2.55,2.32,3.95],[26.6,2.4,2.35,4.1],[27.6,1.95,2.15,3.9],[28.3,1.4,1.7,2.7],[28.9,1.05,1.2,1.5],[29.7,.95,1,1]],
+ arm:[[28.45,.3,.35,.35],[28.2,.9,.95,.85],[27.55,1.36,1.42,1.28],[26.5,1.54,1.52,1.4],[25.2,1.4,1.35,1.22],[23.8,1.32,1.22,1.1],[22.5,1.08,1.08,.98],[21.4,.98,1,.98],[20.5,1.05,1.02,1.1],[19.4,1,.98,1.1],[18,.84,.82,.92],[16.7,.66,.64,.76],[15.9,.56,.56,.74],[15.2,.52,.55,.86],[14.4,.42,.55,1.02],[13.7,.36,.48,1],[13,.3,.38,.88],[12.4,.2,.28,.7],[12.1,.06,.08,.3]],
+ leg:[[17.6,1.5,1.7,1.5],[16.8,2,2.2,1.8],[15.4,2.12,2.25,1.92],[13.8,2.05,2,1.82],[12.3,1.88,1.72,1.62],[11.7,1.72,1.55,1.52],[10.4,1.42,1.25,1.3],[9.4,1.36,1.08,1.2],[8.4,1.15,1.22,1.14],[7.1,1.04,1.6,1.24],[5.7,.95,1.5,1.16],[4.2,.82,1.08,.94],[2.7,.7,.78,.72],[1.5,.68,.74,.66],[.7,.66,.72,.6]],
+ // along the foot: [forward of the ankle, height of the middle under it, half height, half width]
+ foot:[[-1.3,-.8,.2,.25],[-1.1,-.72,.52,.55],[-.5,-.5,.78,.7],[.4,-.52,.76,.76],[1.3,-.76,.52,.88],[2.2,-.93,.36,.96],[2.9,-1,.28,.9],[3.4,-1.03,.22,.7],[3.65,-1.05,.08,.3]]};
 function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],hc=LK.hairCol[L.hairCol],skD=shade(sk,-.18),lip=shade(sk,-.32);
  const bp={};const bones=BONES.map(n=>{const b=new T.Bone();b.name=n;return b});const B={};bones.forEach(b=>B[b.name]=b);
  const at=(n,x,y,z,parent)=>{B[n].position.set(x,y,z);B[parent].add(B[n])};
@@ -219,7 +241,32 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
  const parts=[],soleParts=[];const add=(bn,geo,col,x,y,z,sx,sy,sz,rx,ry,rz)=>{let g=geo.clone();g.scale(sx,sy,sz);if(rx)g.rotateX(rx);if(ry)g.rotateY(ry);if(rz)g.rotateZ(rz);const w=W[bn];g.translate(w.x+x,w.y+y,w.z+z);if(g.index)g=g.toNonIndexed();
   const c=LIN(col),n=g.attributes.position.count,ca=new Float32Array(n*3),si=new Uint16Array(n*4),sw=new Float32Array(n*4),bi=BONES.indexOf(bn);for(let i=0;i<n;i++){ca[i*3]=c.r;ca[i*3+1]=c.g;ca[i*3+2]=c.b;si[i*4]=bi;sw[i*4]=1}
   g.setAttribute('color',new T.BufferAttribute(ca,3));g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));parts.push(g);return g};
- const g=D.g,top=L.top,dress=top==='dress',sleeveLong=top==='shirt'||top==='hoodie',tc=top==='kente'?'#d4ac0d':L.topCol,bot=dress?L.topCol:L.botCol,legBare=L.bottom==='shorts'||L.bottom==='skirt'||dress;
+ const g=D.g,top=L.top,dress=top==='dress',sleeveLong=top==='shirt'||top==='hoodie',tc=top==='kente'?'#d4ac0d':L.topCol,swim=top==='bare'||top==='swimsuit',bot=dress?L.topCol:L.botCol,legBare=L.bottom==='shorts'||L.bottom==='skirt'||dress;
+ if(swim){
+  const mix2=(a,b,y,y0,y1)=>{const u=clamp((y-y0)/(y1-y0),0,1),k=u*u*(3-2*u);return k<=0?[[a,1]]:k>=1?[[b,1]]:[[a,1-k],[b,k]]};
+  // rings of skin: at(row) gives the ring's middle and its two half sizes, wt its bones, col its colour
+  const skinOf=(rows,seg,at,wt,col)=>{const P=[],ix=[],w=[],m=rows.length;rows.forEach(r=>{const c=at(r),b=wt(r);for(let k=0;k<seg;k++){const t=k/seg*Math.PI*2;P.push(...c(Math.cos(t),Math.sin(t)));w.push(b)}});
+   for(let j=0;j<m-1;j++)for(let k=0;k<seg;k++){const p=j*seg+k,q=j*seg+(k+1)%seg;ix.push(p,q,p+seg,q,q+seg,p+seg)}
+   let G2=new T.BufferGeometry();G2.setAttribute('position',new T.Float32BufferAttribute(P,3));G2.setIndex(ix);G2.computeVertexNormals();
+   // the rings can run either way round: make the skin face out
+   {const p=G2.attributes.position,n=G2.attributes.normal,i=Math.floor(m/2)*seg,c=[0,0,0];for(let k=0;k<seg;k++){c[0]+=p.getX(i+k)/seg;c[1]+=p.getY(i+k)/seg;c[2]+=p.getZ(i+k)/seg}if((p.getX(i)-c[0])*n.getX(i)+(p.getY(i)-c[1])*n.getY(i)+(p.getZ(i)-c[2])*n.getZ(i)<0){for(let k=0;k<ix.length;k+=3){const t=ix[k];ix[k]=ix[k+1];ix[k+1]=t}G2.setIndex(ix);G2.computeVertexNormals()}}
+   const g3=G2.toNonIndexed(),n=ix.length,ca=new Float32Array(n*3),si=new Uint16Array(n*4),sw=new Float32Array(n*4);
+   for(let k=0;k<n;k++){const c=LIN(col(rows[Math.floor(k/(seg*6))]));ca[k*3]=c.r;ca[k*3+1]=c.g;ca[k*3+2]=c.b;w[ix[k]].forEach(([b,v],e)=>{si[k*4+e]=BONES.indexOf(b);sw[k*4+e]=v})}
+   g3.setAttribute('color',new T.BufferAttribute(ca,3));g3.setAttribute('skinIndex',new T.BufferAttribute(si,4));g3.setAttribute('skinWeight',new T.BufferAttribute(sw,4));parts.push(g3);return g3};
+  const ring=(x,z,kx,kz)=>r=>(c,s2)=>[(x+(c>0?r[1]:r[2])*c*kx),r[0]*hs,z+r[3]*s2*kz],suit=top==='swimsuit',f=D.f;
+  skinOf(SWIM_BODY.torso,18,r=>{const u=clamp((r[0]-19)/5,0,1),hip=D.hip*(1-u)+D.sw*u,wa=f?1-.1*Math.max(0,1-Math.abs(r[0]-20.6)/2):1,bust=f?1+.16*Math.max(0,1-Math.abs(r[0]-25.6)/1.8):1,be=1+(D.belly-1)*Math.max(0,1-Math.abs(r[0]-20.5)/4);
+    return(c,s2)=>{const e=Math.pow(Math.abs(c),.82)*Math.sign(c),e2=Math.pow(Math.abs(s2),.82)*Math.sign(s2);return[.05*hs+(c>0?r[1]*bust*be:r[2])*e*g*hs,r[0]*hs,r[3]*e2*g*hip*wa*hs]}},
+   r=>r[0]<20.4?mix2('hips','spine',r[0],17.8,20.2):r[0]<26?mix2('spine','chest',r[0],20.4,23.6):mix2('chest','neck',r[0],28,29.4),
+   r=>r[0]<18.6?bot:suit&&r[0]<27.5?tc:sk);
+  for(const[s,n]of[[1,'R'],[-1,'L']]){const a=D.arm*(f?.88:1)*hs,z=W['sh'+n].z,lz=W['th'+n].z,lw=hs*(f?1.04:1);
+   skinOf(SWIM_BODY.arm,12,ring(0,z,a,a),r=>r[0]>17?mix2('el'+n,'sh'+n,r[0],20.2,22.4):mix2('ha'+n,'el'+n,r[0],15.1,16.4),()=>sk);
+   add('ha'+n,G.limb,sk,.45*hs,-.35*hs,-s*.55*hs,.3*hs,1.5*hs,.32*hs,-s*.35,0,.35);
+   // the round of the shoulder, which stays with the chest while the arm goes over
+   add('chest',G.sph,sk,-.05*hs,4.35*hs,s*3.75*D.sw,1.75*g*hs,1.55*hs,1.65*hs*D.arm);
+   skinOf(SWIM_BODY.leg,14,ring(0,lz,g*lw,g*lw),r=>r[0]>12?mix2('th'+n,'hips',r[0],14.6,18.6):r[0]>5?mix2('kn'+n,'th'+n,r[0],8.1,10.8):mix2('ft'+n,'kn'+n,r[0],.5,2),r=>r[0]>12?bot:sk);
+   const ax=W['ft'+n];skinOf(SWIM_BODY.foot,10,r=>(c,s2)=>[ax.x+r[0]*hs,ax.y+(r[1]+r[2]*c)*hs,ax.z+r[3]*s2*hs*Math.sqrt(g)],()=>[['ft'+n,1]],()=>sk);
+   soleParts.push(add('ft'+n,G.box,sk,.9*hs,-1.2*hs,0,2.6*hs,.18,1.1*hs))}
+ }else{
  // pelvis and legs
  add('hips',G.rbox,L.bottom==='skirt'&&!dress?bot:dress?tc:bot,0,.2*hs,0,4.6*g,3.4*hs,7*D.hip*g);
  for(const[s,th,kn,ft]of[[1,'thR','knR','ftR'],[-1,'thL','knL','ftL']]){const tr=1.55*g*(D.f?1.04:1);
@@ -250,6 +297,7 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
   add(sh,G.limb,sleeveLong?tc:sk,0,.4,0,ar,D.up+.5,ar);if(!sleeveLong&&!dress)add(sh,G.limb,top==='kente'?'#d4ac0d':tc,0,.6,0,ar*1.2,D.up*.48,ar*1.2);if(dress)add(sh,G.limb,tc,0,.6,0,ar*1.15,D.up*.22,ar*1.15);
   add(el,G.limb,sleeveLong?tc:sk,0,.2,0,ar*.86,D.fore+.2,ar*.86);if(sleeveLong)add(el,G.limb,shade(tc,-.15),0,-D.fore+.9,0,ar*.9,1,ar*.9);
   add(ha,G.rbox,sk,.15,-1.1*hs,0,1.15*hs,2.2*hs,1.55*hs*D.arm*(D.f?.9:1));add(ha,G.rbox,sk,.75*hs,-.55*hs,0,.6,1.1,.55,0,0,-.5)}
+ }
  // neck and head
  add('neck',G.cyl,sk,0,.55*hs,0,.95*hs*g,1.9*hs,.95*hs*g);
  add('head',G.sph,sk,.12*hs,2.25*hs,0,2.12*hs,2.45*hs,1.88*hs);add('head',G.rbox,sk,.9*hs,1*hs,0,2.4*hs,1.8*hs,2.8*hs);
@@ -263,6 +311,8 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
  // hair
  const cap=(y,sx,sy,sz,x)=>add('head',G.hsph,hc,(x||0)-.05*hs,y,0,sx,sy,sz,0,0,.18);
  switch(L.hair){
+  // a swimming cap over long hair
+  case'cap':add('head',G.hsph,L.capCol||'#f1f5f9',-.08*hs,2.42*hs,0,2.32*hs,2.62*hs,2.08*hs,0,0,.2);break;
   case'fade':cap(2.45*hs,2.22*hs,2.4*hs,1.98*hs);break;
   case'afro':add('head',G.sph,hc,-.45*hs,3.15*hs,0,3.05*hs,2.85*hs,3*hs);break;
   case'cornrows':cap(2.4*hs,2.2*hs,2.45*hs,1.97*hs);for(let i=-2;i<=2;i++)add('head',G.cyl,shade(hc,.18),-.2*hs,4.25*hs-Math.abs(i)*.15,i*.55*hs,.22,4.1*hs,.22,0,0,Math.PI/2-.1);break;
@@ -273,6 +323,7 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
  if(L.beard==='full'){add('head',G.sph,hc,.55*hs,1.15*hs,0,1.95*hs,1.45*hs,1.95*hs);add('jaw',G.box,lip,.25,-.3*hs,0,.24*hs,.26*hs,.85*hs)}
  if(L.beard==='stubble')add('head',G.rbox,shade(sk,-.35),.95*hs,.95*hs,0,2.42*hs,1.4*hs,2.82*hs);
  if(L.beard==='goatee')add('head',G.rbox,hc,2.15*hs,.45*hs,0,.6*hs,.9*hs,.9*hs);
+ if(L.goggles){for(const s of[1,-1]){add('head',G.rbox,'#0f172a',2.12*hs,2.74*hs,s*.8*hs,.7*hs,.95*hs,1.25*hs);add('head',G.box,'#5fb7d4',2.45*hs,2.76*hs,s*.8*hs,.08,.55*hs,.85*hs);add('head',G.box,'#0f172a',.6*hs,2.8*hs,s*1.93*hs,3*hs,.3*hs,.16)}add('head',G.box,'#0f172a',2.35*hs,2.8*hs,0,.2,.2,.6*hs)}
  if(L.glasses){for(const s of[1,-1]){add('head',G.box,'#111111',2.42*hs,2.7*hs,s*.8*hs,.12,.9*hs,1.15*hs);add('head',G.box,'#9fc3d8',2.46*hs,2.7*hs,s*.8*hs,.05,.7*hs,.95*hs)}add('head',G.box,'#111111',2.42*hs,2.85*hs,0,.12,.14,.5*hs);for(const s of[1,-1])add('head',G.box,'#111111',1.1*hs,2.85*hs,s*1.95*hs,2.6*hs,.12,.1)}
  // one geometry, one skinned mesh, one draw call per person
  let n=0;for(const p of parts)n+=p.attributes.position.count;const Pp=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3),SI=new Uint16Array(n*4),SW=new Float32Array(n*4),solePoints=[];let o=0;
@@ -282,7 +333,7 @@ function mkRig(L,opts){const G=rigGeos(),D=dimsOf(L),hs=D.hs,sk=LK.skin[L.skin],
  const soleOffset=Math.max(0,-Math.min(...solePoints.map(i=>Pp[i*3+1])));
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.BufferAttribute(Pp,3));geo.setAttribute('normal',new T.BufferAttribute(N,3));geo.setAttribute('color',new T.BufferAttribute(C,3));geo.setAttribute('skinIndex',new T.BufferAttribute(SI,4));geo.setAttribute('skinWeight',new T.BufferAttribute(SW,4));
  geo.computeBoundingSphere();geo.boundingSphere.radius=Math.max(geo.boundingSphere.radius,24);
- if(!skinMat)skinMat=new T.MeshLambertMaterial({vertexColors:true,skinning:true});
+ if(!skinMat){skinMat=new T.MeshLambertMaterial({vertexColors:true,skinning:true});if(typeof wetMat==='function')wetMat(skinMat,.42)}
  const mesh=new T.SkinnedMesh(geo,skinMat);mesh.add(B.hips);mesh.bind(new T.Skeleton(bones));mesh.castShadow=true;mesh.receiveShadow=false;mesh.frustumCulled=false;
  const rig=new T.Group();rig.add(mesh);rig.userData={B,D,mesh,solePoints,soleOffset,solePoint:new T.Vector3(),base:{lids:B.lids.position.clone(),mouthR:B.mouthR.position.y,mouthL:B.mouthL.position.y,browR:B.browR.position.y,browL:B.browL.position.y,hipY:D.hipY}};return rig}
 function rigSoleHeight(rig){const{mesh,solePoints,solePoint}=rig.userData;rig.updateMatrixWorld(true);let minY=Infinity;for(const i of solePoints){solePoint.fromBufferAttribute(mesh.geometry.attributes.position,i);mesh.boneTransform(i,solePoint);mesh.localToWorld(solePoint);minY=Math.min(minY,solePoint.y)}return minY}

@@ -21,7 +21,7 @@ function heldMeshes(){const g=new T.Group(),it={};const add=(k,geo,col,x,y,z,sx,
  add('food',G3.box,'#f3e3c3',1,-2.4,0,3.4,1.8,2.6);add('drink',G3.cyl,'#d14b3a',.6,-2.2,0,.9,3.6,.9);add('phone',G3.box,'#111827',.9,-2.2,0,.35,3.2,1.7);add('card',G3.box,'#1f6aa5',.8,-2.3,0,.12,1.3,2.1);add('book',G3.box,'#7c3aed',1.2,-2.4,0,2.6,3.4,.7);
  g.userData.it=it;return g}
 function showHeld(g,k){const it=g.userData.it;for(const n in it)it[n].visible=n===k}
-function rebuildPlayerRig(){if(!scene)return;if(pRig)scene.remove(pRig);pRig=mkRig(playerLook());pRig.traverse(m=>{if(m.isMesh)m.castShadow=true});const h=heldMeshes();pRig.userData.B.haR.add(h);pRig.userData.held=h;scene.add(pRig);buildArms()}
+function rebuildPlayerRig(){if(!scene)return;if(pRig)scene.remove(pRig);pRig=mkRig(player.swimwear?swimLook(playerLook()):playerLook());pRig.traverse(m=>{if(m.isMesh)m.castShadow=true});const h=heldMeshes();pRig.userData.B.haR.add(h);pRig.userData.held=h;scene.add(pRig);buildArms()}
 function placeRig(m,o,z,dt){const floor=typeof zAt==='function'?zAt(o.x,o.y):0,baseY=Number.isFinite(z)?z:floor;
  m.position.set(o.x,baseY,o.y);m.rotation.set(0,-o.a,0);if(o.anim)poseRig(m,o.anim.c);
  const pose=o.pose||(o.state==='fallen'?'fallen':null);
@@ -54,10 +54,10 @@ function placeRider(m,v,bike){const{B,D}=m.userData,hs=D.hs,c={};for(const k of 
  m.updateMatrixWorld(true)}
 
 /* ---------- your arms in first person ---------- */
-function buildArms(){if(fpArms)cam.remove(fpArms);const L=playerLook(),sk=LK.skin[L.skin],long=L.top==='shirt'||L.top==='hoodie',tc=L.top==='kente'?'#d4ac0d':L.top==='dress'?L.topCol:L.topCol;
+function buildArms(){if(fpArms)cam.remove(fpArms);const L=player.swimwear?swimLook(playerLook()):playerLook(),sk=LK.skin[L.skin],bare=L.top==='bare'||L.top==='swimsuit',long=L.top==='shirt'||L.top==='hoodie',tc=L.top==='kente'?'#d4ac0d':L.top==='dress'?L.topCol:L.topCol;
  fpArms=new T.Group();const arm=s=>{const g=new T.Group(),skM=lam(sk);
   const fore=new T.Mesh(new T.CylinderGeometry(.85,1.05,9,10),long?lam(tc):skM);fore.rotation.x=Math.PI/2;fore.position.set(0,0,-2.5);g.add(fore);
-  if(!long){const cuff=new T.Mesh(new T.CylinderGeometry(1.25,1.3,3,10),lam(tc));cuff.rotation.x=Math.PI/2;cuff.position.set(0,0,2.6);g.add(cuff)}
+  if(bare){}else if(!long){const cuff=new T.Mesh(new T.CylinderGeometry(1.25,1.3,3,10),lam(tc));cuff.rotation.x=Math.PI/2;cuff.position.set(0,0,2.6);g.add(cuff)}
   else{const wr=new T.Mesh(new T.CylinderGeometry(.82,.82,1.4,10),skM);wr.rotation.x=Math.PI/2;wr.position.set(0,0,-7.4);g.add(wr)}
   const hand=new T.Group();hand.position.set(0,0,-8);hand.scale.setScalar(.85);g.add(hand);
   const palm=new T.Mesh(G3.box,skM);palm.scale.set(2.3,1.1,2.6);palm.position.z=-1.2;hand.add(palm);
@@ -73,6 +73,7 @@ function poseArms(dt){const A=fpArms.userData,a=player.act,ph=player.anim?player
  if(w>.05&&!a){const s=Math.sin(ph);r.y+=Math.abs(s)*.5*w;r.z+=s*1.3*w;l.y+=Math.abs(Math.cos(ph))*.5*w+(w>.6?2.5:0);l.z-=s*1.3*w;if(w>.6){l=tgt(-6,-7.6+Math.abs(Math.cos(ph))*.6,-5-s*1.6,.3,-.1)}}
  if(mode==='phone'){r=tgt(2.2,-4.6,-9,.95,.1);showHeld(A.held,'phone')}
  else showHeld(A.held,hold?hold.k:null);
+ if(player.sw&&player.sw.m!=='wade'&&mode==='play')[r,l]=swimArms();
  if(a){const u=clamp(a.t/a.d,0,1),k=a.k;
   if(k==='eat'||k==='drink'){const c=(a.t%1.5)/1.5,up=k==='drink'?bump(u):Math.max(0,Math.sin(c*Math.PI));r=tgt(4-up*2.5,-6+up*3.6,-7+up*2.2,.4+up*.7,.15)}
   else if(k==='knock'){const kk=Math.max(0,Math.sin(a.t*16));r=tgt(2.2,-3.2,-10-kk*1.5,1.2,0)}
@@ -178,6 +179,7 @@ function camBlocked(x,z,y){if(player.ins){const I=IN[player.ins.t],o=I.o;if(x<o.
 let camD=64;
 function cameraLife(dt,o){const v=player.veh;let ex,ey,ez,tx,ty,tz;
  if(view==='top'){const hgt=player.ins?330:330,back=player.ins?150:250,z0=player.ins?player.z||0:0;tx=o.x;ty=z0;tz=o.y-10;ex=o.x;ey=z0+hgt;ez=o.y+back;cam.position.set(ex,ey,ez);cam.up.set(0,1,0);cam.lookAt(tx,ty,tz);return}
+ if(player.sw&&!v&&poolCam(dt))return;swimCam.y=null;
  // behind you: follows where you're heading unless you're dragging the camera around
  const sp=v?Math.abs(v.spd):(player.anim?player.anim.spd:0),head=v?(v.spd<-20?v.a+Math.PI:v.a):player.a;
  if(!look.on){cam3.idle+=dt;if(sp>(v?15:30)&&cam3.idle>.6){cam3.yaw+=angDiff(head,cam3.yaw)*Math.min(1,dt*(v?2.6:1.5))}if(v)cam3.pitch+=(.22-cam3.pitch)*Math.min(1,dt*1.5)}else cam3.idle=0;
@@ -202,13 +204,16 @@ function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.l
  IN.hall.doors.forEach((d,i)=>{const m=roomDoorMesh[i];if(m)m.rotation.y=-d.open*1.55});
  // your body: shown from behind and above, your arms in first person
  const showMe=!fp&&!player.veh,riding=!fp&&!!player.veh&&player.veh.kind==='okada';pRig.visible=showMe||riding;if(riding){placeRider(pRig,player.veh,vMesh.get(player.veh));showHeld(pRig.userData.held,null)}
- if(showMe){placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
- if(showMe&&mode==='play'){
+ // in the water the swimmer's pose comes from js/pool3d.js; standing in the shallows it's an ordinary walk with the arms out
+ const sw=showMe?player.sw:null,afloat=sw&&sw.m!=='wade';
+ if(showMe){if(afloat)SwimRig.pose(pRig,dt);else placeRig(pRig,player,player.z||0,dt);showHeld(pRig.userData.held,player.hold?player.hold.k:mode==='phone'||(player.act&&/phone|call/.test(player.act.k))?'phone':null)}
+ if(showMe&&mode==='play'&&!afloat){
   const stair=StairIK.apply(pRig,player,dt,zAt);
   const running=!stair&&RunningIK.apply(pRig,player,dt,standingSurfaceY);
   const walking=!stair&&!running&&WalkingIK.apply(pRig,player,dt,standingSurfaceY);
   if(stair||running||walking)StandingIK.reset();else StandingIK.apply(pRig,player,dt,standingSurfaceY);
  }else{StandingIK.reset();WalkingIK.reset()}
+ if(showMe){if(sw&&!afloat)SwimRig.wade(pRig,dt);SwimRig.blend(pRig,!sw?'land':['wade','air','climb'].includes(sw.m)?sw.m:'swim',dt)}else SwimRig.reset();
  fpArms.visible=fp&&!player.veh&&mode!=='title';if(fpArms.visible)poseArms(dt);
  phoneOnCharge.visible=!!chg;if(chg){const q=chargeSpot(chg);phoneOnCharge.position.set(q.x,q.y,q.z);phoneOnCharge.children[1].material.color.set(st.bat>=100?'#22c55e':'#f59e0b').convertSRGBToLinear()}
  return dt}
@@ -234,7 +239,7 @@ function hud3D(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);if(m
   if(!mis)for(const m of MIS)if(dist(me,m.at)<110){const q=proj(m.at.x,60,m.at.y);if(q)outl(m.name+(done.has(m.id)?' (done)':''),q.x,q.y,16)}}
  else{const I=IN[player.ins.t];for(const q0 of I.people)if(q0.name&&dist(me,q0)<160){const q=proj(q0.x,(q0.z||0)+(q0.pose==='sit'?34:42),q0.y);if(q)outl(q0.name,q.x,q.y,12)}}
  let shown=0;for(const p of[...(player.ins?IN[player.ins.t].people:peds),...(player.ins?[]:veh)]){if(!p.bub||p===player.veh||shown>=3)continue;const d=dist(me,p);if(d>320)continue;const q=proj(p.x,(p.z||0)+(p.len?30:48),p.y);if(!q)continue;pill(p.bub.text,q.x,q.y,'rgba(255,255,255,.95)','#111');shown++}
- if(player.bub){const q=view==='fp'||player.veh?{x:vw/2,y:vh*.6}:proj(player.x,(player.z||0)+50,player.y);if(q)pill(player.bub.text,q.x,q.y,'rgba(252,209,22,.95)','#111')}
+ if(player.bub){const q=view==='fp'||player.veh?{x:vw/2,y:vh*.6}:proj(player.x,player.sw?player.sw.y+26:(player.z||0)+50,player.y);if(q)pill(player.bub.text,q.x,q.y,'rgba(252,209,22,.95)','#111')}
  for(const f of floats){ctx.globalAlpha=clamp(f.t,0,1);outl(f.text,vw/2,vh*.5-(1.4-f.t)*40,22,f.c);ctx.globalAlpha=1}
  if(view==='fp'&&!player.veh&&mode==='play'){ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(vw/2,vh/2,2.2,0,7);ctx.fill()}
  drawMini();hud()}

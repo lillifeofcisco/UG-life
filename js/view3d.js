@@ -113,7 +113,7 @@ function init3D(){
  // Avoid out-of-range environment reflections on mobile and software WebGL.
  const add=(m,cast,recv)=>{m.castShadow=!!cast;m.receiveShadow=recv!==false;scene.add(m);return m};
  // ground
- {const gm=lam('#ffffff',{map:TX.grass});TX.grass.repeat.set((W+5000)/110,(H+5000)/110);const ground=new T.Mesh(new T.PlaneGeometry(W+5000,H+5000),gm);ground.rotation.x=-Math.PI/2;ground.position.set(W/2,0,H/2);add(ground)}
+ {const gm=lam('#ffffff',{map:TX.grass});TX.grass.repeat.set((W+5000)/110,(H+5000)/110);add(new T.Mesh(groundWithPool(),gm))}
  {const t=TX.grass.clone();t.needsUpdate=true;t.repeat.set(HILL.r/30,HILL.r/30);const hill=new T.Mesh(new T.CircleGeometry(HILL.r,48),lam('#c9e6a8',{map:t}));hill.rotation.x=-Math.PI/2;hill.position.set(HILL.x,.4,HILL.y);add(hill)}
  // roads with kerbs, lane paint and edge lines
  {const kerb=geoBuilder(),asph=geoBuilder(),yel=geoBuilder(),wht=geoBuilder(),edge=geoBuilder();
@@ -129,7 +129,6 @@ function init3D(){
  for(const z of Z){if(z.t==='field')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.pitch,z.w/60,1)}));
   else if(z.t==='track'){flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.track,z.w/50,z.h/50)}),.8);flat(z.x+18,z.y+18,z.w-36,z.h-36,lam('#ffffff',{map:tex(TX.pitch,(z.w-36)/60,1)}),1.2)}
   else if(z.t==='stadium'){oval(z.x+z.w/2,z.y+z.h/2,z.w/2,z.h/2,lam('#ffffff',{map:tex(TX.track,2,2)}),.8);oval(z.x+z.w/2,z.y+z.h/2,z.w/2-26,z.h/2-26,lam('#ffffff',{map:tex(TX.pitch,3,1)}),1.2)}
-  else if(z.t==='pool'){flat(z.x-6,z.y-6,z.w+12,z.h+12,lam('#e8f1f5'),.8);flat(z.x,z.y,z.w,z.h,std('#3da5d9',.08,.1),1.2)}
   else if(z.t==='market'||z.t==='yard')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.dirt,z.w/90,z.h/90)}));
   else if(z.t==='court')flat(z.x,z.y,z.w,z.h,lam('#c0623b'));
   // the garden between the Diaspora halls: lawns, crossing paths and a round bed in the middle
@@ -225,7 +224,7 @@ function init3D(){
  const bar=new T.Group();bar.add(hm(G3.cyl,chrome,.9,28,.9,0,-10,-15,0,0,Math.PI/2),hm(G3.cyl,dk,1.4,6,1.4,-12,-10,-15,0,0,Math.PI/2),hm(G3.cyl,dk,1.4,6,1.4,12,-10,-15,0,0,Math.PI/2),
   hm(G3.cyl,chrome,.35,8,.35,-13,-6,-17,0,0,.3),hm(G3.cyl,chrome,.35,8,.35,13,-6,-17,0,0,-.3),hm(G3.box,chrome,2.8,1.8,.5,-14.5,-2.2,-17),hm(G3.box,chrome,2.8,1.8,.5,14.5,-2.2,-17),hm(G3.cyl,lam('#222'),3,1.2,3,0,-8.5,-14,1.1));
  const tank=hm(G3.box,hoodMat,9,4,15,0,-15,-9);
- hood.add(hb,dash,bar,tank);hoodParts={hb,dash,bar,tank};initLife3D();buildCampusScenery3D()}
+ hood.add(hb,dash,bar,tank);hoodParts={hb,dash,bar,tank};buildPool3D();initLife3D();buildCampusScenery3D()}
 function mkPed(p){return mkPedRig(p)}
 const SKYK={dayTop:'#3b7fd0',dayHor:'#c4e4f4',goldTop:'#3b4f8f',goldHor:'#f5a35a',nightTop:'#03060e',nightHor:'#141d33'};
 function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||player,hi=gfx==='high';
@@ -263,12 +262,12 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  const v=player.veh;
  if(view==='fp'){let ex,ey,eh,yaw,roll=0;
   if(v){const seat={car:[-2,15],taxi:[-2,15],trotro:[10,22],okada:[-3,25]}[v.kind];yaw=v.a+look.yaw;ex=v.x+Math.cos(v.a)*seat[0];ey=v.y+Math.sin(v.a)*seat[0];eh=seat[1]+(v.heave||0);if(v.kind==='okada')roll=-(v.steer||0)*.08;else roll=(v.roll||0)*.5}
-  else{yaw=player.a;ex=player.x;ey=player.y;const sp=player.anim?player.anim.spd:0;eh=(player.z||0)+(player.pose==='sit'?19:player.pose==='lie'?13:player.state==='fallen'?8:27+Math.sin(player.step*2)*(sp>150?1.4:.8)-(player.land||0)*4);roll=Math.sin(player.step)*.006}
+  else{yaw=player.a;ex=player.x;ey=player.y;const sp=player.anim?player.anim.spd:0,eye=player.sw?swimEye():null;eh=(player.z||0)+(player.pose==='sit'?19:player.pose==='lie'?13:player.state==='fallen'?8:27+Math.sin(player.step*2)*(sp>150?1.4:.8)-(player.land||0)*4);roll=Math.sin(player.step)*.006;if(eye){eh=eye.y;roll=eye.roll}}
   let sx=0,sy2=0;if(shake>.2){sx=(Math.random()-.5)*shake*.6;sy2=(Math.random()-.5)*shake*.6;shake*=.88}
   cam.position.set(ex+sx,eh+sy2,ey);cam.rotation.set(player.pose==='lie'&&!v?.9:look.pitch-(v?(v.pitch||0)*.6:0),-yaw-Math.PI/2,roll)}
  else cameraLife(dtL,o);
  skyMesh.position.copy(cam.position);stars.position.copy(cam.position);
- weather3D(dtL,cam.position.x,cam.position.z);
+ weather3D(dtL,cam.position.x,cam.position.z);pool3D();
  hood.visible=!!v&&view==='fp';if(v){const ok=v.kind==='okada',tr=v.kind==='trotro';hoodParts.hb.visible=!ok&&!tr;hoodParts.dash.visible=!ok;hoodParts.bar.visible=hoodParts.tank.visible=ok;
   if(lastHoodCol!==v.color){hoodMat.color.set(v.color).convertSRGBToLinear();lastHoodCol=v.color}}
  if(hi&&!fpsDone&&mode==='play'){const now=Date.now();if(!fpsT0)fpsT0=now;fpsN++;if(now-fpsT0>5000){fpsDone=true;if(fpsN/((now-fpsT0)/1000)<22){setGfx('low');toast('Switched to low graphics so the game runs smoothly. You can change it in the menu.')}}}
