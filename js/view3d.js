@@ -13,6 +13,10 @@ let gfx=(()=>{try{return window.localStorage.getItem('legonlife_gfx')||'high'}ca
 let skyMesh=null,skyU=null,stars=null,clouds=[],lampPts=null,lampPools=null,headPts=null,tailPts=null,bushes=null,pedMat=null,vMats=null,TX=null,G3=null,fpsT0=0,fpsN=0,fpsDone=false;
 const V3a=[],C3={},envMats=[];
 const LIN=c=>new T.Color(c).convertSRGBToLinear();
+// the clock faces on Balme's tower and the Great Hall: hands follow the game clock
+const clockHands=[];
+function clockAngles(min){const m=((min%1440)+1440)%1440;return{h:(m%720)/720*Math.PI*2,m:(m%60)/60*Math.PI*2}}
+function tickClocks(){if(!clockHands.length)return;const a=clockAngles(gameMin);for(const c of clockHands)c.pv.rotation[c.ax]=c.sg*a[c.k]}
 function lam(c,o){return new T.MeshLambertMaterial(Object.assign({color:LIN(c)},o||{}))}
 function std(c,r,mt,o){const m=new T.MeshStandardMaterial(Object.assign({color:LIN(c),roughness:r==null?.8:r,metalness:mt||0},o||{}));envMats.push(m);return m}
 function cvTex(w,h,draw,lin){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;if(!lin)t.encoding=T.sRGBEncoding;
@@ -84,7 +88,9 @@ function roofMesh(arr,mat,flat){const g=new T.BufferGeometry();g.setAttribute('p
  const n=g.attributes.normal.array,uv=new Float32Array(arr.length/3*2);
  for(let i=0;i<arr.length;i+=9){const nx=Math.abs(n[i]),nz=Math.abs(n[i+2]);for(let k=0;k<3;k++){const o=i+k*3,j=o/3*2;if(flat||nz>=nx){uv[j]=arr[o]/24;uv[j+1]=(arr[o+2]*(n[i+2]<0?-1:1)+arr[o+1]*.6)/24}else{uv[j]=arr[o+2]/24;uv[j+1]=(arr[o]*(n[i]<0?-1:1)+arr[o+1]*.6)/24}}}
  g.setAttribute('uv',new T.BufferAttribute(uv,2));const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
-function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catch(e){}const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(q==='high'?'High':'Low');
+function gfxLabel(){const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(gfx==='high'?'High':'Low')}
+gfxLabel();
+function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catch(e){}gfxLabel();
  if(!R3)return;const hi=q==='high';R3.shadowMap.enabled=hi;sunL.castShadow=hi;if(bushes)bushes.visible=hi;for(const c of clouds)c.visible=hi;scene.fog.far=hi?2300:1500;
  scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D()}
 function load3D(){if(v3==='loading')return;if(window.THREE){T=window.THREE;ready3D();return}v3='fail';toast("Using the flat map because the local 3D library could not load.")}
@@ -163,7 +169,7 @@ function init3D(){
   const face=new T.MeshBasicMaterial({color:LIN('#fbf7ea')}),hand=new T.MeshBasicMaterial({color:0x111111});
   for(let k=0;k<4;k++){const a=k*Math.PI/2,fx=Math.sin(a),fz=Math.cos(a),f=new T.Mesh(new T.CylinderGeometry(8,8,1,24),face);f.rotation.set(Math.PI/2,0,0);
    const q=new T.Group();q.position.set(fx*12.4,148,-69+fz*12.4);q.rotation.y=a;f.position.set(0,0,0);q.add(f);
-   for(const[hl,ang]of[[6.5,0],[4.5,2.1]]){const m=new T.Mesh(G3.box,hand);m.scale.set(.9,hl,.6);m.position.set(Math.sin(ang)*hl/2,Math.cos(ang)*hl/2,.8);m.rotation.z=-ang;q.add(m)}g.add(q)}
+   for(const[hl,k,dz]of[[6.5,'m',.9],[4.5,'h',.8]]){const pv=new T.Group();pv.position.z=dz;const m=new T.Mesh(G3.box,hand);m.scale.set(.9,hl,.6);m.position.y=hl/2;pv.add(m);q.add(pv);clockHands.push({pv,k,ax:'z',sg:-1})}g.add(q)}
   const arch=new T.Mesh(new T.CylinderGeometry(11,11,1.4,20,1,false,-Math.PI/2,Math.PI),lam('#3b2a20'));arch.rotation.x=Math.PI/2;arch.position.set(0,25,.4);g.add(arch);
   for(const x of[-10.5,10.5]){const m=new T.Mesh(G3.box,lam('#3b2a20'));m.scale.set(2,25,1.4);m.position.set(x,12.5,.4);g.add(m)}
   {const cv=document.createElement('canvas');cv.width=512;cv.height=64;const x2=cv.getContext('2d');x2.fillStyle='#2a2522';x2.font='900 34px Nunito,sans-serif';x2.textAlign='center';x2.textBaseline='middle';x2.fillText('THE BALME LIBRARY',256,34);
@@ -186,8 +192,10 @@ function init3D(){
    else{const z=m===dt?b.y:b.y+b.h,s=m===dt?-1:1;if(!DOORS[b.k])put('door',clx,14,z+s*.6,16,24,1.6);if(b.k!=='balme')put('canopy',clx,33,z+s*7,30,2,14);put('step',clx,1,z+s*5,24,2,10)}}
   if(b.t==='great'){const tw=new T.Mesh(wallBox(34,130,34,136,104),wm);tw.position.set(cx,65,cz);add(tw,1);
    hipInto(RF,cx,129,cz,52,52,16,1,SOF);const sp=new T.Mesh(new T.ConeGeometry(1.6,18,8),lam('#8f3c26'));sp.position.set(cx,152,cz);add(sp,1);
-   for(const s of[1,-1]){const face=new T.Mesh(new T.CylinderGeometry(11,11,2,24),new T.MeshBasicMaterial({color:LIN('#fbf7ea')}));face.rotation.z=Math.PI/2;face.position.set(cx+s*18,110,cz);scene.add(face);
-    for(const a of[0,1.2]){const hand=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:0x111111}));hand.scale.set(1,a?7:9,1.2);hand.position.set(cx+s*19.2,110+(a?2:4),cz+(a?2:0));hand.rotation.x=a;scene.add(hand)}}}
+   const faceM=new T.MeshBasicMaterial({color:LIN('#fbf7ea')}),handM=new T.MeshBasicMaterial({color:0x111111});
+   for(const s of[1,-1]){const face=new T.Mesh(new T.CylinderGeometry(11,11,2,24),faceM);face.rotation.z=Math.PI/2;face.position.set(cx+s*18,110,cz);scene.add(face);
+    // seen from outside (+x or -x) clockwise is a turn about x of -s times the hand's angle
+    for(const[hl,k,dx]of[[9,'m',19.5],[6,'h',19.2]]){const pv=new T.Group();pv.position.set(cx+s*dx,110,cz);const hand=new T.Mesh(G3.box,handM);hand.scale.set(1,hl,1.2);hand.position.y=hl/2;pv.add(hand);scene.add(pv);clockHands.push({pv,k,ax:'x',sg:-s})}}}
   if(b.t==='mosque'){const d=new T.Mesh(new T.SphereGeometry(b.w*.32,20,12,0,Math.PI*2,0,Math.PI/2),std('#2e8b57',.35,.2));d.position.set(cx,h,cz);add(d,1);
    const mn=new T.Mesh(new T.CylinderGeometry(4,5,70,10),lam('#f7f3e8'));mn.position.set(b.x+6,35,b.y+6);add(mn,1);const mt=new T.Mesh(new T.ConeGeometry(5,10,10),std('#2e8b57',.35,.2));mt.position.set(b.x+6,75,b.y+6);add(mt,1)}
   if(b.t==='clinic'){const cr=new T.Group();for(const[w,hh]of[[14,4],[4,14]]){const m=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));m.scale.set(w,hh,4);cr.add(m)}cr.position.set(cx,h+12,cz);cr.userData.spin=1;scene.add(cr);V3a.push(cr)}
@@ -311,6 +319,7 @@ function mkVeh(v){const g=new T.Group(),L=v.len,Wd=v.wid,Pp={paint:[],glass:[],m
 function mkPed(p){return mkPedRig(p)}
 const SKYK={dayTop:'#3b7fd0',dayHor:'#c4e4f4',goldTop:'#3b4f8f',goldHor:'#f5a35a',nightTop:'#03060e',nightHor:'#141d33'};
 function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||player,hi=gfx==='high';
+ tickClocks();
  if(!C3.a){for(const k in SKYK)C3[k]=new T.Color(SKYK[k]);C3.a=new T.Color();C3.b=new T.Color();C3.sun=new T.Vector3();C3.warm=new T.Color('#ff9d51');C3.white=new T.Color('#fff4e0');C3.moon=new T.Color('#9fb4ff')}
  const ang=(hr-6)/12*Math.PI,sy=Math.sin(ang),gold=Math.max(0,1-Math.abs(sy)/.75)*(Math.cos(ang)<0||hr<12?1:1);
  C3.sun.set(Math.cos(ang)*.92,Math.max(sy,-.25),.3).normalize();

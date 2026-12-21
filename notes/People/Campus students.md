@@ -18,5 +18,7 @@ role: students
 ## Memory
 They remember if you nearly knocked them down, or if you helped them. People you helped may buy you a drink.
 
+Anyone you've talked to or helped is saved, so they keep their name, trait and memory of you the next time you play (up to 40 people).
+
 ## Related
 [[Help requests]] · [[Weekly events]]

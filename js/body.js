@@ -137,7 +137,7 @@ function drawBody2D(o,isP){const L=o.look||ensureLook(o),c=o.anim?o.anim.c:null;
  for(const[sd,th,kn]of[[1,c.thR,c.knR],[-1,c.thL,c.knL]]){const z=sd*1.7*D.hip,kx=len(th,7.4*hs),fx=kx+len(th-kn,8*hs);ctx.strokeStyle=legC;ctx.lineWidth=3.4*hs;ctx.beginPath();ctx.moveTo(0,z);ctx.lineTo(kx,z);ctx.lineTo(fx,z);ctx.stroke();
   ctx.fillStyle=L.shoes==='sandals'?sk:L.shoeCol;ellipse(fx+1.4,z,2.4*hs,1.5*hs)}
  if(L.bottom==='skirt'||L.top==='dress'){ctx.fillStyle=L.top==='dress'?L.topCol:L.botCol;ellipse(1,0,4.4*D.hip,5.2*D.hip)}
- if(L.bag==='backpack'&&!(o===player&&!st.bag)){ctx.fillStyle=L.bagCol;rr(-8.6*hs,-4.6,5*hs,9.2,2);ctx.fill()}
+ if(L.bag==='backpack'){ctx.fillStyle=L.bagCol;rr(-8.6*hs,-4.6,5*hs,9.2,2);ctx.fill()}
  // arms
  const armC=['shirt','hoodie'].includes(L.top)?L.topCol:sk;
  for(const[sd,sh,el,ao]of[[1,c.shR,c.elR,c.aoR],[-1,c.shL,c.elL,c.aoL]]){const z=sd*(4.6*D.sw+ao*4),ex=len(sh,6*hs),hx=ex+len(sh+el,5.4*hs);ctx.strokeStyle=armC;ctx.lineWidth=2.6*hs*D.arm;ctx.beginPath();ctx.moveTo(0,sd*4.2*D.sw);ctx.lineTo(ex,z);ctx.lineTo(hx,z+sd*.5);ctx.stroke();ctx.fillStyle=sk;ellipse(hx,z+sd*.5,1.6,1.6)}

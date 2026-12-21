@@ -6,7 +6,7 @@ const VK={car:{len:44,wid:22,max:430,acc:270,turn:2.7},taxi:{len:44,wid:22,max:4
 const NAMES={car:'car',taxi:'taxi',trotro:'trotro',okada:'okada'};
 const SLOGANS=['GOD DEY','NO KING AS GOD','SEE ME','SIKA ASEM','ONE MAN NO CHOP','PATIENCE'];
 const veh=[];
-function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,color,npc,bub:null,wait:0,stoppedFor:0,blockedFor:0,blockedBy:null,rerouteCooldown:0,force:0,stripe:pick(['#1f6fd1','#e74c3c','#16a085','#8e44ad']),slogan:pick(SLOGANS),pax:0},VK[kind]);veh.push(v);return v}
+function addVeh(kind,x,y,a,color,npc){const v=Object.assign({kind,x,y,a,spd:0,color,npc,bub:null,wait:0,stoppedFor:0,blockedFor:0,blockedBy:null,stuckFor:0,rerouteCooldown:0,back:null,backCooldown:0,backFail:0,force:0,stripe:pick(['#1f6fd1','#e74c3c','#16a085','#8e44ad']),slogan:pick(SLOGANS),pax:0},VK[kind]);veh.push(v);return v}
 function parkAt(k,kind,color,side){const p=P[k];const x=p.x+p.dx*20-p.dy*side,y=p.y+p.dy*20+p.dx*side;const v=addVeh(kind,x,y,Math.atan2(p.dy,p.dx)+Math.PI/2,color);v.parked=true;vehCollide(v);return v}
 const nodes=[],nkey=new Map();
 function nodeOf(p){const k=Math.round(p.x)+','+Math.round(p.y);if(!nkey.has(k)){nkey.set(k,nodes.length);nodes.push({x:p.x,y:p.y,adj:[]})}return nkey.get(k)}
@@ -83,10 +83,36 @@ function trafficSegment(v){
  return {A,B,len,dx,dy,s:(v.x-A.x)*dx+(v.y-A.y)*dy,l:-(v.x-A.x)*dy+(v.y-A.y)*dx};
 }
 function trafficGoal(g,s,l){return {x:g.A.x+g.dx*s-g.dy*l,y:g.A.y+g.dy*s+g.dx*l}}
+// A vehicle nobody is driving counts as stopped for good: parked cars, the
+// Main Gate trotro and any car the player leaves in the road.
+function trafficStationary(o){
+ if(!o||typeof o!=='object')return false;
+ if(o.parked)return true;
+ if(!o.npc)return o!==player.veh&&Math.abs(o.spd||0)<7;
+ return o.stoppedFor>=2.5;
+}
+// How far a driver has strayed from its own lane: heading error plus
+// sideways error. In a stand-off, the driver further out of line backs off.
+function trafficMisalign(v){
+ if(v.from===undefined||v.to===undefined)return 0;
+ const g=trafficSegment(v),l=v.pass?v.pass.l:laneOff(v.lw,v);
+ return Math.abs(angDiff(v.a,Math.atan2(g.dy,g.dx)))+Math.abs(g.l-l)/Math.max(20,v.lw);
+}
+// Two stopped NPCs nose to nose never clear by waiting. Exactly one of them
+// reverses a short way: the one more out of line, or the other if that one
+// has just failed to reverse. Ties go by spawn order, so both never back off.
+function trafficShouldBack(v,o){
+ if(!o||typeof o!=='object'||!o.npc||o.back||Math.abs(o.spd)>6||o.wait<1)return false;
+ if(o.backFail>0&&!(v.backFail>0))return true;
+ if(v.backFail>0&&!(o.backFail>0))return false;
+ const a=trafficMisalign(v),b=trafficMisalign(o);
+ if(Math.abs(a-b)>.05)return a>b;
+ return veh.indexOf(v)>veh.indexOf(o);
+}
 // A pass is a short, pre-checked route on the current road, with a clear merge
 // point. A moving oncoming vehicle is never treated as a parked obstruction.
 function trafficPass(v,g,o){
- if(!o||typeof o!=='object'||o===player.veh||Math.abs(o.spd||0)>7)return null;
+ if(!trafficStationary(o))return null;
  const along=(o.x-g.A.x)*g.dx+(o.y-g.A.y)*g.dy;
  const ol=-(o.x-g.A.x)*g.dy+(o.y-g.A.y)*g.dx;
  if(along<g.s-2)return null;
@@ -136,13 +162,18 @@ function trafficJunctionLimit(v,g){
   trafficJunctions.set(n,v);v.junction=n;return Infinity;
  }
  if(owner===v)return Infinity;
+ // An owner stuck for a long time hands the junction on. The footprint checks
+ // still keep both apart; this only stops a queue waiting on it forever.
+ if(owner&&owner.stuckFor>8&&(v.junction===null||v.junction===undefined)){
+  trafficJunctions.set(n,v);v.junction=n;return Infinity;
+ }
  return Math.sqrt(840*Math.max(0,left-stop));
 }
 function rerouteBlockedTraffic(v,g){
  if(!nodes[v.from].adj.some(e=>e.to!==v.to))return false;
  const target=trafficGoal(g,0,-laneOff(v.lw,v)),dx=target.x-v.x,dy=target.y-v.y,distance=Math.hypot(dx,dy);
  const angle=Math.atan2(dy,dx);
- if(trafficSweep(v,v.x,v.y,v.a,distance,false,angle).hit)return false;
+ if(trafficSweep(v,v.x,v.y,v.a,Math.min(distance,40),true,angle).hit)return false;
  if(v.junction!==undefined&&trafficJunctions.get(v.junction)===v)trafficJunctions.delete(v.junction);
  const from=v.from;v.from=v.to;v.to=from;v.lw=edgeW(v.from,v.to);v.pass=null;v.junction=null;
  v.wait=0;v.blockedFor=0;v.blockedBy=null;v.rerouteCooldown=4;return true;
@@ -150,9 +181,33 @@ function rerouteBlockedTraffic(v,g){
 function npcUpdate(v,dt){
  if(v.bub){v.bub.t-=dt;if(v.bub.t<=0)v.bub=null}
  v.stoppedFor=Math.abs(v.spd)<6?v.stoppedFor+dt:0;
+ // Time without real forward progress, counting stops and reversing alike.
+ v.stuckFor=v.spd>8?Math.max(0,(v.stuckFor||0)-dt*2):(v.stuckFor||0)+dt;
  if(v.rerouteCooldown>0)v.rerouteCooldown=Math.max(0,v.rerouteCooldown-dt);
- if(v.dazed>0){v.dazed-=dt;v.spd*=Math.max(0,1-dt*3);v.pass=null;return}
- const g=trafficSegment(v),normal=laneOff(v.lw,v);
+ if(v.backCooldown>0)v.backCooldown=Math.max(0,v.backCooldown-dt);
+ if(v.backFail>0)v.backFail=Math.max(0,v.backFail-dt);
+ if(v.dazed>0){v.dazed-=dt;v.spd*=Math.max(0,1-dt*3);v.pass=null;v.back=null;return}
+ const g=trafficSegment(v);let normal=laneOff(v.lw,v);
+ // Two wide vehicles (trotro and trotro) do not fit side by side in their
+ // normal lanes on a narrow road, so both keep closer to their own kerb.
+ for(const o of veh){
+  if(o===v||!o.npc||o.from!==v.to||o.to!==v.from)continue;
+  const os=(o.x-g.A.x)*g.dx+(o.y-g.A.y)*g.dy,need=(v.wid+o.wid)/2+8;
+  if(os>g.s-10&&os<g.s+220&&normal+laneOff(o.lw,o)<need)normal=Math.max(normal,Math.min(v.lw/2-1,need/2+.5));
+ }
+ // Reversing out of a stand-off: slowly, checked like any other move, and
+ // turning the nose back towards the lane so the next try is straighter.
+ if(v.back){
+  const b=v.back;b.t+=dt;
+  const step=Math.min(b.left,32*dt),ra=v.a+Math.PI;
+  let a=v.a+clamp(angDiff(Math.atan2(g.dy,g.dx),v.a),-dt*.9,dt*.9);
+  if(trafficObstacle(v,v.x,v.y,a,true))a=v.a;
+  const move=trafficSweep(v,v.x,v.y,a,step,true,ra);
+  if(move.hit){if(b.left>b.total-4)v.backFail=6;v.back=null;v.spd=0;v.backCooldown=2;v.wait=Math.min(v.wait,1.5);return}
+  v.x+=Math.cos(ra)*step;v.y+=Math.sin(ra)*step;v.a=a;v.spd=-step/dt;b.left-=step;
+  if(b.left<=0||b.t>3){v.back=null;v.spd=0;v.backCooldown=3;v.wait=0}
+  return;
+ }
  if(v.pass&&(g.s>=v.pass.end||v.pass.obstacle===player.veh))v.pass=null;
  const endpoint=trafficGoal(g,g.len,normal);
  const junctionLimit=trafficJunctionLimit(v,g);
@@ -166,13 +221,14 @@ function npcUpdate(v,dt){
  if(v.pass&&!v.pass.started){s=v.pass.entryS;if(Math.abs(g.l-l)<3||g.s>=s-3){v.pass.started=true;s=Math.min(g.len,g.s+look)}}
  const goal=trafficGoal(g,s,l),da=Math.atan2(goal.y-v.y,goal.x-v.x);
  const turn=angDiff(da,v.a);let a=v.a+clamp(turn,-dt*5,dt*5);
- if(trafficObstacle(v,v.x,v.y,a))a=v.a;
+ if(trafficObstacle(v,v.x,v.y,a,true))a=v.a;
  const cruise=v.cruise*(v.lw>90?1.25:1),maxSpeed=v.pass?Math.min(cruise,55):cruise;
  const desired=Math.abs(turn)>.9?Math.min(maxSpeed,18):maxSpeed*(Math.abs(turn)>.75?.25:Math.abs(turn)>.35?.55:1);
  // Leave braking space; if an obstacle appears suddenly, the swept check
  // below is a separate hard stop so even a large frame cannot tunnel.
  const horizon=Math.max(18,v.spd*v.spd/(2*420)+15);
- const scan=trafficSweep(v,v.x,v.y,a,horizon,false,da);
+ // Escape-aware: two vehicles left touching may still move apart.
+ const scan=trafficSweep(v,v.x,v.y,a,horizon,true,da);
  const safeSpeed=scan.hit?Math.sqrt(2*420*Math.max(0,scan.clear-8)):desired;
  let speed=v.spd+clamp(Math.min(desired,safeSpeed,junctionLimit)-v.spd,-420*dt,160*dt);
  speed=Math.max(0,Math.min(speed,junctionLimit));
@@ -180,16 +236,22 @@ function npcUpdate(v,dt){
  const move=trafficSweep(v,v.x,v.y,a,step,true,da);
  // Rotate only into clear space; a stationary vehicle remains an obstacle.
  if(!move.hit&&step>0){v.x+=Math.cos(da)*step;v.y+=Math.sin(da)*step;v.a=a;v.spd=speed;}
- else{v.spd=0;if(!trafficObstacle(v,v.x,v.y,a))v.a=a}
+ else{v.spd=0;if(!trafficObstacle(v,v.x,v.y,a,true))v.a=a}
  const blocked=scan.hit&&(v.spd<8||move.hit);
  const obstruction=scan.hit&&typeof scan.hit==='object'?scan.hit:null;
- const stationaryBlocker=obstruction&&(obstruction.parked||obstruction.npc&&obstruction.stoppedFor>=2.5);
+ const stationaryBlocker=trafficStationary(obstruction);
  if(blocked&&stationaryBlocker){
   if(v.blockedBy===obstruction)v.blockedFor+=dt;else{v.blockedBy=obstruction;v.blockedFor=dt}
  }else{v.blockedBy=null;v.blockedFor=0}
  if(blocked){
   v.wait+=dt;
   if(v.wait>1.3&&!v.bub&&Math.random()<.02)say(v,pick(['Pii pii!','Move small!','Herh!']),1.2);
+  // A crooked driver pinned against something that will not move (a parked
+  // car, a wall, the kerb) also backs off and straightens up before retrying.
+  const pinned=(stationaryBlocker||scan.hit==='map'||scan.hit==='road')&&v.wait>=3.5&&!v.backFail&&trafficMisalign(v)>.15;
+  if(v.wait>=2.5&&!v.pass&&!v.backCooldown&&(pinned||trafficShouldBack(v,obstruction))){
+   v.back={left:30,total:30,t:0};v.pass=null;v.blockedFor=0;return;
+  }
   if(v.blockedFor>=5&&!v.pass&&stationaryBlocker&&junctionLimit===Infinity){
    const pass=trafficPass(v,g,obstruction);v.blockedFor=0;if(pass){v.pass=pass;v.wait=0}
   }

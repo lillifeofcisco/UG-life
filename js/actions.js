@@ -35,7 +35,7 @@ function misUpdate(dt){mis.t-=dt;const s=curStep();
  if(mis&&mis.waitT)mis.waitT=Math.max(0,mis.waitT-dt);
  if(mis&&mis.t<=0){banner('Time up!',mis.m.name+(mis.m.job?' failed.':' failed. Try again at its marker.'),1);sfx.lose();endMis()}}
 function advance(){const s=curStep();
- if(s.cost){if(save.money<s.cost){toast('You need '+fmtM(s.cost)+' for this. Check your MoMo.');return}cash(-s.cost,null,mis.m.name)}
+ if(s.cost){if(save.money<s.cost){if(!mis.waitT){toast('You need '+fmtM(s.cost)+' for this. Check your MoMo.');mis.waitT=3}return}cash(-s.cost,null,mis.m.name)}
  if(s.pax){mis.pax+=s.pax;if(mis.veh)mis.veh.pax+=s.pax}
  if(s.drop&&mis.veh){mis.veh.pax=0}
  if(s.fare){const n=2+Math.floor(Math.random()*3);if(mis.veh)mis.veh.pax=Math.min(14,mis.veh.pax+n);cash(s.fare,n+' passengers paid. "Mate, I dey go!"','Trotro fares')}
@@ -54,8 +54,13 @@ function resume(){$('pauseOv').classList.remove('show');mode='play'}
 $('resumeB').addEventListener('click',resume);
 $('gfxB').addEventListener('click',()=>{setGfx(gfx==='high'?'low':'high');toast(gfx==='high'?'High graphics: shadows, bushes and clouds on':'Low graphics: faster on older phones')});
 $('quitB').addEventListener('click',()=>{if(mis){toast('Mission dropped');endMis()}resume()});
+// back to the title screen: drop any mission, save, hide the in-game UI and show the title with Continue
+function backToTitle(){if(mis)endMis();if(bigOpen)toggleMap();for(const k in keys)keys[k]=false;held.run=false;$('pauseOv').classList.remove('show');persist();mode='title';
+ $('stats').classList.remove('show');for(const id of['phoneB','viewB','btns','joyHint','holdP'])if($(id))$(id).style.display='none';
+ $('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block';$('title').classList.add('show');paintCover()}
+$('backTitle').addEventListener('click',backToTitle);
 function startPlay(v){audio();if(!save.lookSet){$('title').classList.remove('show');openLook(()=>startPlay(v));return}
- $('title').classList.remove('show');mode='play';$('stats').classList.add('show');$('phoneB').style.display='inline-block';lastStats='';npcTick(0,true);phoneBadge();showTouch();renderMoney();$('viewB').style.display='inline-block';
+ $('title').classList.remove('show');mode='play';$('stats').classList.add('show');$('phoneB').style.display='inline-block';lastStats='';npcTick(0,true);phoneBadge();showTouch();renderMoney();if(typeof bagPill==='function')bagPill();$('viewB').style.display='inline-block';
  setView(v||'tp');toast(touchUI?'Walk to the blue marker and tap START. Drag the right side to look around.':'Walk to the blue marker and press F. E opens doors, sits and uses things. Space jumps.')}
 $('playB').addEventListener('click',()=>startPlay('tp'));
 $('playFpB').addEventListener('click',()=>startPlay('fp'));

@@ -5,9 +5,19 @@
 /* ---------- stats ---------- */
 const ST0={hp:95,hun:65,en:42,ac:78,rep:65,fit:30,gpaSum:3.42*20,gpaN:20,lvl:200,exLvl:0,min:7*60+40,
  log:[],chat:[],att:{},lastExam:-1,allow:-1,grades:[],wp:null,tip:0,rel:{},hag:{},unl:[],helped:0,
- nextCall:0,meet:null,debt:null,ign:{},job:null,feed:[],flags:{},docDay:-1,notesDay:-1,calls:{}};
+ nextCall:0,meet:null,debt:null,ign:{},job:null,feed:[],flags:{},docDay:-1,notesDay:-1,calls:{},
+ bank:350,bat:82,inv:[],acq:{},acqN:0};
 let st=null;
-function initSt(){const s=save.st||{};for(const k in ST0)if(s[k]===undefined)s[k]=JSON.parse(JSON.stringify(ST0[k]));save.st=s;st=s;gameMin=s.min}
+// Fill in anything an old or damaged save is missing. A field of the wrong type (NaN money,
+// a string where a list goes) is reset to its default, so one bad value can't break a save.
+function stFix(s){if(!s||typeof s!=='object'||Array.isArray(s))s={};
+ for(const k in ST0){const d=ST0[k],v=s[k];let bad=v===undefined;
+  if(!bad&&typeof d==='number')bad=typeof v!=='number'||!isFinite(v);
+  else if(!bad&&Array.isArray(d))bad=!Array.isArray(v);
+  else if(!bad&&d&&typeof d==='object')bad=!v||typeof v!=='object'||Array.isArray(v);
+  if(bad)s[k]=JSON.parse(JSON.stringify(d))}
+ s.bat=clamp(s.bat,0,100);s.inv=s.inv.filter(it=>it&&typeof it==='object'&&typeof it.n==='string');return s}
+function initSt(){const s=stFix(save.st);save.st=s;st=s;gameMin=s.min}
 if(!save.st&&save.money===50&&!done.size)save.money=125.5;
 initSt();
 const cl=v=>clamp(v,0,100);
@@ -115,7 +125,7 @@ function eatCard(k){const E=EAT[k],v0=E.vendor&&vend(E.vendor),v=v0&&!(v0.p&&v0.
  if(v0&&!v)opts.length&&(opts[0].d+=' · '+v0.n+' is closed, so no haggling');
  if(k!=='mall')opts.push({t:'Hang out with friends  '+fmtM(10),d:'1 hour · +5 reputation',fn:()=>{if(pay(10,'Hangout at '+E.n)){passTime(60);addSt({rep:5,en:-3,hun:4});toast('Good vibes. Reputation up')}}});
  else opts.push({t:'Watch a movie  '+fmtM(45),d:'2 hours · +4 reputation, +6 energy',fn:()=>{if(pay(45,'Movie at Legon Mall')){passTime(120);addSt({rep:4,en:6});toast('Nice film. You feel rested')}}});
- if(ev&&ev.k===k)opts.unshift({t:ev.n,d:'1 hour · free · +9 reputation',fn:()=>{passTime(60);addSt({rep:9,en:-6});toast('You owned the dance floor. Reputation up');if(typeof meetCheck==='function')meetCheck(k)}});
+ if(ev&&ev.k===k)opts.unshift({t:ev.n,d:'1 hour · free · +9 reputation',fn:()=>{const at=gameMin;passTime(60);addSt({rep:9,en:-6});toast('You owned the dance floor. Reputation up');if(typeof meetCheck==='function')meetCheck(k,at)}});
  card(E.n,(v?v.n+' is serving. ':'')+'You have '+fmtM(save.money)+'. Hunger '+Math.round(st.hun)+'%.',opts,'#f59e0b')}
 // buy() lives in interact.js: you pay, take the food, then eat it or bag it
 function haggle(k,n,p,h,e){const V=vend(EAT[k].vendor),vk=EAT[k].vendor,hg=st.hag[vk]&&st.hag[vk].d===dayN()?st.hag[vk]:(st.hag[vk]={d:dayN(),f:0});
@@ -169,7 +179,7 @@ function gymCard(s){const o=[];const ev=eventNow();
  else if(s.swim)o.push({t:'Swim  '+fmtM(10),d:'45 min · +12 health, +6 fitness',dis:st.en<16,why:'Too tired to swim',fn:()=>{if(pay(10,'Swimming pool'))work(45,{hp:12,fit:6,en:-16,hun:-10})}});
  else{o.push({t:'Jog four laps',d:'30 min · +6 health, +4 fitness, -12 energy',dis:st.en<15,why:'Too tired to jog',fn:()=>work(30,{hp:6,fit:4,en:-12,hun:-6,rep:s.k==='stadium'?1:0})});
   o.push({t:'Full training session',d:'1 hour · +12 health, +8 fitness, -24 energy',dis:st.en<28,why:'Not enough energy for full training',fn:()=>work(60,{hp:12,fit:8,en:-24,hun:-12})})}
- if(ev&&ev.k===s.k)o.unshift({t:ev.n,d:'1 hour · +7 reputation',fn:()=>{passTime(60);addSt({rep:7,en:-4});toast('What a match! Reputation up')}});
+ if(ev&&ev.k===s.k)o.unshift({t:ev.n,d:'1 hour · +7 reputation',fn:()=>{const at=gameMin;passTime(60);addSt({rep:7,en:-4});toast('What a match! Reputation up');if(typeof meetCheck==='function')meetCheck(s.k,at)}});
  card(s.label.replace('Exercise at ','').replace(/^\w/,c=>c.toUpperCase()),'Health '+Math.round(st.hp)+'% · Fitness '+Math.round(st.fit)+'%. Fitness makes you sprint faster and tire less.',o,'#10b981')}
 function work(m,d){fade(()=>{passTime(m);addSt(d);toast('Health '+Math.round(st.hp)+'% · Fitness '+Math.round(st.fit)+'%')})}
 
@@ -183,7 +193,7 @@ function lectureCard(l){const late=Math.max(0,Math.round(gameMin-l.at));
 function attend(l){fade(()=>{st.att[l.key]='y';const L=l.lec;passTime(Math.max(30,l.at+120-gameMin));addSt({ac:L.ac*studyEff(),en:-8+(L.en||0),rep:L.rep||0});let note='';
  if(L.ask){if(st.ac>=75){addSt({rep:3});note=' Dr. Asante asked you a question and you nailed it.'}else if(st.ac<60){addSt({rep:-2});note=' Dr. Asante asked you a question and you froze.'}}
  if(L.tip){st.tip=5;note=' Dr. Boateng dropped a hint for the next exam.'}
- toast(l.code+' done. Academic '+Math.round(st.ac)+'%.'+note);if(typeof friendAt==='function')friendAt('esi',l.v)})}
+ toast(l.code+' done. Academic '+Math.round(st.ac)+'%.'+note);if(typeof friendAt==='function')friendAt('esi',l.v,Math.max(l.at,Math.min(gameMin-1,l.at+60)))})}
 
 /* events */
 function eventNow(){const wd=wday(),t=tod()/60;if(wd===5&&t>=20)return{k:'market',n:'Join the Friday Night Market jam'};if(wd===6&&t>=15&&t<18)return{k:'stadium',n:'Watch the inter-hall football match'};return null}

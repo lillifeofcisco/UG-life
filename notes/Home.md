@@ -35,6 +35,10 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-16 Landscape on phones]]
 - [[2026-12-19 Walking systems and campus walkway]]
 - [[2026-12-21 Game page updated]]
+- [[2026-12-21 Traffic jams fixed]]
+- [[2026-12-21 Friends you meet and saved acquaintances]]
+- [[2026-12-21 Test runner and game logic tests]]
+- [[2026-12-21 All fixes merged]]
 
 ## Next
 [[Ideas]]

@@ -31,7 +31,8 @@ function closePhone(){$('phoneOv').classList.remove('show');if(mode==='phone')mo
 function phBack(){if(phSub){phSub=null;drawPhone()}else if(phApp){phApp=null;drawPhone()}else closePhone()}
 function go(app,sub){phApp=app;phSub=sub||null;drawPhone()}
 function drawPhone(){const s=$('phScr');s.innerHTML=statusBar()+(phApp?appView():homeView())+'<button class="phBar" data-a="home" aria-label="Home"></button>';s.scrollTop=0;phoneBadge()}
-function statusBar(){return `<div class="phSb"><b>${hm(gameMin)}</b><span class="phNotch"></span><span>MTN ▂▄▆ · ${Math.max(5,Math.round(100-(gameMin%1440)/14.4*.6))}%</span></div>`}
+function batText(){const b=st&&st.bat!==undefined?st.bat:82;return (typeof chg!=='undefined'&&chg?'⚡':'')+Math.round(b)+'%'}
+function statusBar(){return `<div class="phSb"><b>${hm(gameMin)}</b><span class="phNotch"></span><span>MTN ▂▄▆ · ${batText()}</span></div>`}
 function homeView(){const l=nextLecture(),last=[...st.chat].reverse().find(c=>!c.r)||st.chat[st.chat.length-1];
  const next=l?`Next lecture · ${esc(BK[l.v].s)} · ${l.at>=dayN()*1440+1440?esc(whenText(l.at)):hm(l.at)}`:'No lectures this week';
  return `<div class="phHomeTop"><div class="phDay">${DAYS[wday()]}</div><div class="phNext">${next}</div></div>
@@ -94,7 +95,7 @@ function vCamera(){return '<p class="pmuted">Frame your shot on campus, then pre
  (st.job&&st.job.k==='amb'?row('Brand ambassador job','Post a photo taken at Legon Mall'):'')}
 function cameraOn(){closePhone();photoOn=true;document.body.classList.add('photo');$('shotUI').style.display='flex';toast('Frame your shot, then press the shutter')}
 function cameraOff(){photoOn=false;document.body.classList.remove('photo');$('shotUI').style.display='none'}
-function snap(){try{let src;if(view==='fp'&&R3){render3D();src=R3.domElement}else{render();src=cv}
+function snap(){try{let src;if(v3==='ready'&&R3){render3D();src=R3.domElement}else{render();src=cv}
   const w=480,h=Math.round(w*src.height/src.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(src,0,0,w,h);
   const t=document.createElement('canvas');t.width=200;t.height=Math.round(200*h/w);t.getContext('2d').drawImage(c,0,0,t.width,t.height);
   const k=nearPlace(player.veh||player,300);photo={url:c.toDataURL('image/jpeg',.85),th:t.toDataURL('image/jpeg',.6),k,m:gameMin}}
