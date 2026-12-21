@@ -167,7 +167,7 @@ function tillCard(){const I=IN[player.ins.t];const tot=cart.reduce((a,s)=>a+s.p,
 const ATMS=[];{const b=BK.ecobank;if(b){const p=P.ecobank;const x=p.x+(p.dx?-p.dy*26:0),y=p.y+(p.dx?p.dx*26:0);ATMS.push({x,y,a:Math.atan2(-p.dy,-p.dx)})}}
 function nearATM(){if(player.ins){if(player.ins.t!=='mall')return null;const a=IN.mall.L.atm,x=IN.mall.o.x+a.x,y=IN.mall.o.y+a.y;return Math.hypot(player.x-x,player.y-y)<34?{x:x-14,y}:null}
  for(const a of ATMS)if(Math.hypot(player.x-a.x,player.y-a.y)<34)return a;return null}
-function atmUse(a){faceTo(a.x,a.y);player.vx=player.vy=0;if(st.bank===undefined)st.bank=350;player.hold={k:'card',n:'Bank card'};
+function atmUse(a){faceTo(a.x,a.y);player.vx=player.vy=0;player.hold={k:'card',n:'Bank card'};
  doAct('atm',1.6,{tick:(x)=>{if(x.t>.9&&!x.b){x.b=1;sfx.beep()}},fn:()=>{atmMenu()}})}
 function atmMenu(){const w=n=>({t:'Withdraw '+fmtM(n),d:'Bank to MoMo wallet',dis:st.bank<n,why:'Not enough in your bank account',fn:()=>{doAct('atm',1.8,{tick:x=>{if(x.t>.3&&!x.b){x.b=1;tone(300,.9,'sawtooth',.012)}},fn:()=>{st.bank-=n;cash(n,null,'ATM withdrawal');doAct('take',.6,{fn:()=>{player.hold=null;bagPill();toast('Cash taken. Bank balance '+fmtM(st.bank))}})}})}});
  card('ATM','Your bank balance is '+fmtM(st.bank)+'. Your MoMo wallet has '+fmtM(save.money)+'.',[w(50),w(100),w(200),{t:'Deposit '+fmtM(50),d:'MoMo wallet to bank',dis:save.money<50,why:'Not enough in your wallet',fn:()=>{doAct('cash',1.6,{fn:()=>{cash(-50,null,'Bank deposit');st.bank+=50;player.hold=null;toast('Deposited. Bank balance '+fmtM(st.bank))}})}}],'#1f6aa5',()=>{player.hold=null;bagPill()})}
@@ -175,7 +175,7 @@ function atmMenu(){const w=n=>({t:'Withdraw '+fmtM(n),d:'Bank to MoMo wallet',di
 /* ---------- phone battery and charging ---------- */
 let chg=null;
 function phoneDead(){return st.bat!==undefined&&st.bat<=0}
-function batTick(dt){if(st.bat===undefined)st.bat=82;
+function batTick(dt){
  if(chg){st.bat=Math.min(100,st.bat+dt*.9);if(st.bat>=100&&!chg.full){chg.full=1;toast('Your phone is fully charged')}return}
  const use=mode==='phone'?(photoOn?.12:.06):.006;st.bat=Math.max(0,st.bat-dt*use);
  if(st.bat<15&&!st.lowTold){st.lowTold=1;toast('Your phone battery is low. Charge it in your room, at Balme or at the mall.')}if(st.bat>30)st.lowTold=0;
