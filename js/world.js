@@ -3,7 +3,7 @@
 // spawn the world's vehicles and people now that the helpers exist
 // the car park in front of Commonwealth Hall: your ride for the first mission is the blue one, and a red van waits by the wall.
 // The bays right in front of the steps stay empty so people can get by
-for(const[u,kind,col]of[[93.3,'car','#2f6fd6'],[-93.3,'car','#d9dde0'],[-120,'taxi','#7f8c8d'],[120,'car','#23282d'],[-173.3,'car','#8e1b1b'],[146.7,'car','#ecf0f1'],[200,'car','#4a5a66']]){const v=addVeh(kind,527,HY+u,Math.PI,col);v.parked=true;vehCollide(v)}
+for(const[u,kind,col]of[[93.3,'car','#2f6fd6'],[-93.3,'car','#d9dde0'],[-120,'car','#7f8c8d'],[120,'car','#23282d'],[-173.3,'car','#8e1b1b'],[146.7,'car','#ecf0f1'],[200,'car','#4a5a66']]){const v=addVeh(kind,527,HY+u,Math.PI,col);v.parked=true;vehCollide(v)}
 {const v=addVeh('trotro',615,HY-70,Math.PI/2,'#9b2436');v.parked=true;vehCollide(v)}
 parkAt('balme','taxi','#c0392b',-40);
 parkAt('jqb','car','#8e1b1b',40);
