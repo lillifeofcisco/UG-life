@@ -221,10 +221,16 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
  #title .in>.tag{display:none}
  #title .big{grid-column:2}#title h1{grid-row:1}#title p{grid-row:2 / span 3}#title .ctl{grid-row:5 / span 3;grid-template-columns:1fr}
  #title #playB{grid-row:1;margin-top:4px}#title #playFpB{grid-row:2}#title #playTopB{grid-row:3}#title #resetB{grid-row:4}
- #pauseOv .in{display:grid;grid-template-columns:1.1fr 1fr;gap:0 16px;align-items:start}
- #pauseOv h3,#pauseOv #stCard,#pauseOv #misList{grid-column:1}#pauseOv .big{grid-column:2}
- #pauseOv h3{grid-row:1}#pauseOv #stCard{grid-row:2 / span 5}#pauseOv #misList{grid-row:7}
- #pauseOv #resumeB{grid-row:1;margin-top:0}#pauseOv #lookB{grid-row:2}#pauseOv #gfxB{grid-row:3}#pauseOv #quitB{grid-row:4}
+ #pauseOv .in{display:grid;grid-template-columns:1.1fr .5fr .5fr;grid-template-rows:repeat(7,auto) 1fr auto;gap:0 10px;align-items:start}
+ #pauseOv h3,#pauseOv #stCard,#pauseOv #misList{grid-column:1}#pauseOv .big{grid-column:2 / span 2}
+ #pauseOv h3{grid-row:1}#pauseOv #stCard{grid-row:2 / 9}#pauseOv #misList{grid-row:9}
+ #pauseOv #resumeB{grid-row:1;margin-top:0}#pauseOv #lookB{grid-row:2}#pauseOv #gfxB{grid-row:3}
+ /* the four walking and IK switches sit two by two under Graphics; the stats card's
+    extra height goes to the flexible row 8 so the buttons stay packed together */
+ #pauseOv #walkingIKButton,#pauseOv #runningIKButton{grid-column:2}#pauseOv #relaxedWalkButton,#pauseOv #standingIKButton{grid-column:3}
+ #pauseOv #walkingIKButton,#pauseOv #relaxedWalkButton{grid-row:4}#pauseOv #runningIKButton,#pauseOv #standingIKButton{grid-row:5}
+ #pauseOv #walkingIKButton,#pauseOv #relaxedWalkButton,#pauseOv #runningIKButton,#pauseOv #standingIKButton{font-size:12.5px;line-height:1.15;padding:4px 6px}
+ #pauseOv #quitB{grid-row:6}#pauseOv #backTitle{grid-row:7}
  #lookOv .card{max-width:640px}#lookC{width:120px;height:194px}#lookOv h3{font-size:22px}
  #phone{width:min(720px,96vw);height:calc(100vh - 16px);border-radius:30px;border-width:8px}
  .phNotch{left:8px;top:50%;transform:translateY(-50%);width:20px;height:80px}
@@ -250,7 +256,6 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
 .choices{display:flex;gap:7px;margin:18px 0 14px}
 .choices button,#resetB{padding:11px 4px;flex:1;background:#143638db;border:1px solid #ffffff52;border-radius:10px;font-size:13px;font-weight:600}
 #resetB{padding:6px 10px;margin:0 0 8px}
-#pauseOv #backTitle{grid-row:6}
 @media(max-width:760px) and (orientation:portrait){
  #title{align-items:flex-end}#title:after{background:linear-gradient(0deg,#0a3031 12%,#0a3031f2 44%,#0a303199 67%,transparent 87%)}
  .welcome{width:88%;margin:auto 6% 0}.welcome h1{font-size:17vw;margin-bottom:20px}.welcome p{margin-bottom:16px}

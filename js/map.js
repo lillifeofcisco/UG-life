@@ -113,6 +113,11 @@ const ZK={};Z.forEach(z=>ZK[z.k]=z);
 const HILL={x:mx(RING.x),y:my(RING.y),r:RING.r*K-RWD.st/2-6};
 function surfaceHeightAt(x,y){
  if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
+ // the campus footway is paved above whatever it crosses (the hill included)
+ if(typeof campusPath!=='undefined'){let d=Infinity;
+  for(let i=1;i<campusPath.length;i++)d=Math.min(d,segDist(x,y,{a:campusPath[i-1],b:campusPath[i]}));
+  if(d<=15)return .8;if(d<=17)return .63;
+ }
  if(Math.hypot(x-HILL.x,y-HILL.y)<=HILL.r)return .4;
  for(const z of Z){
   if(z.t==='track'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){
@@ -124,10 +129,6 @@ function surfaceHeightAt(x,y){
   if(z.t==='pool'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.7;
   if(z.t==='pool'&&x>=z.x-6&&x<=z.x+z.w+6&&y>=z.y-6&&y<=z.y+z.h+6)return 1.3;
   if(['field','market','yard','court'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
- }
- if(typeof trail!=='undefined')for(let i=1;i<trail.length;i++){
-  const d=segDist(x,y,{a:trail[i-1],b:trail[i]});
-  if(d<=15)return .8;if(d<=17)return .63;
  }
  return 0
 }

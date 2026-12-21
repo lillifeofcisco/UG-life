@@ -105,6 +105,11 @@ function buildRooms(){const tile=cvTex(64,64,(g,w,h)=>{g.fillStyle='#ffffff';g.f
  phoneOnCharge=new T.Group();const ph=new T.Mesh(G3.box,lam('#111827'));ph.scale.set(1.8,.3,3.2);phoneOnCharge.add(ph);const led=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#22c55e')}));led.scale.set(.5,.4,.5);led.position.set(0,.3,1.2);phoneOnCharge.add(led);phoneOnCharge.visible=false;scene.add(phoneOnCharge)}
 function setRoomSign(){if(!scene||!player.ins)return;const I=IN[player.ins.t];if(roomSign)I.g.remove(roomSign);if(roomSign&&roomSign.parent)roomSign.parent.remove(roomSign);
  roomSign=textSprite(BK[player.ins.k].n,.5);roomSign.position.set(I.o.x+I.o.w/2,player.ins.t==='hall'?34:ROOMH[player.ins.t]-12,I.o.y+(player.ins.t==='hall'?250:30));I.g.add(roomSign)}
+// where the phone lies while it charges: on top of the mall's charging kiosk (16 high,
+// set 8 behind its socket point), otherwise on the desk or table by the socket
+function chargeSpot(c){const K=c.t==='mall'&&IN.mall&&IN.mall.L.kiosk;
+ if(K){const kx=IN.mall.o.x+K.x,kz=IN.mall.o.y+K.y;if(Math.hypot(c.x-kx,c.y-kz)<2)return{x:kx,y:(c.z||0)+16.2,z:kz-8}}
+ return{x:c.x,y:(c.z||0)+(c.ins==='commonwealth'?12:11.6),z:c.y}}
 
 /* ---------- benches, ATMs and outdoor doors ---------- */
 function mkBenchGeo(g,x,y,a,z){const ca=Math.cos(a),sa=Math.sin(a),at=(lx,lz)=>[x+lx*ca-lz*sa,y+lx*sa+lz*ca],parts=[];
@@ -125,7 +130,7 @@ function buildOutdoor(){const g=new T.Group();for(const b of benches)mkBenchGeo(
 const RAIN_N=1100;
 function buildWeather(){const p=new Float32Array(RAIN_N*6);for(let i=0;i<RAIN_N;i++){const x=R(-260,260),y=R(0,260),z=R(-260,260);p.set([x,y,z,x+1,y-9,z],i*6)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));rainLines=new T.LineSegments(g,new T.LineBasicMaterial({color:LIN('#b9c6d4'),transparent:true,opacity:.0,depthWrite:false}));rainLines.frustumCulled=false;rainLines.visible=false;scene.add(rainLines);
- const pg=new T.CircleGeometry(1,22);pg.rotateX(-Math.PI/2);puddleM=new T.InstancedMesh(pg,new T.MeshStandardMaterial({color:LIN('#56636d'),roughness:.04,metalness:.75,transparent:true,opacity:.0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),wx.puddles.length||1);
+ const pg=new T.CircleGeometry(1,22);pg.rotateX(-Math.PI/2);puddleM=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:LIN('#a3bdd1'),transparent:true,opacity:.0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),wx.puddles.length||1);
  puddleM.receiveShadow=true;puddleM.visible=false;scene.add(puddleM);
  const fg=new T.BufferGeometry();fg.setAttribute('position',new T.BufferAttribute(new Float32Array(300*3),3));fg.setAttribute('color',new T.BufferAttribute(new Float32Array(300*3),3));
  fxPts=new T.Points(fg,new T.PointsMaterial({size:3.2,vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));fxPts.frustumCulled=false;scene.add(fxPts);
@@ -135,7 +140,7 @@ function weather3D(dt,camX,camZ){const rain=wx.rain,inside=!!player.ins;SW.uTime
  rainLines.visible=rain>.03&&!inside;if(rainLines.visible){rainLines.position.set(camX,cam.position.y-130,camZ);rainLines.material.opacity=Math.min(.55,rain*.7);const p=rainLines.geometry.attributes.position.array,fall=dt*(420+rain*180),wx2=Math.cos(wx.windA)*wx.wind*40*dt,wz=Math.sin(wx.windA)*wx.wind*40*dt;
   for(let i=0;i<RAIN_N;i++){const j=i*6;p[j+1]-=fall;p[j]+=wx2;p[j+2]+=wz;if(p[j+1]<0){p[j+1]+=260;p[j]=R(-260,260);p[j+2]=R(-260,260)}if(p[j]>260)p[j]-=520;if(p[j]<-260)p[j]+=520;if(p[j+2]>260)p[j+2]-=520;if(p[j+2]<-260)p[j+2]+=520;p[j+3]=p[j]+Math.cos(wx.windA)*wx.wind*2;p[j+4]=p[j+1]-9;p[j+5]=p[j+2]+Math.sin(wx.windA)*wx.wind*2}
   rainLines.geometry.attributes.position.needsUpdate=true}
- puddleT-=dt;if(puddleT<=0){puddleT=.5;const s=Math.min(1,wx.wet*1.4);puddleM.visible=s>.04;if(puddleM.visible){wx.puddles.forEach((q,i)=>{CV.d.position.set(q.x,1.45,q.y);CV.d.rotation.set(0,q.a,0);CV.d.scale.set(q.r*s,1,q.r*s*q.e);CV.d.updateMatrix();puddleM.setMatrixAt(i,CV.d.matrix)});puddleM.instanceMatrix.needsUpdate=true;puddleM.material.opacity=.55+.3*s}
+ puddleT-=dt;if(puddleT<=0){puddleT=.5;const s=Math.min(1,wx.wet*1.4);puddleM.visible=s>.04;if(puddleM.visible){wx.puddles.forEach((q,i)=>{CV.d.position.set(q.x,1.45,q.y);CV.d.rotation.set(0,q.a,0);CV.d.scale.set(q.r*s,1,q.r*s*q.e);CV.d.updateMatrix();puddleM.setMatrixAt(i,CV.d.matrix)});puddleM.instanceMatrix.needsUpdate=true;puddleM.material.opacity=.45+.3*s}
   if(asphM){asphM.color.copy(CV.asphC).lerp(CV.asphW,wx.wet*.65);asphM.roughness=.9-.55*wx.wet}}
  // dust, sparks and splashes
  const fp=fxPts.geometry.attributes.position,fc=fxPts.geometry.attributes.color;let n=0;for(const f of fx){if(n>=300)break;fp.setXYZ(n,f.x,f.z,f.y);const c=CV[f.k]||CV.dust;fc.setXYZ(n,c.r,c.g,c.b);n++}for(let i=n;i<300;i++)fp.setXYZ(i,0,-999,0);fp.needsUpdate=fc.needsUpdate=true;
@@ -182,7 +187,7 @@ function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.l
   if(stair||running||walking)StandingIK.reset();else StandingIK.apply(pRig,player,dt,standingSurfaceY);
  }else{StandingIK.reset();WalkingIK.reset()}
  fpArms.visible=fp&&!player.veh&&mode!=='title';if(fpArms.visible)poseArms(dt);
- phoneOnCharge.visible=!!chg;if(chg){phoneOnCharge.position.set(chg.x,chg.z+(chg.ins==='commonwealth'?12:11.6)+(chg.t==='mall'&&!chg.ins?0:0),chg.y);phoneOnCharge.children[1].material.color.set(st.bat>=100?'#22c55e':'#f59e0b').convertSRGBToLinear()}
+ phoneOnCharge.visible=!!chg;if(chg){const q=chargeSpot(chg);phoneOnCharge.position.set(q.x,q.y,q.z);phoneOnCharge.children[1].material.color.set(st.bat>=100?'#22c55e':'#f59e0b').convertSRGBToLinear()}
  return dt}
 
 /* ---------- labels, arrows and speech drawn over the 3D view ---------- */

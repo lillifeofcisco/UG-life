@@ -10,7 +10,7 @@ const mid={x:(road.a.x+road.b.x)/2,y:(road.a.y+road.b.y)/2};
 const curb={x:mid.x-dy/len*(road.w/2+4),y:mid.y+dx/len*(road.w/2+4)};
 let grass=null;for(let x=250;x<W&&!grass;x+=80)for(let y=250;y<H&&!grass;y+=80)if(free(x,y,6)&&surfaceHeightAt(x,y)===0)grass={x,y};
 let field=null;for(const z of Z.filter(q=>q.t==='field'))for(let x=z.x+4;x<z.x+z.w-4&&!field;x+=8)for(let y=z.y+4;y<z.y+z.h-4&&!field;y+=8)if(surfaceHeightAt(x,y)===1.4)field={x,y};
-trail=[{x:500,y:500},{x:700,y:500}];
+campusPath=[{x:500,y:500},{x:700,y:500}];
 const pool=ZK.pool,track=ZK.oval,stadium=ZK.stadium;
 ({road:surfaceHeightAt(mid.x,mid.y),kerb:surfaceHeightAt(curb.x,curb.y),grass:grass&&surfaceHeightAt(grass.x,grass.y),
  hill:surfaceHeightAt(HILL.x,HILL.y),field:field&&surfaceHeightAt(field.x,field.y),pool:surfaceHeightAt(pool.x+pool.w/2,pool.y+pool.h/2),
