@@ -37,7 +37,7 @@ function drawGround(x0,y0,x1,y1){
  roads.forEach((r,i)=>{if(r.k==='st')return;ctx.strokeStyle=r.k==='hw'?'#f2f2f2':'#e9c43a';ctx.lineWidth=r.k==='hw'?5:4;ctx.stroke(roadPaths[i])});
  ctx.setLineDash([]);ctx.lineCap='butt'}
 // a building from above: the roofs, courtyards and porches of its blueprint, lowest first
-function planOf(b){if(b.plan)return b.plan;const m=blueprint(b),fr=m.frame,L=[];
+function planOf(b){if(b.plan)return b.plan;const m=b.m||blueprint(b),fr=m.frame,L=[];
  for(const f of m.F){const A=f.p[0],B2=f.p[1],C=f.p[2],ux=B2[0]-A[0],uy=B2[1]-A[1],uz=B2[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;if(ny/l<.12)continue;
   // light falls from the north-west, so each side of a roof has its own shade
   const wx=(nx*fr.dy+nz*fr.dx)/l,wz=(nz*fr.dy-nx*fr.dx)/l,base=f.m==='tile'?'#b9573a':f.m==='metal'?f.c:f.m==='flat'?'#b3b0a8':f.c;
@@ -136,7 +136,7 @@ function render(){
  const x0=cx-vw/2/zoom-60,y0=cy-vh/2/zoom-60,x1=cx+vw/2/zoom+60,y1=cy+vh/2/zoom+60;
  const vis=(x,y,m)=>x>x0-m&&x<x1+m&&y>y0-m&&y<y1+m;
  ctx.save();ctx.beginPath();ctx.rect(WX,0,W-WX,H);ctx.clip();drawGround(Math.max(WX,x0),Math.max(0,y0),Math.min(W,x1),Math.min(H,y1));ctx.restore();
- campusDetails2D();drawFountain();drawStands();
+ campusDetails2D();for(const f of planOf(BGROUND)){ctx.fillStyle=f.c;ctx.beginPath();f.p.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath();ctx.fill()}drawFountain();drawStands();
  for(const z of Z)if(z.n&&vis(z.x+z.w/2,z.y+z.h/2,z.w))label(z.n,z.x+z.w/2,z.t==='stadium'?z.y+z.h/2+38:z.y+z.h/2,13);
  shelters.forEach(drawShelter);
  stalls.forEach(s=>{if(vis(s.x,s.y,80))drawStall(s)});

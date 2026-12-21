@@ -15,14 +15,15 @@ function addSolid(s){s.id=solids.length;s.q=0;solids.push(s);const b=s.r?{x:s.cx
 
 /* ---------- benches around campus ---------- */
 const benches=[];
-{const r=rngOf(77),near=['balme','commonwealth','volta','legon','akuafo','sarbah','jqb','nblock','bush','market','econ','stats','jubilee','ish','mall','hospital','oval','pent','cedi','registry','limann','kwapong','sey','aka'];
+{const r=rngOf(77),near=['commonwealth','volta','legon','akuafo','sarbah','jqb','nblock','bush','market','econ','stats','jubilee','ish','mall','hospital','oval','pent','cedi','registry','limann','kwapong','sey','aka'];
  for(const k of near){const p=P[k];if(!p)continue;let made=0;
-  for(let i=0;i<40&&made<(k==='balme'||k==='jqb'||k==='market'?2:1);i++){const ang=r()*6.283,d=55+r()*60,x=p.x+Math.cos(ang)*d,y=p.y+Math.sin(ang)*d;
+  for(let i=0;i<40&&made<(k==='jqb'||k==='market'?2:1);i++){const ang=r()*6.283,d=55+r()*60,x=p.x+Math.cos(ang)*d,y=p.y+Math.sin(ang)*d;
    if(x<WX+40||y<40||x>W-40||y>H-40||!free(x,y,26)||onRoad(x,y,16)||hillZone(x,y))continue;if(benches.some(b=>Math.hypot(b.x-x,b.y-y)<70))continue;if(MIS.some(m=>Math.hypot(m.at.x-x,m.at.y-y)<60))continue;
    // face the nearest path so people sit looking out
    const q=nearestRoad(x,y),a=Math.round(Math.atan2(q.y-y,q.x-x)/(Math.PI/2))*(Math.PI/2),hor=Math.abs(Math.cos(a))<.5;
    const b={x,y,a,w:hor?34:12,h:hor?12:34,occ:null,seatH:8.2,bench:1};b.sx=x-b.w/2;b.sy=y-b.h/2;
    addSolid({x:b.sx,y:b.sy,w:b.w,h:b.h});benches.push(b);made++}}}
+for(const[x,z,a,h,white]of BGROUND.benches){const q=BGROUND.at(x,z),hor=Math.abs(Math.cos(a))<.5,b={x:q[0],y:q[1],a,w:hor?34:12,h:hor?12:34,occ:null,seatH:8.2,bench:1,z:h,white};b.sx=b.x-b.w/2;b.sy=b.y-b.h/2;addSolid({x:b.sx,y:b.sy,w:b.w,h:b.h});benches.push(b)}
 function seatSpot(b){return{x:b.x+Math.cos(b.a)*4,y:b.y+Math.sin(b.a)*4}}
 
 /* ---------- inside buildings ---------- */
@@ -96,6 +97,8 @@ for(const k of ENTERABLE){const b=BK[k],p=P[k],dl=Math.abs(p.x-b.x),dr=Math.abs(
  const clx=Math.max(b.x+14,Math.min(b.x+b.w-14,p.x)),clz=Math.max(b.y+14,Math.min(b.y+b.h-14,p.y));
  DOORS[k]=m===dl||m===dr?{k,x:m===dl?b.x:b.x+b.w,y:clz,ax:'z',s:m===dl?-1:1,open:0,want:0}:{k,x:clx,y:m===dt?b.y:b.y+b.h,ax:'x',s:m===dt?-1:1,open:0,want:0};
  const d=DOORS[k];d.ox=d.ax==='z'?d.x+d.s*14:d.x;d.oy=d.ax==='x'?d.y+d.s*14:d.y}
+// Balme's door is across the front court, under the clock tower
+{const m=blueprint(BK.balme),d=DOORS.balme,q=m.frame.at(m.ex,m.doorIn);d.x=q[0];d.y=q[1];d.ox=d.x;d.oy=d.y+d.s*14}
 function nearBDoor(){if(player.veh||player.ins)return null;let best=null,bd=40;for(const k in DOORS){const d=DOORS[k],dd=Math.hypot(player.x-d.ox,player.y-d.oy);if(dd<bd){bd=dd;best=d}}return best}
 function goIn(d){const t=tplOf(d.k),I=IN[t];if(!I)return;faceTo(d.x,d.y);player.vx=player.vy=0;
  doAct('door',1,{fn:()=>{d.want=1;sfx.door(1);doAct('wait',.45,{fn:()=>{fade(()=>{player.ins={t,k:d.k,door:d};player.x=I.exit.x;player.y=I.exit.y-20;player.z=0;player.a=-Math.PI/2;d.want=0;d.open=0;

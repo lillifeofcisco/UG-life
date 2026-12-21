@@ -41,6 +41,7 @@ const FACADES={
  // a shop front
  shop(g,glow){g.fillStyle='#c0392b';g.fillRect(0,8,128,20);g.fillStyle='#fff';g.fillRect(20,14,88,8);g.fillStyle='#33464f';g.fillRect(8,36,112,72);glow(8,36,112,72);g.fillStyle='#d9a53a';g.fillRect(16,74,20,30);g.fillStyle='#b8453a';g.fillRect(42,80,18,24);g.fillStyle='#4f9a5a';g.fillRect(66,72,16,32);g.fillStyle='#eef1f2';for(const x of[8,62,116])g.fillRect(x,36,4,72)}
 };
+Object.assign(FACADES,BALME_FACADES);
 function facadeTextures(){const out={};
  for(const k in FACADES){const r=rngOf(k.length*97+k.charCodeAt(0)),lit=[];for(let i=0;i<16;i++)lit.push(r()<.45);const E=[];
   const map=cvTex(512,512,(g,w,h)=>{g.fillStyle='#fdfbf5';g.fillRect(0,0,w,h);for(let i=0;i<5000;i++){g.fillStyle=['#f1ece1','#ffffff','#e9e3d6'][i%3];g.fillRect(r()*w,r()*h,2,2)}
@@ -73,6 +74,7 @@ function buildBuildings3D(){
     for(const[l,k,z]of[[e.r*.82,'m',.9],[e.r*.56,'h',.7]]){const pv=new T.Group();pv.position.z=z;const h=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:0x111111}));h.scale.set(.9,l,.5);h.position.y=l/2;pv.add(h);g.add(pv);clockHands.push({pv,k,ax:'z',sg:-1})}scene.add(g)}
    else if(e.t==='cross'){const g=new T.Group();for(const[x,y]of[[14,4],[4,14]]){const c=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));c.scale.set(x,y,4);g.add(c)}g.position.set(w[0],e.y+z0,w[1]);g.userData.spin=1;scene.add(g);V3a.push(g)}}
   const s=textSprite(b.s,b.w>150?1:.8),q=m.frame.at(0,-Math.min(m.frame.D/2,14));s.position.set(q[0],z0+(m.labelY||m.top)+18,q[1]);scene.add(s);labelS.push(s)}
+ for(const f of BGROUND.m.F)add(f,BGROUND.fr); // the steps, car parks and garden in front of Balme
  for(const k in buf){const q=buf[k],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));
   const o=new T.Mesh(g,mats[k]);o.castShadow=o.receiveShadow=true;o.name='buildings-'+k;scene.add(o)}
  // all the lettering on one picture, two signs to a row

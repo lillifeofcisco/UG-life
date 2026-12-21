@@ -7,6 +7,7 @@ tags: [system]
 Every building is drawn once, as a blueprint in `js/blueprints.js`. The 3D view, the flat map, the minimap, the walls you bump into and the printed drawings all come from that one drawing, so they always agree. To change how a building looks, change its blueprint.
 
 - **See them all:** run `node tools/make-blueprints.js`. It writes `Legon-Blueprints.html`: a site plan, then a front view and roof plan for each building.
+- **Balme is bigger than one drawing:** its blueprint, the lily pool in front and the fountain quadrangle behind are in `js/balme.js`.
 - **Size:** heights are life-size next to a student. Distances are squeezed to fit the game map, so many buildings are narrower than the real ones, and some plots are a different shape.
 
 ## Drawn from cisco's video

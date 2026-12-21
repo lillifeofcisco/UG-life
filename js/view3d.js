@@ -144,7 +144,7 @@ function init3D(){
  const IB={},ib=(k,geo,mat,cast)=>IB[k]||(IB[k]={geo,mat,cast,list:[]}),put=(k,x,y,z,sx,sy,sz,ry)=>IB[k].list.push([x,y,z,sx,sy,sz,ry||0]);
  const roofM2=(()=>{const t=TX.roofTile.clone();t.needsUpdate=true;t.repeat.set(1,1);return lam('#ffffff',{map:t})})(),sofM=lam('#5a4030');
  // every building, from its blueprint
- buildBuildings3D();
+ buildBuildings3D();buildBalme3D();
  // main gate, rebuilt from a photo of the real one: white walls, square pillars, a dark pierced screen,
  // round windows, terracotta hipped roofs, dark windows over a red-brown plinth on the wings
  {const g=GATE,X=g.x,Zc=g.z,D=g.D,hf=g.half,inr=g.inner,cream=lam('#f4f0e6'),plin=lam('#8a3b28'),rf=[],sf=[];
@@ -181,7 +181,7 @@ function init3D(){
   const fg=new T.BufferGeometry();{const p=[],nS=8;for(let i=0;i<nS;i++){const a=i/nS,b=(i+1)/nS,wa=Math.sin(a*Math.PI)*.16+.02,wb=Math.sin(b*Math.PI)*.16+.02,ya=-a*a*.55,yb=-b*b*.55;p.push(a,ya,-wa,b,yb,-wb,b,yb,wb,a,ya,-wa,b,yb,wb,a,ya,wa)}fg.setAttribute('position',new T.Float32BufferAttribute(p,3));fg.computeVertexNormals()}
   const frond=new T.InstancedMesh(fg,swayMat(new T.MeshLambertMaterial({color:LIN('#2f7d32'),side:T.DoubleSide}),1.6),Math.max(1,palms.length*8));
   let ti=0,ci=0,fi=0;
-  for(const t of trees){if(t.own)continue;const th=t.palm?62+t.h*24:22+t.h*12,r=t.palm?3:4+t.s*.08;const g0=landH(t.cx,t.cy);d.position.set(t.cx,g0+th/2,t.cy);d.rotation.set(0,0,0);d.scale.set(r,th,r);d.updateMatrix();trunk.setMatrixAt(ti++,d.matrix);
+  for(const t of trees){if(t.own)continue;const th=t.palm?62+t.h*24:22+t.h*12+(t.tall||0),r=t.palm?3:4+t.s*.08;const g0=landH(t.cx,t.cy);d.position.set(t.cx,g0+th/2,t.cy);d.rotation.set(0,0,0);d.scale.set(r,th,r);d.updateMatrix();trunk.setMatrixAt(ti++,d.matrix);
    if(t.palm){for(let k=0;k<8;k++){d.position.set(t.cx,g0+th,t.cy);d.rotation.set(0,k/8*6.283+t.h*3,.25+((k%2)*.25));d.scale.set(30+t.s*.4,30,30);d.updateMatrix();frond.setMatrixAt(fi++,d.matrix)}}
    else{const s=t.s*1.05;for(let k=0;k<3;k++){const a=k*2.1+t.h*6;d.position.set(t.cx+Math.cos(a)*s*.42,g0+th+s*.55+(k===0?s*.25:0),t.cy+Math.sin(a)*s*.42);d.rotation.set(t.h*3,a,0);d.scale.set(s*.72,s*.6,s*.72);d.updateMatrix();crown.setMatrixAt(ci,d.matrix);
     col.set(['#2e7a35','#3b8a3a','#4a9440','#2a6b30'][(k+Math.floor(t.h*4))%4]).convertSRGBToLinear();crown.setColorAt(ci++,col)}}}
@@ -189,7 +189,7 @@ function init3D(){
  // hedges and bushes beside buildings and paths
  {const list=[];for(const b of B){const n=Math.round((b.w+b.h)/22);for(let k=0;k<n;k++){const side=k%4,u=Math.random();let x,y;
    if(side===0){x=b.x+u*b.w;y=b.y-9}else if(side===1){x=b.x+u*b.w;y=b.y+b.h+9}else if(side===2){x=b.x-9;y=b.y+u*b.h}else{x=b.x+b.w+9;y=b.y+u*b.h}
-   const p=P[b.k];if(p&&Math.hypot(p.x-x,p.y-y)<44)continue;if(!b.walls.some(q=>x>q.x-12&&x<q.x+q.w+12&&y>q.y-12&&y<q.y+q.h+12)||b.posts.some(q=>q.r&&Math.hypot(q.cx-x,q.cy-y)<12))continue;if(!onRoad(x,y)&&!hillZone(x,y))list.push([x,y])}} // the hill has its own planting: hill-garden.js
+   const p=P[b.k];if(p&&Math.hypot(p.x-x,p.y-y)<44)continue;if(!b.walls.some(q=>x>q.x-12&&x<q.x+q.w+12&&y>q.y-12&&y<q.y+q.h+12)||b.posts.some(q=>q.r&&Math.hypot(q.cx-x,q.cy-y)<12))continue;if(!onRoad(x,y)&&!hillZone(x,y)&&!BGROUND.has(x,y))list.push([x,y])}} // the hill has its own planting: hill-garden.js
   const d=new T.Object3D(),col=new T.Color();bushes=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),swayMat(new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:4,specular:0x111111}),.5),Math.max(1,list.length));
   list.forEach((q,i)=>{const s=5+Math.random()*4;d.position.set(q[0],landH(q[0],q[1])+s*.55,q[1]);d.rotation.set(Math.random(),Math.random()*6,0);d.scale.set(s*1.3,s*.9,s*1.3);d.updateMatrix();bushes.setMatrixAt(i,d.matrix);
    col.set(Math.random()<.15?'#b8406a':Math.random()<.5?'#3d7f34':'#4e8f3a').convertSRGBToLinear();bushes.setColorAt(i,col)});

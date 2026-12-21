@@ -33,7 +33,7 @@ ok('nothing stands on a road or inside another building',()=>{
 ok('every front door has clear ground, and walls stop you beside it',()=>{
  const bad=g.val(`(()=>{const o=[];for(const b of B){const m=blueprint(b),p=P[b.k],d=m.frame.at(m.ex,0);
   if(!free(p.x,p.y,8))o.push(b.k+' door is blocked');if(Math.hypot(p.x-d[0],p.y-d[1])>50)o.push(b.k+' door point is '+Math.round(Math.hypot(p.x-d[0],p.y-d[1]))+' from its door');
-  if(DOORS[b.k]){const q=DOORS[b.k];if(Math.hypot(q.x-d[0],q.y-d[1])>2)o.push(b.k+' swinging door is not in the doorway')}
+  if(DOORS[b.k]){const q=DOORS[b.k];const w=m.frame.at(m.ex,m.doorIn||0);if(Math.hypot(q.x-w[0],q.y-w[1])>2)o.push(b.k+' swinging door is not in the doorway')}
   if(!m.solid){const c=m.frame.at(0,-m.frame.D/2);if(free(c[0],c[1],4))o.push('you can walk through '+b.k)}}return o})()`);
  assert.deepEqual(bad,[]);
 });

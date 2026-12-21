@@ -9,7 +9,7 @@ const root=path.join(__dirname,'..'),pics=process.argv[2]?path.resolve(process.a
 const read=f=>fs.readFileSync(path.join(root,'js',f),'utf8');
 const blank=()=>({getContext:()=>({})});
 const ctx=vm.createContext({console,document:{getElementById:blank,createElement:blank},Path2D:class{moveTo(){}lineTo(){}},Math});
-const G=vm.runInContext(read('setup.js')+'\n'+read('blueprints.js')+'\n'+read('hill.js')+'\n'+read('hill-garden.js')+'\n'+read('map.js')+`
+const G=vm.runInContext(read('setup.js')+'\n'+read('blueprints.js')+'\n'+read('hill.js')+'\n'+read('hill-garden.js')+'\n'+read('balme.js')+'\n'+read('map.js')+`
 ;({roads,Z,BLUE,list:B.map(b=>({b,m:blueprint(b)}))})`,ctx);
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -21,6 +21,7 @@ const row=(n,x0,step,y,w,h)=>Array.from({length:n},(_,i)=>[x0+i*step,y,w,h]);
 const FINISH={louvre:()=>[[30,22,32,72],[66,22,32,72],[22,98,84,6]],loggia:()=>[[13,12,102,70],[20,92,7,20],[48,92,7,20],[76,92,7,20],[104,92,7,20]],pillars:()=>[[16,14,96,114]],
  ribbon:()=>row(4,2,32,30,29,54),clere:()=>[[19,41,42,44],[67,41,42,44]],classroom:()=>[...row(3,23,30,27,23,46),[0,87,128,1]],
  balcony:i=>i%2===0?[[10,10,108,66],[10,78,108,24]]:[[36,30,27,50],[65,30,27,50]],gallery:()=>[[9,12,119,72],[9,87,119,35]],
+ bwin:()=>[[40,34,48,58]],bslat:()=>[[18,16,28,90],[82,16,28,90]],bhigh:()=>[[10,15,50,24],[67,15,50,24]],bgreen:()=>[[13,25,47,66],[67,25,48,66]],bsun:()=>[[6,6,34,116],[46,6,36,116],[88,6,34,116]],
  fins:()=>row(9,8,13,12,7,54),glass:()=>[[5,5,57,81],[66,5,60,81],[5,89,57,38],[66,89,60,38]],shop:()=>[[0,8,128,20],[12,36,50,72],[66,36,50,72]]};
 const normal=p=>{let x=0,y=0,z=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];x+=(a[1]-b[1])*(a[2]+b[2]);y+=(a[2]-b[2])*(a[0]+b[0]);z+=(a[0]-b[0])*(a[1]+b[1])}const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
 

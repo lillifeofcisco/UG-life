@@ -282,16 +282,7 @@ volta:{f:'e',real:[59,21],src:'photo',note:'Low two-storey white court round a g
  m.cross('loggia',WHITE,-21,21,-42,-D+42,'z',37,2,22,21);m.lawn(-h+44,-22,-44,-D+44);m.lawn(22,h-44,-44,-D+44);
  m.block('plain',WHITE,-34,34,3,-20,0,86,1);m.hip(-34,34,3,-42,86,20,9);m.arches(WHITE,-33,33,3,0,42,3,3,{open:.72});m.box('#3a2f28',-24,24,52,78,2.8,3.4);m.cols(-24,24,4.4,50,30,5,3,{ghost:1});m.entry(0,{bare:1,z:3.2});m.sign('VOLTA HALL',0,39.4,6.3,46,4.4,DARK)}},
 cedi:{f:'w',real:[48,47],src:'map',note:'Square conference hall under one big red pyramid roof',draw(m){const{W,D}=m,h=W/2;m.block('ribbon','#f4ead8',-h,h,0,-D,0,38,1);m.band(-h,h,0,-D,0,5,1.2,PLINTH);m.hip(-h,h,0,-D,38,46,14,'metal','#c8503f');m.entry(0,{h:37});m.porch(-26,26,18,34,4,{roof:'gable',rh:14});m.sign('CEDI CONFERENCE CENTRE',0,37.3,18.4,48,4.2,DARK)}},
-balme:{f:'s',real:[82,58],src:'photo',note:'Long tiled front with an arched door, two-storey gabled wings each side, a tiered middle block and a slim clock tower',draw(m){const{W,D}=m,h=W/2,S=66;
- for(const s of[-1,1]){const a=s<0?-h:S,b=s<0?-S:h;m.block('louvre',WHITE,a,b,-4,-D,0,38,2);m.band(a,b,-4,-D,0,6,1.2,PLINTH);m.gable(a,b,-4,-D,76,38,'z',10,TIMBER);
-  for(let i=1;i<9;i++){const x=a+(b-a)*i/9,k=1-Math.abs(i/4.5-1);m.box('#6b4d3b',x-.5,x+.5,77,76+36*k,-4,-3.4)}m.box(WHITE,a-1,b+1,74,77,-5,-2.6)}
- // middle block rises in two steps, with windows between the roofs
- m.block('louvre',WHITE,-S,S,-40,-D,0,40,2);m.hip(-S,S,-40,-D,80,24,12);m.block('clere',WHITE,-40,40,-62,-D+22,96,24,1,null,20);m.hip(-40,40,-62,-D+22,120,20,10);
- // the long low front
- m.block('ribbon',WHITE,-S,S,0,-42,0,42,1);m.band(-S,S,0,-42,0,6,1.2,PLINTH);m.hip(-S,S,0,-46,42,20,10);
- m.block('plain',WHITE,-24,24,2.6,-20,0,50,1);m.gable(-24,24,2.6,-30,50,17,'z',6,WHITE);m.arches(WHITE,-18,18,2.6,0,46,1,2,{open:.72});m.entry(0,{bare:1,z:2.8,h:35});m.sign('THE BALME LIBRARY',0,48.6,3,44,4.6,DARK);
- m.steps(-26,26,2.6,3);
- m.tower(0,-106,24,186,{wins:3,tiers:[[1,12],[.6,18]]})}},
+balme:{f:'s',real:[161,69],src:'photo',note:'Four long tiled wings joined by a cross wing, with open courts between them. A round arch leads through the front court to the tower block and its clock',draw(m){drawBalme(m)}},
 bookshop:{f:'s',real:[19,61],src:'map',note:'Twin of the Economics block: long, white and tiled, with columns at the end that faces the avenue',draw(m){const{W,D}=m,h=W/2;oldBar(m,-h,h,0,-D,2,26,{sh:36});m.entry(0);m.porch(-h+6,h-6,14,34,6,{roof:'flat',w:4.4,foot:PLINTH});m.sign('UNIVERSITY BOOKSHOP',0,37,14.4,76,5,DARK)}},
 econ:{f:'s',real:[19,61],src:'photo',note:'Tall recessed portico on square columns, dark glass door, tiled roof with a second raised roof on top, a round window at the side',draw(m){const{W,D}=m,h=W/2;m.block('ribbon',WHITE,-h,h,-10,-D,0,36,2);m.band(-h,h,-10,-D,0,6,1.2,PLINTH);m.hip(-h,h,-10,-D,72,18,11);m.block('clere',WHITE,-h*.52,h*.52,-26,-D+16,80,16,1,null,18);m.hip(-h*.52,h*.52,-26,-D+16,96,12,8);
  m.block('plain',WHITE,-40,40,0,-12,0,76,1);m.box(DARK,-33,33,0,66,0,.2);for(const x of[14.5,33])m.cols(-x,x,3.4,0,68,2,5.6,{foot:PLINTH});m.box(WHITE,-40,40,68,76,0,7);m.hip(-40,40,6,-26,76,14,7);m.entry(0,{h:36,w:22,door:'#23303a'});m.sign('ECONOMICS',0,72,7.3,44,5.4,DARK);
