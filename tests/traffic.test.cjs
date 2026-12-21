@@ -34,3 +34,11 @@ scenario('parked blocker plus approaching oncoming car',`{const o=addVeh('car',5
 scenario('pedestrian remains protected after long wait',`{peds.push({x:495,y:122});const a=rider(440,122,1);tick(400);a.x<480&&a.spd<8}`);
 scenario('opposing riders on a centreline at max game frame delta',`{const a=rider(400,100,1),b=rider(470,100,-1);tick(150,.05);a.x>470&&b.x<400}`);
 scenario('same-direction moving traffic cannot be classified as parked',`{const a=rider(400,122,1),b=rider(470,122,1);b.cruise=25;tick(240);b.npc&&a.x<b.x}`);
+// Deadlock regressions (Dec 21): each of these used to stall for good.
+scenario('car the player left in the lane is passed',`{const o=addVeh('car',500,122,0,'red',false),a=rider(440,122,1,'car');let p=false;for(let i=0;i<500;i++){tick();p||=a.x>560}p&&!o.npc&&Math.abs(o.x-500)<1}`);
+scenario('two trotros meet on a narrow road',`{const a=rider(300,114,1,'trotro'),b=rider(700,86,-1,'trotro');a.lw=b.lw=60;let pa=false,pb=false;for(let i=0;i<300;i++){tick();pa||=a.x>700;pb||=b.x<300}pa&&pb}`);
+// A player crash can leave two NPCs overlapping. They must be able to drive
+// apart instead of each treating the other as a wall for ever.
+function crashScenario(name,code){run('reset();');assert.ok(run(`{${code};let pa=false,pb=false;for(let i=0;i<400;i++){for(const v of veh)npcUpdate(v,.025);pa||=a.x>600;pb||=b.x>600||b.x<300}pa&&pb&&trafficOverlap(a.x,a.y,a.a,a,b)===0}`),name);console.log('PASS',name)}
+crashScenario('cars left overlapping in one lane drive apart',`const a=rider(440,122,1,'car'),b=rider(472,124,1,'car')`);
+crashScenario('oncoming cars left overlapping drive apart',`const a=rider(440,112,1,'car'),b=rider(470,90,-1,'car')`);

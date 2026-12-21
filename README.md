@@ -14,7 +14,7 @@ Use WASD, arrow keys or the on-screen joystick to move; drag to look around. Pre
 
 Run `node tools/make-single-file.js` from the extracted folder to produce `Legon-Life.html`. No build step is required to play.
 
-Run `node tests/traffic.test.cjs` for isolated traffic checks and `node tests/campus.test.cjs . 60` for a campus traffic simulation. IK regressions are in `tests/standing-ik.cjs`, `tests/terrain-ik.cjs`, `tests/walking-ik.cjs`, `tests/stair-ik.cjs`, `tests/running-ik.cjs` and `tests/relaxed-walk.cjs`.
+Run `node tests/traffic.test.cjs` for isolated traffic checks and `node tests/campus.test.cjs` for a campus traffic simulation (three seeds, 60 seconds each; it fails if any driver is stuck for 20 seconds). IK regressions are in `tests/standing-ik.cjs`, `tests/terrain-ik.cjs`, `tests/walking-ik.cjs`, `tests/stair-ik.cjs`, `tests/running-ik.cjs` and `tests/relaxed-walk.cjs`.
 
 ## Design notes
 
