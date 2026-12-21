@@ -4,7 +4,7 @@ tags: [system]
 
 # Campus walkway
 
-A paved footway added on Dec 19, running from [[Commonwealth Hall]] past Legon Hill, [[Volta Hall]], [[Department of Economics]], [[Balme Library]], the [[University of Ghana Bookshop]], Botanical Gardens Road and [[Department of Geography]] to [[JQB (Jones-Quartey Building)]].
+A paved footway added on Dec 19, running from the fountain at the foot of [[Commonwealth Hall]]'s steps past the ring road, [[Volta Hall]], [[Department of Economics]], [[Balme Library]], the [[University of Ghana Bookshop]], Botanical Gardens Road and [[Department of Geography]] to [[JQB (Jones-Quartey Building)]].
 
 - **Signs** along the way: Commonwealth Hall, Legon Hill, Volta Hall, Economics, Balme Library, University Bookshop, Botanical Gardens Rd, Geography, Jones-Quartey, JQB.
 - **Four zebra crossings** where it meets roads.
@@ -16,4 +16,4 @@ A paved footway added on Dec 19, running from [[Commonwealth Hall]] past Legon H
 The same walk is drawn on the title screen.
 
 ## Related
-[[Roads]] · [[8 o'clock lecture]] · [[Title screen and pause menu]]
+[[Legon Hill]] · [[Roads]] · [[8 o'clock lecture]] · [[Title screen and pause menu]]

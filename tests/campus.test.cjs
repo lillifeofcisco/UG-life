@@ -14,7 +14,7 @@ const source=name=>fs.readFileSync(path.join(game,'js',name),'utf8');
 for(const seed of seeds){
  const ctx=vm.createContext({console,document:{getElementById:()=>({getContext:()=>({})}),createElement:()=>({getContext:()=>({})})},Path2D:class{moveTo(){}lineTo(){}},Math:Object.create(Math)});
  let rand=seed;ctx.Math.random=()=>{rand=(rand*16807)%2147483647;return rand/2147483647};
- vm.runInContext(['setup.js','blueprints.js','map.js','vehicles.js'].map(source).join('\n')+'\nconst player={x:-1000,y:-1000},peds=[]; const say=()=>{};\n'+source('world.js').split('{const pl=')[0],ctx);
+ vm.runInContext(['setup.js','blueprints.js','hill.js','hill-garden.js','map.js','vehicles.js'].map(source).join('\n')+'\nconst player={x:-1000,y:-1000},peds=[]; const say=()=>{};\n'+source('world.js').split('{const pl=')[0],ctx);
  const result=vm.runInContext(`
 const initial=veh.map(v=>({x:v.x,y:v.y})),far=veh.map(()=>0),still=veh.map(()=>0);
 let overlaps=0,maxWait=0,maxStill=0,worst='';

@@ -5,7 +5,7 @@ unlockable: true
 
 # Kojo's lost ID card
 
-**Unlocks:** friendship with [[Kojo]] reaches 65 · **From:** Kojo · **Starts at:** [[Commonwealth Hall]] · **Time limit:** 170 s · **Reward:** GH₵35, Kojo +12 friendship
+**Unlocks:** friendship with [[Kojo]] reaches 65 · **From:** Kojo · **Starts at:** [[Commonwealth Hall]] · **Time limit:** 200 s · **Reward:** GH₵35, Kojo +12 friendship
 
 ## Steps
 1. Find Kojo's ID at [[Bush Canteen]].

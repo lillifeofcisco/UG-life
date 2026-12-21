@@ -18,7 +18,7 @@ const benches=[];
 {const r=rngOf(77),near=['balme','commonwealth','volta','legon','akuafo','sarbah','jqb','nblock','bush','market','econ','stats','jubilee','ish','mall','hospital','oval','pent','cedi','registry','limann','kwapong','sey','aka'];
  for(const k of near){const p=P[k];if(!p)continue;let made=0;
   for(let i=0;i<40&&made<(k==='balme'||k==='jqb'||k==='market'?2:1);i++){const ang=r()*6.283,d=55+r()*60,x=p.x+Math.cos(ang)*d,y=p.y+Math.sin(ang)*d;
-   if(x<40||y<40||x>W-40||y>H-40||!free(x,y,26)||onRoad(x,y,16))continue;if(benches.some(b=>Math.hypot(b.x-x,b.y-y)<70))continue;if(MIS.some(m=>Math.hypot(m.at.x-x,m.at.y-y)<60))continue;
+   if(x<WX+40||y<40||x>W-40||y>H-40||!free(x,y,26)||onRoad(x,y,16)||hillZone(x,y))continue;if(benches.some(b=>Math.hypot(b.x-x,b.y-y)<70))continue;if(MIS.some(m=>Math.hypot(m.at.x-x,m.at.y-y)<60))continue;
    // face the nearest path so people sit looking out
    const q=nearestRoad(x,y),a=Math.round(Math.atan2(q.y-y,q.x-x)/(Math.PI/2))*(Math.PI/2),hor=Math.abs(Math.cos(a))<.5;
    const b={x,y,a,w:hor?34:12,h:hor?12:34,occ:null,seatH:8.2,bench:1};b.sx=x-b.w/2;b.sy=y-b.h/2;
@@ -119,7 +119,7 @@ function standUp(){const s=player.seat;if(s){s.occ=null;const q=s.bench?seatSpot
 // people outside sit on benches for a while
 function pedSit(p,dt){if(p.pose==='sit'){p.sitT-=dt;if(p.sitT<=0||p.state==='flee'){const b=p.seat;if(b)b.occ=null;p.pose=null;p.seat=null;p.state='idle';p.t=.5}return true}
  if(p.state!=='idle'||p.named||p.lect||p.fixed||p.need||Math.random()>dt*.08)return false;
- for(const b of benches){if(b.occ||Math.abs(b.x-p.x)>90||Math.abs(b.y-p.y)>90)continue;const q=seatSpot(b);p.x=q.x;p.y=q.y;p.a=b.a;p.pose='sit';p.seatH=b.seatH;p.seat=b;b.occ=p;p.sitT=R(12,45);if(p.hash%3===0)p.act={k:'phone',t:0,d:1e9};return true}
+ for(const b of benches){if(b.occ||Math.abs(b.x-p.x)>90||Math.abs(b.y-p.y)>90||Math.abs(landH(b.x,b.y)-landH(p.x,p.y))>15)continue;const q=seatSpot(b);p.x=q.x;p.y=q.y;p.a=b.a;p.pose='sit';p.seatH=b.seatH;p.seat=b;b.occ=p;p.sitT=R(12,45);if(p.hash%3===0)p.act={k:'phone',t:0,d:1e9};return true}
  return false}
 
 /* ---------- your bag and what's in your hands ---------- */

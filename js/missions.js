@@ -3,7 +3,7 @@
 /* ---------- missions ---------- */
 const nearDoor=(k,side)=>({x:P[k].x+P[k].dx*10-P[k].dy*side,y:P[k].y+P[k].dy*10+P[k].dx*side});
 const MIS=[
- {id:'lecture',name:"8 o'clock lecture",col:'#3b82f6',at:nearDoor('commonwealth',-60),time:112,reward:20,
+ {id:'lecture',name:"8 o'clock lecture",col:'#3b82f6',at:{x:566,y:HY+93},time:112,reward:20,
   intro:"You overslept in Commonwealth Hall and your Economics lecture is at JQB, over by the main gate. The lecturer locks the door at eight. Run down Legon Hill or grab the car parked outside.",
   steps:[{to:P.jqb,text:'Get to JQB',msg:'Made it! You slide into the back row.'}]},
  {id:'food',name:'Night market run',col:'#f59e0b',at:nearDoor('akuafo',-60),time:250,reward:30,
@@ -20,5 +20,6 @@ const MIS=[
   steps:[{veh:'okada',text:'Hop on the okada'},{to:P.stats,text:'Reach the Department of Statistics',msg:'You sit down just as the papers go out'}]},
 ];
 MIS.forEach(m=>{const o={x:m.at.x,y:m.at.y};collide(o,14);m.at=o});
-{const s=nearDoor('commonwealth',-20);player.x=s.x;player.y=s.y;collide(player,8)}
+// you start at the foot of the hall steps, looking out over the forecourt and the campus
+{player.x=492;player.y=HY;collide(player,8);player.a=0}
 

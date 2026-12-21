@@ -18,12 +18,15 @@ ok('every building on the map has its own blueprint, sized to its plot',()=>{
    if(!m.F.length||!(m.top>30))o.push(b.k+' is empty');if(Math.abs(b.h3-m.top)>1)o.push(b.k+' height differs from its drawing');
    for(const q of m.F)for(const p of q.p)if(!p.every(Number.isFinite)){o.push(b.k+' has a broken point');break}
    // the drawing stays on the plot, give or take eaves, porches and steps
-   for(const q of m.F)for(const[x,y,z]of q.p)if(Math.abs(x)>f.W/2+22||z>48||z<-f.D-22||y<-1){o.push(b.k+' sticks out at '+[x,y,z].map(Math.round));break}}
+   // (the ends of Commonwealth's front wings stand on the car park, 18 below the gate)
+   for(const q of m.F)for(const[x,y,z]of q.p)if(Math.abs(x)>f.W/2+22||z>48||z<-f.D-22||y<(b.k==='commonwealth'?-19:-1)){o.push(b.k+' sticks out at '+[x,y,z].map(Math.round));break}}
   for(const k in BLUE)if(!BK[k])o.push(k+' is drawn but not on the map');return [...new Set(o)]})()`);
  assert.deepEqual(bad,[]);
 });
 ok('nothing stands on a road or inside another building',()=>{
- const bad=g.val(`(()=>{const o=[];for(const a of B){let r=0;for(let x=a.x;x<=a.x+a.w;x+=4)for(let y=a.y;y<=a.y+a.h;y+=4)if(onRoad(x,y,9))r++;if(r)o.push(a.k+' on a road');
+ const bad=g.val(`(()=>{const o=[];const over=q=>{for(let x=q.x;x<q.x+q.w+4;x+=4)for(let y=q.y;y<q.y+q.h+4;y+=4)if(onRoad(Math.min(x,q.x+q.w),Math.min(y,q.y+q.h),9))return true;return false};
+  // Commonwealth's plot is a cross of courts and wings with empty corners that the ring road rounds, so there each wall and post is checked
+  for(const a of B){if(a.k==='commonwealth'?[...a.walls,...a.posts].some(q=>over(q.r?{x:q.cx-q.r,y:q.cy-q.r,w:2*q.r,h:2*q.r}:q)):over(a))o.push(a.k+' on a road');
   for(const b of B)if(a!==b&&a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)o.push(a.k+' overlaps '+b.k)}return o})()`);
  assert.deepEqual(bad,[]);
 });
@@ -36,9 +39,10 @@ ok('every front door has clear ground, and walls stop you beside it',()=>{
 });
 ok('from any road you can walk to every front door',()=>{
  // flood the campus on foot from the main road, on an 8 unit grid
- const bad=g.val(`(()=>{const S=8,nx=Math.ceil(W/S),ny=Math.ceil(H/S),seen=new Uint8Array(nx*ny),q=[];const add=(i,j)=>{if(i<0||j<0||i>=nx||j>=ny)return;const n=j*nx+i;if(seen[n]||!free(i*S,j*S,5))return;seen[n]=1;q.push(n)};
-  add(Math.round(P.gate.x/S),Math.round(P.gate.y/S));for(let a=0;a<q.length;a++){const i=q[a]%nx,j=q[a]/nx|0;add(i+1,j);add(i-1,j);add(i,j+1);add(i,j-1)}
-  globalThis.__walk=(x,y)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(seen[(Math.round(y/S)+j)*nx+Math.round(x/S)+i])return true;return false};
+ const bad=g.val(`(()=>{const S=8,x0=Math.floor(WX/S),nx=Math.ceil(W/S)-x0,ny=Math.ceil(H/S),seen=new Uint8Array(nx*ny),q=[];// the map runs out west past x = 0 to WX, so column 0 is at WX
+  const add=(i,j)=>{if(i<0||j<0||i>=nx||j>=ny)return;const n=j*nx+i;if(seen[n]||!free((i+x0)*S,j*S,5))return;seen[n]=1;q.push(n)};
+  add(Math.round(P.gate.x/S)-x0,Math.round(P.gate.y/S));for(let a=0;a<q.length;a++){const i=q[a]%nx,j=q[a]/nx|0;add(i+1,j);add(i-1,j);add(i,j+1);add(i,j-1)}
+  globalThis.__walk=(x,y)=>{for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)if(seen[(Math.round(y/S)+j)*nx+Math.round(x/S)-x0+i])return true;return false};
   return B.filter(b=>!__walk(P[b.k].x,P[b.k].y)).map(b=>b.k)})()`);
  assert.deepEqual(bad,[]);
 });
@@ -67,7 +71,7 @@ ok('the Diaspora halls work like the other halls, and the New N Block has its na
 ok('an old save still loads on the bigger map',()=>{
  const o=loadGame({save:{money:321,done:[],st:{min:600}}});assert.equal(o.run('save.money'),321);
  assert.ok(o.run('free(player.x,player.y,4)'),'the player starts on open ground');
- assert.ok(o.run('B.every(b=>b.x>=0&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H)'),'every building is inside the map');
+ assert.ok(o.run('B.every(b=>b.x>=WX&&b.y>=0&&b.x+b.w<=W&&b.y+b.h<=H)'),'every building is inside the map');
 });
 
 /* ---------- the cars ---------- */
