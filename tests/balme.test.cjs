@@ -41,7 +41,20 @@ ok('the garden: the fountain in the middle, four pools you walk between, nothing
  const own=g.run('BGROUND.trees.length');assert.equal(g.run(`trees.filter(t=>BGROUND.has(t.cx,t.cy)).length`),g.run('BGROUND.trees.filter(([x,z])=>{const p=__at(x,z);return BGROUND.has(p[0],p[1])}).length'));assert.ok(own>6);
  assert.equal(g.run('(()=>{const r=BGROUND.rects;let n=0;for(const q of r)for(let x=q.x;x<=q.x+q.w;x+=6)for(let y=q.y;y<=q.y+q.h;y+=6){if(onRoad(x,y))n++;for(const b of B)if(b.k!=="balme"&&x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)n++}return n})()'),0,'clear of roads and other buildings');
 });
-ok('there are benches in the front court and by the fountain to sit on',()=>{
+ok('it sits as it does in Legon: pool and road in front, the round fountain behind, a long block each side of the pool',()=>{
+ const y=g.val('[RING.y?my(576):0,__at(0,BALME.pool.z1)[1],__at(0,BALME.pool.z0)[1],__at(0,BALME.road.z1)[1],BK.balme.y+BK.balme.h,BK.balme.y,my(376),FOUNT.y,my(285)]');
+ for(let i=1;i<y.length;i++)assert.ok(y[i]<y[i-1],'south to north: '+y.map(Math.round).join(' '));
+ const c=g.val('[BK.econ,BK.balme,BK.bookshop].map(b=>b.x+b.w/2)');assert.ok(Math.abs(c[0]+c[2]-2*c[1])<8,'Economics and the Bookshop face each other');assert.equal(g.run('FOUNT.x'),c[1]);
+ assert.ok(g.run('BK.econ.h>2*BK.econ.w&&BK.bookshop.h>2*BK.bookshop.w'));assert.ok(g.run('BK.cedi.x+BK.cedi.w<mx(530)'),'CEDI is over Volta Road');
+ assert.equal(g.run('__free(0,(BALME.pool.z0+BALME.pool.z1)/2,4)'),false,'you do not walk on the pool');
+ for(const[x,z]of[[0,150],[40,256],[-40,256],[0,345],[104,250],[-104,250],[-300,119],[280,119]])assert.ok(g.run(`__free(${x},${z},8)`),'open at '+[x,z]);
+ assert.ok(g.run('(()=>{for(let z=66;z<176;z+=4)if(!__free(10.5,z,7))return z;for(let x=9;x<=42;x+=3)if(!__free(x,172,7))return x;return true})()')===true,'a clear walk from the pool to the steps');
+});
+ok('every building near the library can still be reached at its door',()=>{
+ for(const k of['econ','bookshop','cedi','volta','ugcs','balme'])assert.ok(g.run(`free(P.${k}.x,P.${k}.y,8)`),k);
+ assert.equal(g.val('B.filter(a=>["econ","bookshop","cedi"].includes(a.k)&&B.some(b=>b!==a&&a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h)).map(b=>b.k)').length,0);
+});
+ok('there are benches in the front court, by the pool and by the fountain to sit on',()=>{
  const n=g.val('benches.filter(b=>b.white).map(b=>[b.z,free(seatSpot(b).x+Math.cos(b.a)*14,seatSpot(b).y+Math.sin(b.a)*14,7)])');
  assert.equal(n.length,4);for(const[z,f]of n){assert.equal(z,g.run('BALME.lift'));assert.ok(f,'room to stand up')}
 });

@@ -12,6 +12,10 @@ function buildBalme3D(){
  const flowers=(x,z,y,s,cols)=>{for(let i=0;i<9;i++){const a=i*2.4,d=s*Math.sqrt(i/9);put(G3.ico,i%3?'#3f6d33':'#4f7f3a',x+Math.cos(a)*d,y+1.6,z+Math.sin(a)*d,2.6,2.2,2.6,0,a);put(G3.ico,cols[i%cols.length],x+Math.cos(a+.6)*d,y+3.7,z+Math.sin(a+.6)*d,1.5,1.1,1.5,0,a)}};
  for(const[x,z,y]of G.beds)flowers(x,z,y===undefined?3.4:y,y===undefined?6:8,['#d8342f','#e8564a','#f08a7a']);
  for(const[x,y,z,s,c]of G.shrubs){for(let i=0;i<5;i++)put(G3.ico,i%2?c:'#4b6a35',x+r()*6-3,y+3+r()*4,z+r()*8-4,s*.7,s*.6,s*.7,0,r()*6)}
+ // lily pads on the pool, some in flower
+ for(const[x,z,w,i]of G.lilies){put(G3.cyl6,['#5f9148','#4c7f3e','#77a552'][i%3],x,3.8,z,w,.3,w,0,i);if(i%4===0){put(G3.ico,'#f3c6da',x,4.7,z,1.2,1,1.2);put(G3.ico,'#fff3f7',x,5.4,z,.7,.8,.7)}}
+ // white statues on their stone blocks, turned to the pool
+ for(const[x,z]of G.statues){const c='#e9e7e1',s=x<0?1:-1;put(cone,c,x,18,z,4.6,18,4.2);put(G3.cyl,c,x,23,z,2.7,9,2.2);put(G3.sph,c,x,30.4,z,2,2.5,2);put(G3.cyl6,c,x+s*2.4,24.6,z+2.2,.9,7,.9,0,0,s*.7);put(G3.cyl6,c,x-s*3,22.6,z,.9,8,.9,0,0,-s*.2)}
  // flagpoles with the flag of Ghana
  for(const[x,z]of G.flags){put(G3.cyl6,'#eef0f1',x,75,z,.9,150,.9);put(G3.ico,'#d4a72c',x,151,z,1.6,1.6,1.6);['#ce1126','#fcd116','#006b3f'].forEach((c,i)=>put(G3.box,c,x+15,143-i*5.6,z,28,5.6,.5));put(G3.box,'#111111',x+15,137.4,z+.1,3.4,3.4,.7,0,0,Math.PI/4)}
  // yellow lamp posts with two white globes

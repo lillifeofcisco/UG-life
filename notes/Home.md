@@ -44,6 +44,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 A pool you can really swim in]]
 - [[2026-12-21 Second merge round]]
 - [[2026-12-21 Balme Library from your video]]
+- [[2026-12-21 Balme Library placed like the real one]]
 
 ## Next
 [[Ideas]]
