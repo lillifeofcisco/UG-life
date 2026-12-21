@@ -19,5 +19,12 @@ Traffic follows the roads. Cars have suspension, grip and crashes. Horn: H. Get 
 - A blocked driver can turn round and take another road.
 - Vehicles parked at buildings stay parked.
 
+## Unjamming (since Dec 21)
+- A vehicle nobody is driving counts as parked, so traffic goes round a car you leave in the road.
+- In a nose-to-nose stand-off, one driver reverses a short way and straightens up. The one further out of its lane goes back.
+- Two trotros meeting on a narrow road both keep further to their own side.
+- If the driver using a junction is stuck for over 8 seconds, the next one may go.
+- The Main Gate trotro waits just off the road, clear of passing traffic.
+
 ## Related
-[[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]]
+[[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]] · [[2026-12-21 Traffic jams fixed]]
