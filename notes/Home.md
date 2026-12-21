@@ -1,0 +1,40 @@
+---
+tags: [home]
+---
+
+# Home
+
+Design notebook for **Legon Life**, the UG Legon campus game.
+
+## Places: Halls and hostels
+[[African Union Hall]] · [[Akuafo Hall]] · [[Bani Hostel]] · [[Commonwealth Hall]] · [[Empire Hostel]] · [[Evandy Hostel]] · [[International Students Hostel]] · [[Jubilee Hall]] · [[Legon Hall]] · [[Mensah Sarbah Hall]] · [[Pent Hostel]] · [[Vikings Hostel]] · [[Volta Hall]]
+
+## Places: Academic
+[[Balme Library]] · [[CEDI Conference Hall]] · [[College of Humanities]] · [[Department of Computer Science]] · [[Department of Economics]] · [[Department of Geography]] · [[Department of Home Science]] · [[Department of Mathematics]] · [[Department of Political Science]] · [[Department of Psychology]] · [[Department of Statistics]] · [[Faculty of Agriculture]] · [[Great Hall]] · [[ISSER]] · [[Institute of African Studies]] · [[JQB (Jones-Quartey Building)]] · [[Language Centre]] · [[Legon Centre for International Affairs]] · [[New N Block]] · [[School of Law]] · [[School of Nursing and Midwifery]] · [[School of Pharmacy]] · [[UG Computing Systems]] · [[University Guest Centre]] · [[University Registry]] · [[University of Ghana Bookshop]]
+
+## Places: Food, sport and services
+[[Athletic Oval]] · [[Basketball court]] · [[Bush Canteen]] · [[Ecobank Legon]] · [[Fuel station]] · [[Legon City Mall]] · [[Legon Mosque]] · [[Legon Police Station]] · [[Legon Sports Stadium]] · [[Main Gate]] · [[Night Market]] · [[Rugby Stadium]] · [[Students Medical Examination Centre]] · [[Swimming pool]] · [[Tennis Club]] · [[University Basic School]] · [[University Hospital]]
+
+## People
+[[Esi]] · [[Kojo]] · [[Abena]] · [[Auntie Akos]] · [[Maame Dede]] · [[Prof. Mensah]] · [[Dr. Owusu]] · [[Dr. Asante]] · [[Dr. Boateng]] · [[Nana Yaw]] · [[Mr Tetteh]] · [[Mum]] · [[Campus students]]
+
+## Missions
+[[8 o'clock lecture]] · [[Night market run]] · [[Pick up Esi]] · [[Trotro mate]] · [[Stats exam dash]] · [[SRC campaign posters]] · [[Esi's birthday surprise]] · [[Kojo's lost ID card]] · [[Favours and small jobs]]
+
+## Systems
+[[Student stats]] · [[Lectures and timetable]] · [[Phone apps]] · [[Jobs and money]] · [[Food and vendors]] · [[Weekly events]] · [[Help requests]] · [[Vehicles]] · [[Cameras and controls]] · [[Characters]] · [[Physics and weather]] · [[Inside buildings]] · [[Walking and running]] · [[Campus walkway]] · [[Title screen and pause menu]] · [[Roads]]
+
+## Devlog
+- [[2026-12-15 v1 First playable]]
+- [[2026-12-15 v2 Real campus map and first person]]
+- [[2026-12-15 v3 Detailed 3D and split files]]
+- [[2026-12-15 v4 Student life, people and phone]]
+- [[2026-12-16 v5 Bodies, physics, interaction and cameras]]
+- [[2026-12-16 Real walking distances]]
+- [[2026-12-16 Main gate and Balme from photos]]
+- [[2026-12-16 Landscape on phones]]
+- [[2026-12-19 Walking systems and campus walkway]]
+- [[2026-12-21 Game page updated]]
+
+## Next
+[[Ideas]]

@@ -16,6 +16,10 @@ Run `node tools/make-single-file.js` from the extracted folder to produce `Legon
 
 Run `node tests/traffic.test.cjs` for isolated traffic checks and `node tests/campus.test.cjs . 60` for a campus traffic simulation. IK regressions are in `tests/standing-ik.cjs`, `tests/terrain-ik.cjs`, `tests/walking-ik.cjs`, `tests/stair-ik.cjs`, `tests/running-ik.cjs` and `tests/relaxed-walk.cjs`.
 
+## Design notes
+
+`notes/` is the Legon Life design notebook, copied from the UGVerse Obsidian vault. Start at `notes/Home.md`; it links to every place, person, mission and system note, and to the devlog. Before working on a feature, read the notes it touches. When the work is done, add a dated entry under `notes/Devlog/` and link it from `Home.md`. Ideas for what to build next go in `notes/Ideas.md`. The folder opens as-is in Obsidian, and the `[[wiki links]]` resolve by note name.
+
 ## Where things are
 
 | File | What's in it |
