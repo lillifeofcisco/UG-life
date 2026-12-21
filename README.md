@@ -12,9 +12,17 @@ Use WASD, arrow keys or the on-screen joystick to move; drag to look around. Pre
 
 ## Building and testing
 
-Run `node tools/make-single-file.js` from the extracted folder to produce `Legon-Life.html`. No build step is required to play.
+Run `node tools/make-single-file.js` (or `npm run build`) from the extracted folder to produce `Legon-Life.html`. No build step is required to play.
 
-Run `node tests/traffic.test.cjs` for isolated traffic checks and `node tests/campus.test.cjs` for a campus traffic simulation (three seeds, 60 seconds each; it fails if any driver is stuck for 20 seconds). IK regressions are in `tests/standing-ik.cjs`, `tests/terrain-ik.cjs`, `tests/walking-ik.cjs`, `tests/stair-ik.cjs`, `tests/running-ik.cjs` and `tests/relaxed-walk.cjs`. Bug-fix regressions are in `node tests/phase1-bugs.test.cjs`, Phase 4 visual polish (clocks, kiosk phone, pause menu, puddles) in `node tests/phase4-visuals.test.cjs`, and surface heights in `node tests/grounding.test.cjs`. `node tests/social-save.test.cjs` checks friend meetings, save defaults and remembered acquaintances in headless Chromium (needs Playwright).
+Run `npm test` (or `node tests/run.cjs`) to run every test in `tests/`. Nothing needs installing beyond Node 18 or newer. `npm run test:quick` skips the 60-second campus traffic simulation, and `node tests/run.cjs student phone` runs only the files whose names contain those words. Each file also runs on its own, for example `node tests/phone.test.cjs`.
+
+- Game logic: `student.test.cjs` (stats, saves, lectures, exams), `phone.test.cjs` (phone apps, rides, feed, calls, jobs), `interact.test.cjs` (doors, stairs, seats, bag, food, tills, ATM, charging) and `actions.test.cjs` (vehicles and missions). They load the real game files into Node through `tests/lib/game-vm.cjs`, which stands in for the page, so no browser is needed.
+- Traffic: `traffic.test.cjs` for isolated checks and `campus.test.cjs` for a campus-wide simulation (three seeds, 60 seconds each; it fails if any driver is stuck for 20 seconds).
+- Walking and IK: `standing-ik.cjs`, `terrain-ik.cjs`, `walking-ik.cjs`, `stair-ik.cjs`, `running-ik.cjs`, `relaxed-walk.cjs` and `grounding.test.cjs`.
+- Bug fixes and polish: `phase1-bugs.test.cjs` (Phase 1 regressions) and `phase4-visuals.test.cjs` (clocks, kiosk phone, pause menu, puddles).
+- Social and saves: `social-save.test.cjs` checks friend meetings, save defaults and remembered acquaintances in headless Chromium (needs Playwright).
+
+New test files are picked up automatically: put a `.cjs` file in `tests/` (shared helpers go in `tests/lib/`). Tests that need Playwright are reported as skipped when it isn't installed.
 
 ## Design notes
 
@@ -48,6 +56,8 @@ Run `node tests/traffic.test.cjs` for isolated traffic checks and `node tests/ca
 | `js/hud.js` | Minimap, full map and on-screen info |
 | `js/screen.js` | Landscape play on phones: full screen, turning the screen sideways, and the turn-your-phone note |
 | `js/main.js` | The game loop (loads last) |
+| `tests/` | Automated checks; `npm test` runs them all (see Building and testing) |
+| `package.json` | Shortcuts: `npm test`, `npm run test:quick`, `npm run build`. No dependencies |
 
 The files load in the order listed in `index.html`, and each file can use what the files before it made.
 
