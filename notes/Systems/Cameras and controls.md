@@ -1,0 +1,28 @@
+---
+tags: [system]
+---
+
+# Cameras and controls
+
+Three cameras, one 3D world: behind your student (default), through their eyes with hands visible, and an angled view from above. Press V to switch. You pick one to start with on the [[Title screen and pause menu]].
+
+Since Dec 19 the 3D library comes with the game, so 3D works offline. The flat map is only used if the device can't show 3D.
+
+| Key | Does |
+| --- | --- |
+| WASD or arrows | Move |
+| Mouse drag | Look around |
+| Shift | Run (brake when driving) |
+| E | Get in or out, or use what's in front of you |
+| Space | Jump (brake when driving) |
+| F or Enter | Start a mission or talk |
+| B | Bag |
+| H | Horn |
+| M | Full map |
+| Q | Phone |
+| Esc or P | Pause |
+
+On phones: a touch joystick, on-screen buttons, full screen and landscape.
+
+## Related
+[[Characters]]
