@@ -9,6 +9,13 @@ tags: [system]
 - **Trotro:** big and slow.
 - **Okada:** quick to speed up and turns sharply, but crashes hurt more. You can see your own student riding it.
 
+## Models (since Dec 21)
+Shapes follow the real cars' sizes and lines, and the game tells you which one you got into.
+- **Cars:** Toyota Corolla, Toyota Vitz, Toyota RAV4. White private number plates.
+- **Taxis:** Opel Astra, Toyota Vitz, Kia Picanto. Only the four wings are orange-yellow, as in Ghana, with a TAXI sign on the roof and yellow plates.
+- **Trotros:** Mercedes 207 and Mercedes Sprinter, with a roof rack, a load and a saying on the back.
+- Speed, size on the road and handling are the same as before. The shapes are in `js/vehicles3d.js`.
+
 Traffic follows the roads. Cars have suspension, grip and crashes. Horn: H. Get in or out: E. Shift brakes when you're driving.
 
 ## Traffic (since Dec 19)
@@ -27,4 +34,4 @@ Traffic follows the roads. Cars have suspension, grip and crashes. Horn: H. Get 
 - The Main Gate trotro waits just off the road, clear of passing traffic.
 
 ## Related
-[[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]] · [[2026-12-21 Traffic jams fixed]] · [[2026-12-21 You show on the okada]]
+[[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]] · [[2026-12-21 Traffic jams fixed]] · [[2026-12-21 You show on the okada]] · [[2026-12-21 Buildings from real photos and new halls]]

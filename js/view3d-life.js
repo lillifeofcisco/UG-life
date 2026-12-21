@@ -140,11 +140,12 @@ function mkBenchGeo(g,x,y,a,z){const ca=Math.cos(a),sa=Math.sin(a),at=(lx,lz)=>[
  const m=new T.Mesh(merge(parts),pedMat);m.castShadow=gfx==='high';m.receiveShadow=true;g.add(m);return m}
 function buildOutdoor(){const g=new T.Group();for(const b of benches)mkBenchGeo(g,b.x,b.y,b.a,0);
  for(const a of ATMS){const ca=Math.cos(a.a),sa=Math.sin(a.a),x=a.x+ca*8,z=a.y+sa*8;const box=boxM(g,x,11,z,8,22,8,lam('#1f6aa5'),-a.a);box.castShadow=true;boxM(g,x-ca*4.1,16,z-sa*4.1,.4,5,6,new T.MeshBasicMaterial({color:LIN('#7dd3fc')}),-a.a);const s=textSprite('ATM',.5);s.position.set(x,30,z);g.add(s)}
- for(const k in DOORS){const d=DOORS[k],piv=new T.Group(),mat=std('#4a3426',.55),pn=new T.Mesh(G3.box,mat);pn.castShadow=true;
-  if(d.ax==='z'){piv.position.set(d.x+d.s*.9,2,d.y-8);pn.scale.set(1.6,24,16);pn.position.set(0,12,8)}else{piv.position.set(d.x-8,2,d.y+d.s*.9);pn.scale.set(16,24,1.6);pn.position.set(8,12,0)}
-  piv.add(pn);g.add(piv);doorMesh[k]=piv;
+ for(const k in DOORS){const d=DOORS[k],m=blueprint(BK[k]),piv=new T.Group(),mat=std(m.doorCol,.55),pn=new T.Mesh(G3.box,mat);pn.castShadow=true;
+  // hung on the left post, just in front of the wall it stands against
+  const o=d.s*(m.dz+1);if(d.ax==='z'){piv.position.set(d.x+o,.6,d.y-10);pn.scale.set(1.4,m.dh,20);pn.position.set(0,m.dh/2,10)}else{piv.position.set(d.x-10,.6,d.y+o);pn.scale.set(20,m.dh,1.4);pn.position.set(10,m.dh/2,0)}
+  piv.add(pn);for(const s of[-1,1]){const kn=new T.Mesh(G3.box,lam('#d4b15a'));if(d.ax==='z'){kn.scale.set(.8,2.4,.8);kn.position.set(s*1,16,17)}else{kn.scale.set(.8,2.4,.8);kn.position.set(17,16,s*1)}piv.add(kn)}g.add(piv);doorMesh[k]=piv;
   // a dark opening behind the door
-  if(d.ax==='z')boxM(g,d.x+d.s*.2,14,d.y,.6,24,15.4,lam('#1b140f'));else boxM(g,d.x,14,d.y+d.s*.2,15.4,24,.6,lam('#1b140f'))}
+  const q=d.s*(m.dz+.15);if(d.ax==='z')boxM(g,d.x+q,m.dh/2+.6,d.y,.3,m.dh,19.4,lam('#1b140f'));else boxM(g,d.x,m.dh/2+.6,d.y+q,19.4,m.dh,.3,lam('#1b140f'))}
  scene.add(g)}
 
 /* ---------- rain, puddles, dust and skid marks ---------- */
@@ -173,7 +174,7 @@ function initLife3D(){if(!SW)swayMat(new T.MeshBasicMaterial(),1);buildRooms();b
 /* ---------- the three cameras ---------- */
 function camBlocked(x,z,y){if(player.ins){const I=IN[player.ins.t],o=I.o;if(x<o.x+6||x>o.x+o.w-6||z<o.y+6||z>o.y+o.h-6)return true;
   if(y<(ROOMH[player.ins.t]-4))for(const s of I.solids)if(s.wall&&x>s.x-3&&x<s.x+s.w+3&&z>s.y-3&&z<s.y+s.h+3){if(!s.hgt||y<s.hgt)return true}return false}
- for(const b of B)if(x>b.x-3&&x<b.x+b.w+3&&z>b.y-3&&z<b.y+b.h+3&&y<b.h3+4)return true;return false}
+ for(const b of B)if(y<b.h3+4&&x>b.x-3&&x<b.x+b.w+3&&z>b.y-3&&z<b.y+b.h+3)for(const q of b.walls)if(x>q.x-3&&x<q.x+q.w+3&&z>q.y-3&&z<q.y+q.h+3)return true;return false}
 let camD=64;
 function cameraLife(dt,o){const v=player.veh;let ex,ey,ez,tx,ty,tz;
  if(view==='top'){const hgt=player.ins?330:330,back=player.ins?150:250,z0=player.ins?player.z||0:0;tx=o.x;ty=z0;tz=o.y-10;ex=o.x;ey=z0+hgt;ez=o.y+back;cam.position.set(ex,ey,ez);cam.up.set(0,1,0);cam.lookAt(tx,ty,tz);return}

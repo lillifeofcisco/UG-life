@@ -20,6 +20,7 @@ Run `npm test` (or `node tests/run.cjs`) to run every test in `tests/`. Nothing 
 - Traffic: `traffic.test.cjs` for isolated checks and `campus.test.cjs` for a campus-wide simulation (three seeds, 60 seconds each; it fails if any driver is stuck for 20 seconds).
 - Walking and IK: `standing-ik.cjs`, `terrain-ik.cjs`, `walking-ik.cjs`, `stair-ik.cjs`, `running-ik.cjs`, `relaxed-walk.cjs` and `grounding.test.cjs`.
 - Bug fixes and polish: `phase1-bugs.test.cjs` (Phase 1 regressions) and `phase4-visuals.test.cjs` (clocks, kiosk phone, pause menu, puddles).
+- Buildings and cars: `blueprints.test.cjs` checks that every building fits its plot and can be reached on foot, that the Diaspora halls work, and that the car shapes fit their footprint.
 - Social and saves: `social-save.test.cjs` checks friend meetings, save defaults and remembered acquaintances in headless Chromium (needs Playwright).
 
 New test files are picked up automatically: put a `.cjs` file in `tests/` (shared helpers go in `tests/lib/`). Tests that need Playwright are reported as skipped when it isn't installed.
@@ -35,6 +36,7 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 | `index.html` | The page: menus, buttons and the list of game files |
 | `css/style.css` | All the styles |
 | `js/setup.js` | Canvases, map coordinates and small helpers |
+| `js/blueprints.js` | The shape of every building, drawn once and used by the 3D view, the flat map, the walls and the printed blueprints |
 | `js/map.js` | Roads, buildings, open areas, trees and lamps |
 | `js/campus-art.js` | Shared campus paths, signs, crossings and scenery |
 | `js/vehicles.js` | Cars, taxis, trotros, okadas, traffic and driving |
@@ -51,11 +53,14 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 | `js/interact.js` | Things you do with your hands that take a moment: doors and going inside, stairs, benches and chairs, shops and tills, eating and drinking, the ATM, your bag, charging your phone, knocking on friends' doors, and the rooms inside the halls, the mall, the bookshop and Balme |
 | `js/world.js` | Spawning traffic and people, and the per-frame update |
 | `js/draw2d.js` | The flat map used when the 3D view can't load |
-| `js/view3d.js` | The 3D world (three.js): sky, light, buildings, trees, vehicles, and graphics settings |
+| `js/view3d.js` | The 3D world (three.js): sky, light, ground, trees, and graphics settings |
+| `js/buildings3d.js` | Turns the blueprints into the 3D buildings: wall and window finishes, roofs, signs and clocks |
+| `js/vehicles3d.js` | The cars, taxis, trotros and okadas in 3D, shaped after real models |
 | `js/view3d-life.js` | People in 3D, your hands in first person, inside rooms, swinging doors, benches, rain and puddles, and the three cameras |
 | `js/hud.js` | Minimap, full map and on-screen info |
 | `js/screen.js` | Landscape play on phones: full screen, turning the screen sideways, and the turn-your-phone note |
 | `js/main.js` | The game loop (loads last) |
+| `tools/make-blueprints.js` | Prints the blueprints as a page, `Legon-Blueprints.html` |
 | `tests/` | Automated checks; `npm test` runs them all (see Building and testing) |
 | `package.json` | Shortcuts: `npm test`, `npm run test:quick`, `npm run build`. No dependencies |
 

@@ -11,7 +11,7 @@ A paved footway added on Dec 19, running from [[Commonwealth Hall]] past Legon H
 - **Shade trees and a planted verge** along the avenue.
 - **A koko and bofrot kiosk** near Economics.
 - **A student notice board** outside the Bookshop.
-- **Colonnades** at Economics, the Bookshop and Geography, plus a shaded arcade and entrance canopy at JQB.
+- The building fronts along the way follow photos since Dec 21, so the old added colonnades and the JQB arcade are gone: see [[Buildings and blueprints]].
 
 The same walk is drawn on the title screen.
 

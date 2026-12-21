@@ -101,22 +101,7 @@ function buildCampusScenery3D(){
   cyl(q.x,11.75,q.y,1.15,23.5,'#576360');box(q.x,30,q.y,40,11,1.2,'#1d403b',rot);
   plaque(q.x+Math.sin(rot)*.7,30,q.y+Math.cos(rot)*.7,40,11,rot,title,sub)
  }
- // The long shaded arcade and a deep entrance canopy give JQB a visible destination.
- const b=BK.jqb;for(let i=0;i<8;i++){
-  const z=b.y+9+i*25;if(Math.abs(z-P.jqb.y)<21)continue;
-  box(b.x-12,37,z,4,74,4,'#eee0bf');box(b.x-13,5,z,6,10,6,'#99543e')
- }
- for(const h of [35,68,83])box(b.x-8,h,P.jqb.y,24,3,b.h+6,'#fbebca');
- box(b.x-15,38,P.jqb.y,38,4,73,'#a4583a');
- plaque(b.x-35,42,P.jqb.y,70,14,-Math.PI/2,'JONES-QUARTEY BUILDING','J Q B   •   LECTURE HALLS');
- plaque(b.x+98,46,b.y+b.h+2,130,23,0,'JONES-QUARTEY BUILDING','UNIVERSITY OF GHANA');
- plaque(BK.commonwealth.x+142,52,BK.commonwealth.y+BK.commonwealth.h+2,180,22,0,'COMMONWEALTH HALL','UNIVERSITY OF GHANA','#873b30');
- // Colonnades, shade trees and a planted verge along the avenue.
- for(const k of ['econ','bookshop','geog']){
-  const q=BK[k],z=q.y+q.h;box(q.x+q.w/2,36,z+6,q.w+6,3,18,'#f3deae');
-  plaque(q.x+q.w/2,42,z+16,q.w*.82,14,0,q.s.toUpperCase(),'');
-  for(let i=10;i<q.w;i+=30)box(q.x+i,18,z+10,2.7,36,2.7,'#efe1ba');
- }
+ // Shade trees and a planted verge along the avenue.
  for(let s=170;s<3100;s+=78+r()*49){
   const q=campusPathAt(s,-50-r()*14);if(!free(q.x,q.y,18)||onRoad(q.x,q.y,24)||Math.abs(s-1025)<75)continue;
   const h=59+r()*20;cyl(q.x,h/2,q.y,3.5,h,'#775035');

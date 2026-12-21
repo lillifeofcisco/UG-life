@@ -75,7 +75,7 @@ function hurt(s){if(!player.veh)return;const d=Math.max(0,(s-170)/35)*(player.ve
 /* ---------- places ---------- */
 const SPOTS=[],spotFns=[];
 function spot(k,kind,label,p,extra){if(!p)return;SPOTS.push(Object.assign({k,kind,label,x:p.x,y:p.y,r:52},extra||{}))}
-const HALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','empire','vikings'];
+const HALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','empire','vikings','limann','kwapong','sey','aka'];
 const EAT={
  market:{n:'Night Market',vendor:'akos',menu:[['Waakye with shito',15,45,4],['Kelewele',8,22,2],['Banku and tilapia',30,65,4],['Sobolo',4,6,10]]},
  bush:{n:'Bush Canteen',vendor:'dede',menu:[['Jollof and chicken',35,60,5],['Fried rice and egg',28,55,4],['Indomie and egg',18,48,3],['Bottled water',3,2,6]]},

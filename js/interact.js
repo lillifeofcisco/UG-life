@@ -15,7 +15,7 @@ function addSolid(s){s.id=solids.length;s.q=0;solids.push(s);const b=s.r?{x:s.cx
 
 /* ---------- benches around campus ---------- */
 const benches=[];
-{const r=rngOf(77),near=['balme','commonwealth','volta','legon','akuafo','sarbah','jqb','nblock','bush','market','econ','stats','jubilee','ish','mall','hospital','oval','pent','cedi','registry'];
+{const r=rngOf(77),near=['balme','commonwealth','volta','legon','akuafo','sarbah','jqb','nblock','bush','market','econ','stats','jubilee','ish','mall','hospital','oval','pent','cedi','registry','limann','kwapong','sey','aka'];
  for(const k of near){const p=P[k];if(!p)continue;let made=0;
   for(let i=0;i<40&&made<(k==='balme'||k==='jqb'||k==='market'?2:1);i++){const ang=r()*6.283,d=55+r()*60,x=p.x+Math.cos(ang)*d,y=p.y+Math.sin(ang)*d;
    if(x<40||y<40||x>W-40||y>H-40||!free(x,y,26)||onRoad(x,y,16))continue;if(benches.some(b=>Math.hypot(b.x-x,b.y-y)<70))continue;if(MIS.some(m=>Math.hypot(m.at.x-x,m.at.y-y)<60))continue;
