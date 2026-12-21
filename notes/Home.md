@@ -42,6 +42,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 You show on the okada]]
 - [[2026-12-21 Buildings from real photos and new halls]]
 - [[2026-12-21 A pool you can really swim in]]
+- [[2026-12-21 Second merge round]]
 
 ## Next
 [[Ideas]]
