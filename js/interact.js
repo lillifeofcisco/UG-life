@@ -128,7 +128,9 @@ function inv(){return st.inv||(st.inv=[])}
 function addItem(it){if(inv().length>=bagCap()){toast('Your bag is full. Eat something or drop an item first.');return false}inv().push(it);sfx.zip();bagPill();return true}
 function bagPill(){const e=$('holdP');if(!e)return;const n=inv().length,h=player.hold;e.innerHTML=(h?'<b>✋ '+esc(h.n)+'</b> ':'')+'🎒 '+n+'/'+bagCap()+(st.bat!==undefined?' · 🔋 '+Math.round(st.bat)+'%':'');e.style.display=mode==='play'||mode==='phone'?'block':'none'}
 const DRINKS=/sobolo|water|smoothie|milo|malt|ice cream|juice/i;
-function stash(it){player.hold=null;doAct('bagoff',.6,{fn:()=>{if(addItem(it))toast(it.n+' is in your bag');doAct('bagon',.5)}})}
+// a full bag never swallows the item: you eat or drink it instead
+function stashFull(it){toast('Your bag is full, so you '+(it.dr?'drink':'eat')+' the '+it.n.toLowerCase()+' now');consume(it)}
+function stash(it){if(inv().length>=bagCap())return stashFull(it);player.hold=null;doAct('bagoff',.6,{fn:()=>{if(addItem(it)){toast(it.n+' is in your bag');doAct('bagon',.5)}else stashFull(it)}})}
 function consume(it,done){const drink=!!it.dr,bites=drink?3:5,d=drink?3.2:6;let got=0;player.hold={k:drink?'drink':'food',n:it.n};bagPill();
  const give=()=>{got++;addSt({hun:(it.h||0)/bites,en:(it.e||0)/bites});(drink?sfx.gulp:sfx.bite)()};
  doAct(drink?'drink':'eat',d,{lock:!!player.pose||true,tick:a=>{const want=Math.min(bites,Math.floor(a.t/d*bites+.25));while(got<want)give()},

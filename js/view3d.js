@@ -84,7 +84,9 @@ function roofMesh(arr,mat,flat){const g=new T.BufferGeometry();g.setAttribute('p
  const n=g.attributes.normal.array,uv=new Float32Array(arr.length/3*2);
  for(let i=0;i<arr.length;i+=9){const nx=Math.abs(n[i]),nz=Math.abs(n[i+2]);for(let k=0;k<3;k++){const o=i+k*3,j=o/3*2;if(flat||nz>=nx){uv[j]=arr[o]/24;uv[j+1]=(arr[o+2]*(n[i+2]<0?-1:1)+arr[o+1]*.6)/24}else{uv[j]=arr[o+2]/24;uv[j+1]=(arr[o]*(n[i]<0?-1:1)+arr[o+1]*.6)/24}}}
  g.setAttribute('uv',new T.BufferAttribute(uv,2));const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
-function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catch(e){}const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(q==='high'?'High':'Low');
+function gfxLabel(){const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(gfx==='high'?'High':'Low')}
+gfxLabel();
+function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catch(e){}gfxLabel();
  if(!R3)return;const hi=q==='high';R3.shadowMap.enabled=hi;sunL.castShadow=hi;if(bushes)bushes.visible=hi;for(const c of clouds)c.visible=hi;scene.fog.far=hi?2300:1500;
  scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D()}
 function load3D(){if(v3==='loading')return;if(window.THREE){T=window.THREE;ready3D();return}v3='fail';toast("Using the flat map because the local 3D library could not load.")}
