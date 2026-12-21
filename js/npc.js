@@ -25,7 +25,7 @@ const VENDORS={
  akos:{n:'Auntie Akos',base:.12,yes:['Ok, take it. Don\'t tell anybody.','Ei, you be clever. Take it.','Because you be my customer, ok.'],no:['Ei! You want me to sell at a loss?','My dear, gas is expensive!','Haha, you are funny. No.'],home:'market'},
  dede:{n:'Maame Dede',base:.42,yes:['Alright my child, take it.','Ok, eat well.','For you, ok.'],no:['Ah, the price of rice went up.','Small small, my dear.','I can\'t do that one.'],home:'bush'}};
 const FRIENDS={
- esi:{n:'Esi',c:'#ec4899',home:'volta',dept:'stats',food:'market',after:'balme',trait:'studious',start:60},
+ esi:{n:'Esi',c:'#ec4899',home:'volta',dept:'stats',food:'market',after:'balme',trait:'studious',start:60,jam:1},
  kojo:{n:'Kojo',c:'#2563eb',home:'commonwealth',dept:'econ',food:'bush',after:'stadium',trait:'party',start:55},
  abena:{n:'Abena',c:'#7c3aed',home:'legon',dept:'jqb',food:'bush',after:'balme',trait:'studious',start:40}};
 const NAMED={};
@@ -34,6 +34,7 @@ function addRel(k,d){st.rel[k]=cl(rel(k)+d);return st.rel[k]}
 
 function spawnPeople(){
  for(const p of peds){const f=Math.random()<.5;p.name=pidx(f?FNAMES:MNAMES);p.trait=pidx(TKEYS);p.home=pidx(PHALLS);p.dept=pidx(PDEPTS);p.food=pidx(PFOOD);p.friend=pidx(PHALLS);p.hash=Math.floor(Math.random()*997);p.rel=30;p.mem={}}
+ acqRestore();
  const mk=(k,o)=>{const at=P[o.home]||P.market,p={x:at.x+R(-30,30),y:at.y+R(-30,30),a:0,spd:R(46,58),c:o.c,sk:o.sk||pick(SKINS),state:'idle',t:1,tx:at.x,ty:at.y,bub:null,step:0,cool:0,st:0,pant:o.pant||'#1f2a44',named:k,name:o.n,trait:o.trait||'friendly',home:o.home,dept:o.dept||'jqb',food:o.food||'market',friend:o.after||'balme',hash:k.length*37,rel:30,mem:{}};collide(p,7);peds.push(p);NAMED[k]=p;return p};
  for(const k in FRIENDS)mk(k,FRIENDS[k]);
  for(const k in VENDORS){const z=VENDORS[k].home==='market'?{x:stalls[1].x+stalls[1].w/2,y:stalls[1].y+stalls[1].h+12}:{x:P.bush.x,y:P.bush.y};const p=mk(k,{n:VENDORS[k].n,c:'#f59e0b',pant:'#7c2d12',home:VENDORS[k].home,trait:'hustler'});p.fixed=z;p.x=z.x;p.y=z.y;VENDORS[k].p=p}
@@ -49,7 +50,7 @@ function routine(p){const t=tod()/60,wd=wday(),we=wd===0||wd===6,h=p.hash+dayN()
  if(p.need)return{k:'stay'};
  const late=p.trait==='party';
  if(late?(t>=1.5&&t<8.5):(t>=23||t<(we?8:6.5)))return{k:p.home,sleep:1};
- if(wd===5&&t>=20&&p.trait!=='shy'&&p.trait!=='studious')return{k:'market'};
+ if(wd===5&&t>=20&&(p.trait!=='shy'&&p.trait!=='studious'||FRIENDS[p.named]&&FRIENDS[p.named].jam))return{k:'market'};
  if(wd===6&&t>=15&&t<18&&['sporty','party','friendly'].includes(p.trait))return{k:'stadium'};
  if(!we&&((t>=8&&t<10)||(t>=13&&t<15))&&(p.trait==='studious'||p.named||h%3))return{k:p.named?(courseVenue(t)||p.dept):p.dept};
  if((t>=12&&t<13)||(t>=18.5&&t<19.5))return{k:p.food};
@@ -61,7 +62,7 @@ function courseVenue(t){const l=lecturesOn(dayN()).find(l=>gameMin>=l.at-20&&gam
 function goalPos(p,k){if(k==='stall')return p.fixed;if(k==='stay')return{x:p.x,y:p.y};return P[k]||P.market}
 function relocate(p,g){for(let i=0;i<25;i++){const x=g.x+R(-110,110),y=g.y+R(-90,90);if(x>20&&y>20&&x<W-20&&y<H-20&&free(x,y,8)&&!onRoad(x,y)){p.x=x;p.y=y;p.tx=x;p.ty=y;return}}p.x=g.x;p.y=g.y;p.tx=g.x;p.ty=g.y}
 let rT=0;
-function npcTick(dt,force){rT-=dt;if(rT>0&&!force)return;rT=1.2;
+function npcTick(dt,force){rT-=dt;if(rT>0&&!force)return;rT=1.2;acqSync();
  for(const p of peds){if(p.follow||p.hold)continue;const g=routine(p),key=g.k+(g.sleep?'*':'');const far=dist(p,player)>850;
   if(key!==p.gk||force){p.gk=key;const pos=goalPos(p,g.k);p.gx=pos.x;p.gy=pos.y;p.sleepGoal=!!g.sleep;
    if(p.fixed&&!g.sleep){p.hidden=false;p.x=pos.x;p.y=pos.y;continue}
@@ -94,7 +95,7 @@ function talkTo(p){p.a=Math.atan2(player.y-p.y,player.x-p.x);
  else if(p.mem.helped)line=pick(['My guy! Thanks again for helping me.','My saviour! I owe you one.']);
  else if(!p.mem.met)line='I\'m '+p.name+'. '+T.intro;
  else line=pick(T.hi);
- const first=!p.mem.met;p.mem.met=1;say(p,line,3);
+ const first=!p.mem.met;p.mem.met=1;rememberPed(p);say(p,line,3);
  const g=(first?4:2)*(1-st.rep/130)*(p.trait==='shy'?.6:1)*(p.rel<20?.3:1);p.rel=cl(p.rel+(first?6:3));addSt({rep:g,en:-.5});
  if(p.trait==='studious'&&p.mem.talks===1&&Math.random()<.5){addSt({ac:1});toast(p.name+' explained a tricky topic. Academic +1')}
  else if(p.mem.helped&&Math.random()<.25&&!p.mem.paid){p.mem.paid=1;cash(10,p.name+' bought you a drink','Gift from '+p.name)}
@@ -129,7 +130,7 @@ function clearNeed(p){p.need=null;p.hold=false;p.follow=false;p.gk=null}
 function startHelp(p,m,pre){if(mis)return toast('Finish your mission first');pre&&pre();p.hold=true;
  m.id='help';m.job=1;m.reward=0;m.onDone=()=>helped(p,4);m.onEnd=()=>{if(p.need)clearNeed(p)};
  mis={m,i:0,t:m.time,veh:null,pax:0};stepBegin();sfx.coin()}
-function helped(p,r){addSt({rep:r});p.rel=cl(p.rel+25);p.mem.helped=1;p.mem.met=1;say(p,'Thank you so much! I won\'t forget this.',3);clearNeed(p);st.helped++;
+function helped(p,r){addSt({rep:r});p.rel=cl(p.rel+25);p.mem.helped=1;p.mem.met=1;rememberPed(p);say(p,'Thank you so much! I won\'t forget this.',3);clearNeed(p);st.helped++;
  if(Math.random()<.5)cash(10,p.name+' insisted on giving you something','Thank-you from '+p.name);else toast(p.name+' will remember this. Reputation up');checkUnlocks()}
 
 /* ---------- unlockable missions ---------- */
@@ -180,5 +181,56 @@ function doMeet(){const m=st.meet,f=FRIENDS[m.who];m.met=1;
  if(m.who==='esi')fade(()=>{passTime(120);addSt({ac:8*studyEff(),en:-10,rep:1});addRel('esi',8);toast('You and Esi studied for 2 hours. Academic '+Math.round(st.ac)+'%')});
  else{if(!pay(15,'Food with Kojo'))return;fade(()=>{passTime(90);addSt({hun:40,rep:6,en:-3});addRel('kojo',8);toast('Good food and gist with Kojo. Reputation up')})}
  checkUnlocks()}
-function meetCheck(){}
-function friendAt(){}
+
+/* ---------- bumping into friends at lectures and events ---------- */
+// Where a friend's routine puts them at a given game minute (lectures and events are
+// checked at the time they happened, not after the time skip).
+function routineAt(p,m){const g0=gameMin;gameMin=m;try{return routine(p)}finally{gameMin=g0}}
+const PLACE_N={market:'the Night Market jam',stadium:'the inter-hall match'};
+const MEETLINES={
+ esi:{lecture:['"You made it! I saved you a seat."','"Did you catch that last part? I\'ll explain it at Balme."','"Ei, this lecturer talks fast oo. Let\'s compare notes later."'],
+  market:['"Ah, you came! I never come to these things, but Kojo dragged me."','"Okay okay, one dance. Then kelewele."'],
+  stadium:['"I don\'t even understand football, but this is fun!"']},
+ kojo:{lecture:['"Chale, wake me up if he asks a question."','"You came to class? Respect."'],
+  market:['"My guy! The jam is hot tonight!"','"Chale, see the crowd! Let\'s chop and gist."'],
+  stadium:['"Commonwealth for the win! Vandals!"','"Did you see that goal, chale?!"']},
+ abena:{lecture:['"Good, you\'re here. I\'m taking attendance today."','"Sit in front. The exam questions come from this one."'],
+  market:['"Even class reps need a break."'],stadium:['"I\'m only here for my hall."']}};
+const MEETGAIN={lecture:3,market:5,stadium:4};
+// One friend, one place: friendship goes up once a day and they say something.
+// Returns the line they said, or null if they weren't there or you already met today.
+function friendAt(k,v,at){const f=FRIENDS[k],p=NAMED[k];if(!f||!p||!st)return null;at=at===undefined?gameMin:at;
+ const g=routineAt(p,at);if(g.sleep||g.gone||g.k!==v)return null;
+ const kind=PLACE_N[v]?v:'lecture',fk='met'+k+'@'+v;if(st.flags[fk]===Math.floor(at/1440))return null;
+ st.flags[fk]=Math.floor(at/1440);addRel(k,MEETGAIN[kind]);
+ const line=pick((MEETLINES[k]||MEETLINES.esi)[kind]);
+ if(near(p))say(p,line.replace(/"/g,''),3);
+ if(kind==='lecture'){card(f.n+' was in class too',line+' Friendship '+Math.round(rel(k))+'/100.',[
+   {t:'Sit with '+f.n,d:'+1 friendship',fn:()=>{addRel(k,1);toast(f.n+' is happy you sat together')}}],f.c);checkUnlocks();persist()}
+ return line}
+// Called after you join an event (Friday jam, Saturday match): every friend there joins in.
+function meetCheck(v,at){if(!st)return[];const met=[];for(const k in FRIENDS){const line=friendAt(k,v,at);if(line)met.push([k,line])}
+ if(!met.length)return met;
+ const txt=met.map(([k,l])=>FRIENDS[k].n+': '+l).join('  ')+' '+met.map(([k])=>FRIENDS[k].n+' '+Math.round(rel(k))).join(', ')+'.';
+ card('Friends at '+(PLACE_N[v]||'the event'),txt,[{t:'Stay with them a bit',d:'+1 friendship each',fn:()=>{met.forEach(([k])=>addRel(k,1));toast('Good times with your friends')}}],FRIENDS[met[0][0]].c);
+ checkUnlocks();persist();return met}
+
+/* ---------- campus students you've met are remembered between visits ---------- */
+// Random students get a fresh name every time the game loads. Anyone you've actually met
+// (talked to or helped) is saved in st.acq with their identity and memory, and is put back
+// on one of the random students the next time the game loads.
+const ACQ_MAX=40,ACQ_KEYS=['name','trait','home','dept','food','friend','hash','c','sk','pant'];
+function acqData(p){const o={};for(const k of ACQ_KEYS)o[k]=p[k];o.rel=Math.round(p.rel);
+ const m=p.mem||{};o.mem={};for(const k of['met','helped','hit','paid','ign'])if(m[k])o.mem[k]=m[k];return o}
+function rememberPed(p){if(!st||!p||p.named||p.lect||p.fixed)return;
+ if(!p.aid){const ids=Object.keys(st.acq);
+  if(ids.length>=ACQ_MAX){const drop=ids.map(id=>[id,st.acq[id]]).sort((a,b)=>((a[1].mem&&a[1].mem.helped?100:0)+a[1].rel)-((b[1].mem&&b[1].mem.helped?100:0)+b[1].rel))[0][0];
+   delete st.acq[drop];for(const q of peds)if(q.aid===drop)delete q.aid}
+  p.aid='a'+(++st.acqN)}
+ st.acq[p.aid]=acqData(p);persist()}
+function acqSync(){if(!st)return;for(const p of peds)if(p.aid&&st.acq[p.aid])st.acq[p.aid]=acqData(p)}
+function acqRestore(){if(!st||!st.acq)return;const free=peds.filter(p=>!p.named&&!p.lect&&!p.fixed&&!p.aid);let i=0;
+ for(const id in st.acq){const a=st.acq[id],p=free[i];if(!a||typeof a!=='object'||typeof a.name!=='string'){delete st.acq[id];continue}if(!p)break;i++;
+  for(const k of ACQ_KEYS)if(a[k]!==undefined)p[k]=a[k];
+  if(!TRAITS[p.trait])p.trait='friendly';if(!P[p.home])p.home=pidx(PHALLS);if(!P[p.dept])p.dept=pidx(PDEPTS);if(!P[p.food])p.food=pidx(PFOOD);if(!P[p.friend])p.friend=pidx(PHALLS);
+  p.rel=Number.isFinite(a.rel)?cl(a.rel):30;p.mem=Object.assign({},a.mem||{},{met:1});delete p.look;p.aid=id}}
