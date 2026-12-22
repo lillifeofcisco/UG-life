@@ -111,4 +111,6 @@ function mkVeh(v){const g=new T.Group(),L=v.len,Wd=v.wid,Pp={paint:[],glass:[],m
   for(const a of[af,ar])for(const s of[1,-1]){Pp.matte.push(part(G3.cyl,'#1b1c1f',a*L,M.wheel+.3,s*(hw*k-.35),Math.PI/2,0,0,M.wheel+.9,.9,M.wheel+.9));wheel(a*L,s*(hw*k-1.35),M.wheel,3)}
   plate(L/2+(M.spare?.6:.6),M.spare?7:6.6)}
  for(const q in Pp)if(Pp[q].length){const m=new T.Mesh(merge(Pp[q]),vMats[q]);m.castShadow=q!=='light';m.receiveShadow=q!=='light';g.add(m)}
+ // number plates and TAXI boards, which nobody can read from afar
+ g.userData.small=g.children.filter(o=>o.isMesh&&o.material.map);
  scene.add(g);return g}

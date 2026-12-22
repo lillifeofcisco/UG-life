@@ -15,7 +15,7 @@ A painted picture of the campus walk to JQB, "UGVerse" (it was "Legon Life" unti
 ## Pause menu
 - Resume, and Return to title.
 - Change your look ([[Characters]]).
-- Graphics: High or Low. If you never chose, the game times its first seconds of play and picks Low on a slow device.
+- Graphics: High, Medium or Low ([[Graphics and speed]]). Phones start on Medium. If you never chose, the game times its first seconds of play and steps down on a slow device.
 - Realistic walk, Relaxed walk, Realistic run, Standing IK ([[Walking and running]]).
 - Quit this mission (during a mission).
 

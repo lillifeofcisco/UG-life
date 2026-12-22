@@ -64,6 +64,7 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 | `js/pool.js` | The swimming pool's rules: the moving water, wading, diving, swimming, holding your breath and climbing out, and every stroke as body movements |
 | `js/world.js` | Spawning traffic and people, and the per-frame update |
 | `js/draw2d.js` | The flat map used when the 3D view can't load |
+| `js/lighter3d.js` | What each graphics setting draws, and leaving out what you can't see |
 | `js/view3d.js` | The 3D world (three.js): sky, light, ground, trees, and graphics settings |
 | `js/buildings3d.js` | Turns the blueprints into the 3D buildings: wall and window finishes, roofs, signs and clocks |
 | `js/vehicles3d.js` | The cars, taxis, trotros and okadas in 3D, shaped after real models |
