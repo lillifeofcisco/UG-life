@@ -222,12 +222,12 @@ function balmeGrounds(b,F){const fr=bpFrame(b,'s'),m=makeModel(b.w,b.h),q=BALME,
    const o=on(c+s*.5,R);m.cyl(B_RED,o[0],o[1],7,0,3.4,8);G.beds.push([o[0],o[1]]);m.SOL.push({cx:o[0],cz:o[1],r:7});G.conifers.push([o[0],o[1],24,5])}
   const mid=on(c,R);m.box('#d8d8d2',mid[0]-3,mid[0]+3,.8,7,mid[1]-3,mid[1]+3);G.pools.push(mid);
   for(const a of[-.27,-.09,.09,.27]){const o=on(c+a,R);m.SOL.push({cx:o[0],cz:o[1],r:9.4})}}
- // lawns with hedges, a car park at the east end, and paths out to the roads on all sides
+ // lawns with hedges, a car park at the west end, and paths out to the roads on all sides
  const qh=q.quad;for(const e of[-1,1])slab(X(-24),X(24),e<0?Z(-qh):Z(Q),e<0?Z(-Q):Z(qh),.7);for(const s of[-1,1]){const e=s*Q+s*18;slab(Math.min(X(s*Q),X(e)),Math.max(X(s*Q),X(e)),Z(-18),Z(18),.7);
   for(const e of[-1,1]){m.box(B_RED,X(s*24)-.7,X(s*24)+.7,.7,1.8,Math.min(Z(e*Q),Z(e*(qh-4))),Math.max(Z(e*Q),Z(e*(qh-4))));m.lawn(Math.min(X(s*26),X(s*226)),Math.max(X(s*26),X(s*226)),e<0?Z(-Q-2):Z(qh-4),e<0?Z(4-qh):Z(Q+2),B_GRASS);m.lawn(Math.min(X(s*(Q+2)),X(s*226)),Math.max(X(s*(Q+2)),X(s*226)),e<0?Z(-20):Z(Q+2),e<0?Z(-Q-2):Z(20),B_GRASS);
    const[u,v]=s<0?[X(-206),X(-198)]:[X(198),X(206)],[k,l]=e<0?[Z(4-qh),Z(-22)]:[Z(22),Z(qh-4)];m.box('#3f6b34',u,v,0,15,k,l);solid(u,v,k,l)}
-  // a car park at the east end
-  if(s>0){const[u,v]=[X(228),X(326)];slab(u,v,Z(4-qh),Z(qh-4),.6,'#8b8a86');for(let i=0;i<9;i++)m.box('#eceae4',v-29,v-3,.6,.75,Z(-128+i*32),Z(-126.8+i*32))}
+  // a car park at the west end
+  if(s<0){const[u,v]=[X(-326),X(-228)];slab(u,v,Z(4-qh),Z(qh-4),.6,'#8b8a86');for(let i=0;i<9;i++)m.box('#eceae4',v-29,v-3,.6,.75,Z(-128+i*32),Z(-126.8+i*32))}
   slab(Math.min(X(s*(Q+18)),X(s*228)),Math.max(X(s*(Q+18)),X(s*228)),Z(-14),Z(14),.7);
   for(let i=0;i<7;i++){const z=-84+i*28;if(Math.abs(z)<20)continue;G.conifers.push([X(s*118),Z(z),46,9]);m.SOL.push({cx:X(s*118),cz:Z(z),r:4})}
   for(const z of[-1,1]){G.globes.push([X(s*82),Z(z*82)]);m.SOL.push({cx:X(s*82),cz:Z(z*82),r:2});G.benches.push([X(s*85),Z(z*42),s>0?Math.PI:0,0])}
@@ -248,9 +248,9 @@ function balmeGrounds(b,F){const fr=bpFrame(b,'s'),m=makeModel(b.w,b.h),q=BALME,
   const u=Math.abs(x-fx),v=Math.abs(z-fz);
   if(z>T.z&&z<rd.z0&&a<=62||z>rd.z1&&z<=pz1+20&&a<=48||u<=Q&&v<=Q)return .8;
   if(z>pz1+20&&z<=q.end+20&&a<=24||u<=24&&v<=qh||u<=228&&v<=14)return .7;
-  if(z>=20&&z<rd.z0&&a>=q.park&&a<=h-6||z>=rd.z0&&z<=rd.z1&&x>=rd.x0&&x<=rd.x1||z>rd.z1&&z<=q.end&&a>=q.lane[0]&&a<=q.lane[1]||x-fx>228&&x-fx<=326&&v<=qh-4)return .6};
+  if(z>=20&&z<rd.z0&&a>=q.park&&a<=h-6||z>=rd.z0&&z<=rd.z1&&x>=rd.x0&&x<=rd.x1||z>rd.z1&&z<=q.end&&a>=q.lane[0]&&a<=q.lane[1]||x-fx<-228&&x-fx>=-326&&v<=qh-4)return .6};
  // the whole site, kept clear of wild trees and bushes
- G.rects=[{x:cx-h,y:z0,w:b.w,h:rd.z0},{x:cx+rd.x0,y:z0+rd.z0,w:rd.x1-rd.x0,h:rd.z1-rd.z0},{x:cx-134,y:z0+rd.z1,w:268,h:q.end-rd.z1},{x:cx+fx-228,y:z0+fz-qh,w:556,h:2*qh}];
+ G.rects=[{x:cx-h,y:z0,w:b.w,h:rd.z0},{x:cx+rd.x0,y:z0+rd.z0,w:rd.x1-rd.x0,h:rd.z1-rd.z0},{x:cx-134,y:z0+rd.z1,w:268,h:q.end-rd.z1},{x:cx+fx-326,y:z0+fz-qh,w:554,h:2*qh}];
  G.has=(x,y)=>G.rects.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);
  G.at=(x,z)=>fr.at(x,z);
  G.solids=m.SOL.map(s=>{if(s.r){const p=fr.at(s.cx,s.cz);return{cx:p[0],cy:p[1],r:s.r}}const p=fr.at(s.x0,s.z0),r=fr.at(s.x1,s.z1);return{x:p[0],y:p[1],w:r[0]-p[0],h:r[1]-p[1]}});

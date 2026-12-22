@@ -13,6 +13,9 @@ tags: [place]
 ## People
 - [[Mr Tetteh]]
 
+## Looks
+A chain of three-storey cream pavilions with orange-red roofs, a brick-red band along the ground and a small gabled porch.
+
 ## Related
 [[Inside buildings]] · [[Student stats]]
 

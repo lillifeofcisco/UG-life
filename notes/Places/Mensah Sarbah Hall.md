@@ -18,6 +18,9 @@ tags: [place]
 - [[Stats exam dash]]
 - [[SRC campaign posters]]
 
+## Looks
+A white gatehouse with one tall opening, and a garden with the bust of John Mensah Sarbah in front. Four tall annexes stand to the east.
+
 ## Related
 [[Inside buildings]] · [[Phone apps]] · [[Student stats]]
 

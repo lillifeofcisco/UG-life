@@ -131,18 +131,22 @@ function init3D(){
  // roads with kerbs, lane paint and edge lines
  {const kerb=geoBuilder(),asph=geoBuilder(),yel=geoBuilder(),wht=geoBuilder(),edge=geoBuilder();
   for(const s of segs){kerb.quad(s.a,s.b,s.w+18,.7);asph.quad(s.a,s.b,s.w,1.3);
-   if(s.r.k!=='st'){const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l=Math.hypot(dx,dy);for(let t=20;t<l-28;t+=56){const a={x:s.a.x+dx*t/l,y:s.a.y+dy*t/l},b={x:s.a.x+dx*(t+28)/l,y:s.a.y+dy*(t+28)/l};(s.r.k==='hw'?wht:yel).quad(a,b,3.4,1.8)}
+   if(MED[s.r.k]){const e=s.w/2-6,l=Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y);if(l>70){const at=t=>({x:s.a.x+(s.b.x-s.a.x)*t/l,y:s.a.y+(s.b.y-s.a.y)*t/l}),gap=p=>{const c=ROUND.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<3);return c?c.o:40},a=at(gap(s.a)),b=at(l-gap(s.b));for(const o of[e,-e])edge.quad(a,b,2.4,1.75,o)}}
+   else if(s.r.k!=='st'){const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l=Math.hypot(dx,dy);for(let t=20;t<l-28;t+=56){const a={x:s.a.x+dx*t/l,y:s.a.y+dy*t/l},b={x:s.a.x+dx*(t+28)/l,y:s.a.y+dy*(t+28)/l};(s.r.k==='hw'?wht:yel).quad(a,b,3.4,1.8)}
     if(l>70){const a={x:s.a.x+dx*30/l,y:s.a.y+dy*30/l},b={x:s.b.x-dx*30/l,y:s.b.y-dy*30/l};edge.quad(a,b,2.4,1.75,s.w/2-6);edge.quad(a,b,2.4,1.75,-(s.w/2-6))}}}
   for(const r of roads)for(const p of r.pts){kerb.disc(p,r.w/2+9,.7);asph.disc(p,r.w/2,1.3)}
+  for(const c of ROUND){kerb.disc(c,c.o+9,.7,40);asph.disc(c,c.o,1.3,40)}
   scene.add(kerb.mesh(lam('#ffffff',{map:TX.pave}),40),asph.mesh(asphM=lam('#ffffff',{map:TX.asph}),90),yel.mesh('#e9c43a'),wht.mesh('#f2f2f2'),edge.mesh('#e8e8e8'))}
  // open areas
  const flat=(x,y,w,h,mat,yy)=>{const m=new T.Mesh(new T.BoxGeometry(w,1,h),mat);m.position.set(x+w/2,(yy||.9)+landH(x+w/2,y+h/2),y+h/2);return add(m)};
  const tex=(t,rx,ry)=>{const c=t.clone();c.needsUpdate=true;c.repeat.set(rx,ry);return c};
  const oval=(X,Y,rx,ry,mat,yy)=>{const m=new T.Mesh(new T.CylinderGeometry(1,1,1,48),mat);m.scale.set(rx,1,ry);m.position.set(X,yy,Y);add(m)};
  for(const z of Z){if(z.t==='field')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.pitch,z.w/60,1)}));
-  else if(z.t==='track'){flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.track,z.w/50,z.h/50)}),.8);flat(z.x+18,z.y+18,z.w-36,z.h-36,lam('#ffffff',{map:tex(TX.pitch,(z.w-36)/60,1)}),1.2)}
-  else if(z.t==='stadium'){oval(z.x+z.w/2,z.y+z.h/2,z.w/2,z.h/2,lam('#ffffff',{map:tex(TX.track,2,2)}),.8);oval(z.x+z.w/2,z.y+z.h/2,z.w/2-26,z.h/2-26,lam('#ffffff',{map:tex(TX.pitch,3,1)}),1.2)}
-  else if(z.t==='market'||z.t==='yard')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.dirt,z.w/90,z.h/90)}));
+  else if(z.t==='track'){flat(z.x,z.y,z.w,z.h,lam(TRACK_BLUE),.8);flat(z.x+18,z.y+18,z.w-36,z.h-36,lam('#ffffff',{map:tex(TX.pitch,(z.w-36)/60,1)}),1.2)}
+  else if(z.t==='stadium'){const x=z.x+z.w/2,y=z.y+z.h/2,a=BOWL.deep,b=a+BOWL.track,wt=lam('#ffffff');oval(x,y,z.w/2,z.h/2,lam('#b9b6ae'),.6);oval(x,y,z.w/2-a,z.h/2-a,lam(TRACK_BLUE),.8);for(const k of[1,2,3]){oval(x,y,z.w/2-a-k*7,z.h/2-a-k*7,wt,.8+k*.04);oval(x,y,z.w/2-a-k*7-.9,z.h/2-a-k*7-.9,lam(TRACK_BLUE),.82+k*.04)}oval(x,y,z.w/2-b,z.h/2-b,lam('#ffffff',{map:tex(TX.pitch,3,1)}),1.2)}
+  else if(z.t==='market')flat(z.x,z.y,z.w,z.h,lam('#d9c6b4',{map:tex(TX.pave,z.w/40,z.h/40)}));
+  else if(z.t==='hard'){flat(z.x,z.y,z.w,z.h,lam('#4f8f62'),.86);const wt=lam('#f4f4f0');for(const[x,y,w,h]of hardCourts(z)){flat(x+5,y+5,w-10,h-10,lam('#3d78bd'),.94);flat(x+5,y+h/2-.6,w-10,1.2,wt,1);for(const o of[8,w-9])flat(x+o,y+8,1.2,h-16,wt,1)}}
+  else if(z.t==='yard')flat(z.x,z.y,z.w,z.h,lam('#ffffff',{map:tex(TX.dirt,z.w/90,z.h/90)}));
   else if(z.t==='court')flat(z.x,z.y,z.w,z.h,lam('#c0623b'));
   // the garden between the Diaspora halls: lawns, crossing paths and a round bed in the middle
   else if(z.t==='garden'){const cx=z.x+z.w/2,cz=z.y+z.h/2,pv=lam('#d8cdb6',{map:tex(TX.pave,3,6)});flat(z.x,z.y,z.w,z.h,lam('#b9d99a',{map:tex(TX.grass,z.w/110,z.h/110)}));flat(cx-9,z.y,18,z.h,pv,.94);flat(z.x,cz-9,z.w,18,pv,.94);for(const o of[-.3,.3])flat(z.x,cz+o*z.h-6,z.w,12,pv,.94);
@@ -153,7 +157,8 @@ function init3D(){
  const roofM2=(()=>{const t=TX.roofTile.clone();t.needsUpdate=true;t.repeat.set(1,1);return lam('#ffffff',{map:t})})(),sofM=lam('#5a4030');
  // every building, from its blueprint
  buildBuildings3D();buildBalme3D();
- // main gate, rebuilt from a photo of the real one: white walls, square pillars, a dark pierced screen,
+ buildRoadArt3D();buildSportArt3D();
+ // the South Gate, the drive-through one by the stadium: white walls, square pillars, a dark pierced screen,
  // round windows, terracotta hipped roofs, dark windows over a red-brown plinth on the wings
  {const g=GATE,X=g.x,Zc=g.z,D=g.D,hf=g.half,inr=g.inner,cream=lam('#f4f0e6'),plin=lam('#8a3b28'),rf=[],sf=[];
   const bx=(x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(G3.box,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);return add(o,1)};
@@ -167,15 +172,13 @@ function init3D(){
   {const wt=TX.gateWall,wmt=lam('#ffffff',{map:wt});for(const s2 of[-1,1]){const L=g.WL-4.5,zc=Zc+s2*(hf+4.5+L/2),m=new T.Mesh(wallBox(D,34,L,64,34),[wmt,wmt,cream,cream,wmt,wmt]);m.position.set(X,17,zc);add(m,1);
    hipInto(rf,X,33.5,zc,D+16,L+12,15,1,sf)}}
   add(roofMesh(rf,roofM2),1);scene.add(roofMesh(sf,sofM,1));
-  const s=textSprite('MAIN GATE',.9);s.position.set(X,104,Zc);scene.add(s);labelS.push(s)}
+  const s=textSprite('SOUTH GATE',.9);s.position.set(X,104,Zc);scene.add(s);labelS.push(s)}
  // bus shelters
  for(const s of shelters){const roof=new T.Mesh(G3.box,std('#2e86c1',.5,.3));roof.scale.set(s.w+6,3,s.h+6);roof.position.set(s.x+s.w/2,30,s.y+s.h/2);add(roof,1);
   const bench=new T.Mesh(G3.box,lam('#6d4c2f'));bench.scale.set(s.w*.8,2,5);bench.position.set(s.x+s.w/2,9,s.y+s.h/2);add(bench,1);
   for(const dx of[-1,1]){const post=new T.Mesh(G3.box,std('#cccccc',.4,.6));post.scale.set(2,30,2);post.position.set(s.x+s.w/2+dx*s.w/2,15,s.y+s.h/2);add(post,1)}}
- // stadium stands
- stands.forEach((s,i)=>{for(let k=0;k<3;k++){const st=new T.Mesh(G3.box,lam(['#ce1126','#fcd116','#006b3f'][k]));const hh=8+k*8;st.scale.set(s.w,hh,s.h/3);const zz=i?s.y+s.h/6+k*s.h/3:s.y+s.h-s.h/6-k*s.h/3;st.position.set(s.x+s.w/2,hh/2,zz);add(st,1)}});
- // night market stalls
- for(const s of stalls){const c=new T.Mesh(G3.box,lam('#7b5a3a'));c.scale.set(s.w,10,s.h);c.position.set(s.x+s.w/2,5,s.y+s.h/2);add(c,1);
+ // food stalls in the yard behind Bush Canteen (the Night Market's shops are in sport-art.js)
+ for(const s of stalls){if(s.shop)continue;const c=new T.Mesh(G3.box,lam('#7b5a3a'));c.scale.set(s.w,10,s.h);c.position.set(s.x+s.w/2,5,s.y+s.h/2);add(c,1);
   const can=new T.Mesh(new T.ConeGeometry(Math.max(s.w,s.h)*.8,12,4),lam(s.c));can.rotation.y=Math.PI/4;can.position.set(s.x+s.w/2,26,s.y+s.h/2);add(can,1);
   const post=new T.Mesh(G3.box,lam('#555555'));post.scale.set(2,20,2);post.position.set(s.x+s.w/2,14,s.y+s.h/2);add(post,1);
   for(let k=0;k<3;k++){const bowl=new T.Mesh(G3.sph,lam(['#e67e22','#f1c40f','#c0392b'][k]));bowl.scale.set(3,1.6,3);bowl.position.set(s.x+6+k*9,10.8,s.y+s.h/2);scene.add(bowl)}}

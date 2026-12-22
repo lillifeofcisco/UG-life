@@ -15,6 +15,8 @@ tags: [place]
 Over the N4 in the north-east, on IPS Road.
 
 ## Looks
+A second building, terracotta and white with a round glass drum, stands by the car park.
+
 The "Step into Excellence" gate with its slanted canopy, a walled car park, then the white five-storey building opened in 2014: grey bands, red metal roofs, a gabled wing at each end and one behind, and a tall front of dark glass over the porch. The real site is about 151 by 192 metres. Drawn from photos and the satellite view: see [[Buildings and blueprints]].
 
 ## Related

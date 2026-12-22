@@ -13,6 +13,9 @@ tags: [place]
 ## People
 - [[Mr Tetteh]]
 
+## Looks
+Two cream five-storey blocks facing each other across a long court.
+
 ## Related
 [[Inside buildings]] · [[Student stats]]
 

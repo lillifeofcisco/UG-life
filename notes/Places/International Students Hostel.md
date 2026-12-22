@@ -15,6 +15,9 @@ tags: [place]
 ## People
 - [[Mr Tetteh]]
 
+## Looks
+There are two blocks. The second stands to the north, next to [[Jubilee Hall]].
+
 ## Related
 [[Inside buildings]] · [[Student stats]]
 

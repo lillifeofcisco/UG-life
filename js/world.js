@@ -9,9 +9,8 @@ parkAt('balme','taxi','#c0392b',-240); // in the car park beside the terrace
 parkAt('jqb','car','#8e1b1b',40);
 parkAt('sarbah','okada','#d35400',-30);
 parkAt('akuafo','okada','#16a085',30);
-// The Main Gate trotro waits just off the southbound lane, so passing traffic
-// is never stuck behind it at the junction.
-{const t=addVeh('trotro',mx(1249)-14,my(563),Math.PI,'#f4f1ea');vehCollide(t)}
+// The Main Gate trotro waits on the verge across from the gatehouse, clear of the lanes.
+{const t=addVeh('trotro',MAINGATE.x+20,MAINGATE.z-122,Math.PI,'#f4f1ea');vehCollide(t)}
 // Spawn only into a free lane footprint. The old deterministic node formula
 // repeated some directed edges and could put NPCs on top of each other.
 NPCK.forEach((k,i)=>{

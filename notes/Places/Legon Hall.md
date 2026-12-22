@@ -18,6 +18,9 @@ tags: [place]
 ## Missions
 - [[SRC campaign posters]]
 
+## Looks
+Three tall white annexes stand to the south.
+
 ## Related
 [[Inside buildings]] · [[Phone apps]] · [[Student stats]]
 

@@ -38,7 +38,9 @@ hgBox('pave',1594,1607,-70,70,-1,1.12,{flat:1}); // closes the gap between the p
   hgBox('soil',1407,1436,s*60,s*150,0,2.4);hgBox('soil',1436,1458,s*86,s*150,0,2.4);
   for(let i=0;i<46;i++){const u=hgR(64,147),x=hgR(1411,u<90?1431:1453);HGP.shrubs.push({x,u:s*u,y:2,s:hgR(8,13.5),k:hgR(0,1)<.72?'red':'green',a:hgR(0,6)})}});
  // on the road side of the fountain
- hgBox('soil',1522,1574,-168,-112,0,2.4,{solid:1});hgShrubs('red',15,1527,1569,-162,-118,8,13,2);hgShrubs('green',5,1527,1569,-162,-118,8,12,2);
+ // two white lodges with tiled roofs, and a pair of square pillars where the avenue meets the hill
+ hgBoth(s=>{hgBox('cope',1540,1576,s*114,s*150,0,30,{c:'#fbf8f0',solid:1});hgBox('stone',1539,1577,s*113,s*151,0,5);hgBox('terra',1535,1581,s*109,s*155,30,33);hgBox('terra',1541,1575,s*115,s*149,33,38);hgBox('terra',1549,1567,s*123,s*141,38,43);
+  hgBox('cope',1562,1572,s*84,s*94,0,36,{c:'#fbf8f0',solid:1});hgBox('cope',1560,1574,s*82,s*96,36,39)});
  hgBox('soil',1430,1492,132,170,0,2.4,{solid:1});hgShrubs('red',12,1436,1487,137,165,8,12,2);hgShrubs('green',5,1436,1487,137,165,8,12,2);
  // raised beds each side of the first flight, their fronts in line with the bottom step
  hgBoth(s=>{hgBed(1338,1407,s*150,s*236,-3,34);hgShrubs(s>0?'red':'green',5,1348,1398,s>0?165:-226,s>0?226:-165,9,14,32);hgShrubs('green',5,1348,1398,s>0?165:-226,s>0?226:-165,8,15,32);
@@ -47,7 +49,7 @@ hgBox('pave',1594,1607,-70,70,-1,1.12,{flat:1}); // closes the gap between the p
    HGP.arches.push({arc:1,a:p(a),b:p(b),w:8,y0:-3,y});const m=p((a+b)/2),L=Math.hypot(p(b)[0]-p(a)[0],p(b)[1]-p(a)[1]);for(let k=-1;k<=1;k++){const t=(a+b)/2+(b-a)*k/3;hgRound(...p(t),Math.max(5,L/6))}}});
  // the landing above it has low walls at its ends
  hgBoth(s=>hgWall(1288,1338,s*199,s*206,20,40,{solid:1}));
- for(const[x,u,h]of[[1421,104,.62],[1424,-112,.7],[1557,-150,.95],[1462,152,.85],[1368,-206,.5],[1366,212,.55],[1545,-126,.35]])hgTree('young',x,u,20,h)}
+ for(const[x,u,h]of[[1421,104,.62],[1424,-112,.7],[1462,152,.85],[1368,-206,.5],[1366,212,.55]])hgTree('young',x,u,20,h)}
 
 /* ---------- the climb: eight terraces between two flights of stairs ---------- */
 for(let i=0;i<8;i++){const X=1285-50*i,h=42+11*i;
@@ -159,10 +161,6 @@ hgBoth(s=>{// round-headed mango trees beside the walk
 /* ---------- the Great Hall's court ---------- */
 {const Y=290;hgBox('pave',-1230,-850,-24,24,Y-1,Y+.45,{flat:1});hgBoth(s=>{
   hgBox('pave',-1218,-862,s*108,s*125,Y-1,Y+.45,{flat:1});for(const x of[-880,-990,-1100,-1206])hgBox('pave',x-9,x+9,s*24,s*108,Y-1,Y+.45,{flat:1});
-  // a long pool on each side, in a stone surround
-  const a=-1088,b=-1002,p=s*56,q=s*98;hgBox('terra',a-4,b+4,p-s*4,p,Y-1,Y+5);hgBox('terra',a-4,b+4,q,q+s*4,Y-1,Y+5);hgBox('terra',a-4,a,p,q,Y-1,Y+5);hgBox('terra',b,b+4,p,q,Y-1,Y+5);
-  HGP.water.push({x0:a,x1:b,u0:Math.min(p,q),u1:Math.max(p,q),y:Y+3});HGP.jets.push({x:-1045,u:s*77,y:Y+3,v:24,n:26,s:2.6});hgSolid(a-4,b+4,s>0?52:-102,s>0?102:-52);
-  for(const x of[-1216,-1170,-1124]){HGP.cypress.push({x,u:s*38,y:Y,r:9,h:78+((x*7)%11)});hgRound(x,s*38,6)}
   for(const x of[-1146,-1204])hgTree('young',x,s*160,20,.6);
   hgShrubs('green',7,-1216,-1132,s>0?134:-192,s>0?192:-134,8,14);hgShrubs('yellow',5,-985,-895,s>0?40:-98,s>0?98:-40,5,8)})}
 

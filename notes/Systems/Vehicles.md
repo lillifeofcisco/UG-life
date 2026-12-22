@@ -33,5 +33,8 @@ Traffic follows the roads. Cars have suspension, grip and crashes. Horn: H. Get 
 - If the driver using a junction is stuck for over 8 seconds, the next one may go.
 - The Main Gate trotro waits just off the road, clear of passing traffic.
 
+## Roundabouts
+Drivers go round to the right (anticlockwise from above). They give way to anyone already in the ring and wait for a gap; small circles take one vehicle at a time. People can walk on the islands and the planted strips, but the kerb stops cars. The code is `trafficRing` in `js/vehicles.js`.
+
 ## Related
 [[Trotro mate]] · [[Roads]] · [[Physics and weather]] · [[2026-12-19 Walking systems and campus walkway]] · [[2026-12-21 Traffic jams fixed]] · [[2026-12-21 You show on the okada]] · [[2026-12-21 Buildings from real photos and new halls]]

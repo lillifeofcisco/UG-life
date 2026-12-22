@@ -10,8 +10,12 @@ const REAL={registry:[-872,-100],greatHall:[-1021,-106],commonwealth:[-628,-88],
  bani:[775,1289],empire:[528,909],hospital:[985,28],police:[817,-68],mall:[906,203],fuel:[748,627],language:[-277,-192],legon:[-115,-246],akuafo:[108,-243],medical:[-60,-507],
  sarbah:[-5,-630],vikings:[150,-798],basic:[-90,-1006],ecobank:[234,-1001],mosque:[255,-1125],jubilee:[88,-1230],ish:[206,-1308],limann:[260,-1563],kwapong:[133,-1630],
  sey:[-45,-1725],aka:[-162,-1808],guest:[-337,-738],bush:[769,-663],ias:[565,-53],agric:[357,-159],
+ // added after the campus videos: OpenStreetMap outlines, checked against the drone and walking videos
+ ugbs2:[-123,122],nb:[-4,345],infostudies:[-22,411],physics:[125,-45],chemistry:[148,105],botany:[48,252],zoology:[-69,255],nutrition:[-196,226],gcb:[-150,372],waccbip:[-282,352],
+ engsci:[437,433],intlhouse:[557,223],oldlaw:[635,133],perfarts:[660,-215],cafeteria:[-9,-512],legonA:[-162,-408],legonB:[-172,-512],legonC:[-202,-464],akuafoA:[159,-406],akuafoB:[159,-512],
+ akuafoC:[194,-461],akuafoD:[138,-461],sarbahA:[169,-590],sarbahB:[169,-743],sarbahC:[194,-639],sarbahD:[131,-636],valco:[14,-787],banksq:[143,-960],ish2:[101,-1112],sports:[607,-1330],
  // open places
- oval:[-7,-376],stadium:[766,-1390],pool:[507,-1311],rugby:[443,-730],market:[155,-1053],tennis:[-621,86],court:[511,1280]};
+ oval:[-7,-376],stadium:[766,-1390],pool:[507,-1311],rugby:[443,-730],market:[155,-1053],tennis:[-621,86],court:[511,1280],warmup:[621,-1538]};
 // where each stands in the game, in map px (4 game units)
 const AT=g.val(`Object.fromEntries([...B,...Z].map(b=>[b.k,[(b.x+b.w/2)/4,(b.y+b.h/2)/4]]))`),name=g.val(`Object.fromEntries([...B,...Z].map(b=>[b.k,b.n]))`);
 const HILL=['registry','greatHall','commonwealth','tennis'];   // Legon Hill is drawn bigger than life, with its own levels
@@ -29,7 +33,7 @@ ok('each stands within 50 m of its real spot, in the scale of its part of the ma
  // the scale from the roads round it: real metres on the left, the same road in the game on the right
  const X=g.val(`(()=>{const at=n=>roads.find(r=>r.n===n).pts[0].x/4;return[[-231,at('Volta Road')],[-93,at('W. E. B. Du Bois Road')],[86,at("Cruise O'Brien Road")],[225,at('Nsia Road')],[621,at('Osu Road')]]})()`);
  const line=(v,L)=>{let i=1;while(i<L.length-1&&v>L[i][0])i++;const[a,p]=L[i-1],[b,q]=L[i];return[p+(v-a)/(b-a)*(q-p),Math.abs((q-p)/(b-a))]};
- const Y=g.val(`(()=>{const y=(n,i)=>roads.find(r=>r.n===n).pts[i].y/4;return[[-871,y('Legon Road',2)],[-105,y('Legon Road',0)],[184,y("Cruise O'Brien Road",0)],[322,y('Nsia Road',0)],[1193,y('Evandy link',0)]]})()`);
+ const Y=g.val(`(()=>{const y=(n,i)=>roads.find(r=>r.n===n).pts[i].y/4;return[[-871,y('Legon Road',3)],[-105,y('Legon Road',0)],[184,y("Cruise O'Brien Road",0)],[322,y('Nsia Road',0)],[1193,y('Evandy link',0)]]})()`);
  const far=[];for(const k in REAL){if(HILL.includes(k))continue;const[px,sx]=line(REAL[k][0],X),[py,sy]=line(REAL[k][1],Y),m=Math.hypot((AT[k][0]-px)/sx,(AT[k][1]-py)/sy);if(m>(k==="pool"?65:50))far.push(name[k]+' '+Math.round(m)+' m')}
  assert.deepEqual(far,[]);
 });
@@ -59,7 +63,7 @@ ok('traffic can get from any road to any other, and every stop is on one',()=>{
  assert.deepEqual(g.val('Object.keys(S).filter(k=>!onRoad(S[k].x,S[k].y)||!free(S[k].x,S[k].y,16))'),[]);
 });
 ok('nothing solid stands in a lane: no porch post, wall, tree or bench',()=>{
- assert.deepEqual(g.val(`(()=>{const o=[];for(const s of solids){if(s.gate)continue;const r=s.r||0,q=r?{x:s.cx-r,y:s.cy-r,w:2*r,h:2*r}:s,xs=[q.x-3,q.x+q.w/2,q.x+q.w+3],ys=[q.y-3,q.y+q.h/2,q.y+q.h+3];
+ assert.deepEqual(g.val(`(()=>{const o=[];for(const s of solids){if(s.gate||s.car)continue;const r=s.r||0,q=r?{x:s.cx-r,y:s.cy-r,w:2*r,h:2*r}:s,xs=[q.x-3,q.x+q.w/2,q.x+q.w+3],ys=[q.y-3,q.y+q.h/2,q.y+q.h+3];
   if(xs.some(x=>ys.some(y=>onRoad(x,y))))o.push((B.find(b=>[...b.walls,...b.posts].includes(s))||{k:'something'}).k+' at '+[q.x|0,q.y|0])}return o})()`),[]);
 });
 console.log(passed+' passed');

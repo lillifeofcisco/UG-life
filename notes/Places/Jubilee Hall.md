@@ -14,6 +14,9 @@ tags: [place]
 ## People
 - [[Mr Tetteh]]
 
+## Looks
+Long low white wings round a big open field: two storeys in front, three behind. Gabled bays in orange-brown stone, and a round white drum with a beam over the entrance.
+
 ## Related
 [[Inside buildings]] · [[Phone apps]] · [[Student stats]]
 

@@ -17,6 +17,8 @@ function nodeOf(p){const k=Math.round(p.x)+','+Math.round(p.y);if(!nkey.has(k)){
 roads.forEach(r=>{if(r.quiet)return;const ids=r.pts.map(nodeOf);for(let i=0;i<ids.length-1;i++){const a=ids[i],b=ids[i+1];if(a===b)continue;nodes[a].adj.push({to:b,w:r.w});nodes[b].adj.push({to:a,w:r.w})}});
 function nextNode(n,prev){const o=nodes[n].adj.filter(e=>e.to!==prev);return o.length?pick(o).to:prev}
 function edgeW(a,b){const e=nodes[a].adj.find(e=>e.to===b);return e?e.w:60}
+// roundabouts by node: the traffic tests load this file without a map
+const nodeRound=nodes.map(n=>typeof ROUND==='undefined'?null:ROUND.find(c=>Math.hypot(c.x-n.x,c.y-n.y)<3)||null);
 const NPCK=['taxi','trotro','car','taxi','car','trotro','taxi','car','okada','taxi','car','trotro','okada','car'];
 const NPCC={taxi:['#c0392b','#2c3e50','#7f8c8d','#1e5f8c'],trotro:['#f4f1ea','#f2a51e','#2f6fae','#3aa08c'],car:['#ecf0f1','#34495e','#16a085','#7d3c98','#b7950b'],okada:['#e67e22','#2e86c1']};
 function laneOff(w,v){return Math.max(0,Math.min(w/4+3,w/2-(v?v.wid/2:0)-2))}
@@ -107,6 +109,7 @@ function trafficMisalign(v){
 // has just failed to reverse. Ties go by spawn order, so both never back off.
 function trafficShouldBack(v,o){
  if(!o||typeof o!=='object'||!o.npc||o.back||Math.abs(o.spd)>6||o.wait<1)return false;
+ if(o.ring)return true; // nobody reverses round a roundabout
  if(o.backFail>0&&!(v.backFail>0))return true;
  if(v.backFail>0&&!(o.backFail>0))return false;
  const a=trafficMisalign(v),b=trafficMisalign(o);
@@ -123,7 +126,7 @@ function trafficPass(v,g,o){
  const outer=v.lw/2-v.wid/2-2,normal=laneOff(v.lw,v);
  const opposition=Math.cos(o.a)*g.dx+Math.sin(o.a)*g.dy<-.3;
  const end=along+o.len/2+v.len/2+10;
- if(end+20>g.len)return null;
+ if(end+20>g.len-(nodeRound[v.to]?nodeRound[v.to].o:0))return null;
  // First prefer our own right-hand side. Only pass left around a stopped
  // same-direction or parked vehicle; never claim the oncoming lane head-on.
  const offsets=opposition?[normal,outer]:[normal,outer,-normal,-outer];
@@ -148,7 +151,7 @@ function trafficPass(v,g,o){
 // This prevents two NPCs from blocking each other's turn in the intersection.
 const trafficJunctions=new Map();
 function trafficJunctionRadius(n){
- const A=nodes[n];
+ const A=nodes[n];if(nodeRound[n])return nodeRound[n].o+20;
  return Math.min(66,...A.adj.map(e=>dist(A,nodes[e.to])*.32));
 }
 function trafficJunctionLimit(v,g){
@@ -158,6 +161,7 @@ function trafficJunctionLimit(v,g){
    if(trafficJunctions.get(n)===v)trafficJunctions.delete(n);v.junction=null;
   }
  }
+ if(nodeRound[v.to])return trafficRingEntry(v,g);
  const n=v.to,r=trafficJunctionRadius(n),left=g.len-g.s,stop=Math.min(r+v.len/2,g.len*.45);
  if(left>stop+Math.max(25,v.spd*v.spd/840+15)||v.junction===n)return Infinity;
  let owner=trafficJunctions.get(n);
@@ -172,6 +176,56 @@ function trafficJunctionLimit(v,g){
   trafficJunctions.set(n,v);v.junction=n;return Infinity;
  }
  return Math.sqrt(840*Math.max(0,left-stop));
+}
+// ---------- roundabouts ----------
+// A driver waits at the edge until there is a gap, then follows a line round the island to its exit.
+// Everyone goes anticlockwise (Ghana drives on the right). A small circle takes one vehicle at a time.
+const TAU=Math.PI*2;
+function trafficRingEntry(v,g){
+ // on a narrow road wait further back, so a trotro coming off the circle can swing past
+ const c=nodeRound[v.to],n=v.to,left=g.len-g.s,stop=c.o+v.len/2+(v.lw>60?4:34);
+ if(left>stop+Math.max(25,v.spd*v.spd/840+15))return Infinity;
+ if(trafficRingFree(v,g,c,n)){
+  if(left<=stop+8)trafficRingStart(v,n,nextNode(n,v.from));
+  return Infinity;
+ }
+ return Math.sqrt(840*Math.max(0,left-stop));
+}
+// where a road meets the circle, for a lane l to the right of its middle: ux,uy points from the circle out along the road
+function ringAngle(c,ux,uy,l,out){const k=Math.asin(Math.min(.9,l/c.r)),a=Math.atan2(uy,ux);return out?a+k:a-k}
+function trafficRingFree(v,g,c,n){
+ const on=veh.filter(o=>o!==v&&o.ring&&o.ring.n===n);
+ if(on.length>=Math.max(1,Math.floor(TAU*c.r/170)))return false;
+ const at=ringAngle(c,-g.dx,-g.dy,laneOff(v.lw,v),false);
+ return on.every(o=>{const a=Math.atan2(o.y-c.y,o.x-c.x),up=((a-at)%TAU+TAU)%TAU*c.r;return up>120&&TAU*c.r-up>75});
+}
+function trafficRingStart(v,n,to){
+ const c=nodeRound[n],F=nodes[v.from],T=nodes[to],unit=q=>{const l=Math.hypot(q.x-c.x,q.y-c.y)||1;return[(q.x-c.x)/l,(q.y-c.y)/l]};
+ const[ix,iy]=unit(F),[ox,oy]=unit(T),w=edgeW(n,to),l=laneOff(w,v);
+ // from the road, or from wherever on the circle the driver already is
+ const r0=Math.hypot(v.x-c.x,v.y-c.y),on=r0<c.r+12,a0=on?Math.atan2(v.y-c.y,v.x-c.x):ringAngle(c,ix,iy,laneOff(v.lw,v),false)-(c.r>60?.18:0);
+ let a1=ringAngle(c,ox,oy,l,true)+(c.r>60?.18:0),turn=((a0-a1)%TAU+TAU)%TAU;if(turn>TAU-.6)turn=0;
+ const p=[],m=Math.max(1,Math.ceil(turn*c.r/12));
+ for(let i=0;i<=m;i++){const a=a0-turn*i/m;p.push({x:c.x+Math.cos(a)*c.r,y:c.y+Math.sin(a)*c.r})}
+ for(const d of[c.o-6,c.o+16])p.push({x:c.x+ox*d-oy*l,y:c.y+oy*d+ox*l});
+ v.ring={n,to,p,i:0,t:0};v.from=n;v.to=to;v.lw=w;v.pass=null;v.back=null;v.wait=0;
+}
+function trafficRing(v,dt){
+ const q=v.ring,L=q.p;q.t+=dt;
+ while(q.i<L.length-1&&(Math.hypot(L[q.i].x-v.x,L[q.i].y-v.y)<14||Math.hypot(L[q.i+1].x-v.x,L[q.i+1].y-v.y)<Math.hypot(L[q.i+1].x-L[q.i].x,L[q.i+1].y-L[q.i].y)))q.i++;
+ const goal=L[q.i],d=Math.hypot(goal.x-v.x,goal.y-v.y);
+ if(q.i===L.length-1&&d<14){v.ring=null;v.wait=0;return}
+ const da=Math.atan2(goal.y-v.y,goal.x-v.x),turn=angDiff(da,v.a);let a=v.a+clamp(turn,-dt*4,dt*4);
+ if(trafficObstacle(v,v.x,v.y,a,true))a=v.a;
+ const want=Math.abs(turn)>.9?20:Math.min(v.cruise||90,nodeRound[q.n].r>60?95:70);
+ const scan=trafficSweep(v,v.x,v.y,a,Math.min(d,Math.max(16,v.spd*v.spd/840+12)),true,da);
+ let speed=Math.max(0,v.spd+clamp(Math.min(want,scan.hit?Math.sqrt(840*Math.max(0,scan.clear-6)):want)-v.spd,-420*dt,160*dt));
+ const step=Math.min(d,speed*dt),move=trafficSweep(v,v.x,v.y,a,step,true,da);
+ if(!move.hit&&step>0){v.x+=Math.cos(da)*step;v.y+=Math.sin(da)*step;v.a=a;v.spd=speed}else{v.spd=0;if(!trafficObstacle(v,v.x,v.y,a,true))v.a=a}
+ if(scan.hit&&v.spd<8){v.wait+=dt;if(v.wait>1.3&&!v.bub&&Math.random()<.02)say(v,pick(['Pii pii!','Move small!','Herh!']),1.2);
+  // pushed off the line by a crash: find the way again from here
+  if(v.wait>5){trafficRingStart(v,q.n,q.to)}}
+ else v.wait=Math.max(0,v.wait-dt*2);
 }
 function rerouteBlockedTraffic(v,g){
  if(!nodes[v.from].adj.some(e=>e.to!==v.to))return false;
@@ -191,6 +245,7 @@ function npcUpdate(v,dt){
  if(v.backCooldown>0)v.backCooldown=Math.max(0,v.backCooldown-dt);
  if(v.backFail>0)v.backFail=Math.max(0,v.backFail-dt);
  if(v.dazed>0){v.dazed-=dt;v.spd*=Math.max(0,1-dt*3);v.pass=null;v.back=null;return}
+ if(v.ring){trafficRing(v,dt);return}
  const g=trafficSegment(v);let normal=laneOff(v.lw,v);
  // Two wide vehicles (trotro and trotro) do not fit side by side in their
  // normal lanes on a narrow road, so both keep closer to their own kerb.
@@ -215,6 +270,7 @@ function npcUpdate(v,dt){
  if(v.pass&&(g.s>=v.pass.end||v.pass.obstacle===player.veh))v.pass=null;
  const endpoint=trafficGoal(g,g.len,normal);
  const junctionLimit=trafficJunctionLimit(v,g);
+ if(v.ring)return;
  if(junctionLimit===Infinity&&!v.pass&&(dist(v,endpoint)<Math.max(14,v.len*.48)||g.s>=g.len-Math.max(8,v.len*.4)-(nodes[v.to].adj.length===1?v.len*.55+10:0))){
   const f=v.from;v.from=v.to;v.to=nextNode(v.to,f);v.lw=edgeW(v.from,v.to);v.wait=0;return;
  }
@@ -263,7 +319,7 @@ function npcUpdate(v,dt){
   if(v.wait>=4&&v.pass){v.pass=null;v.wait=1.5}
   // At a junction, retry a different connected road if the selected turn
   // leads into a fixed obstruction. No teleport or backwards lane jump.
-  if(v.wait>=5&&!v.pass&&g.s<v.len*1.5&&(scan.hit==='map'||scan.hit==='road'||v.junction===v.from)){
+  if(v.wait>=5&&!v.pass&&!nodeRound[v.from]&&g.s<v.len*1.5&&(scan.hit==='map'||scan.hit==='road'||v.junction===v.from)){
    const options=nodes[v.from].adj.filter(e=>e.to!==v.to);
    for(const e of options){
     const B=nodes[e.to],dx=B.x-g.A.x,dy=B.y-g.A.y,L=Math.hypot(dx,dy)||1,off=laneOff(e.w,v);
