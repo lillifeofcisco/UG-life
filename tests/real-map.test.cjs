@@ -10,8 +10,12 @@ const REAL={registry:[-872,-100],greatHall:[-1021,-106],commonwealth:[-628,-88],
  bani:[775,1289],empire:[528,909],hospital:[985,28],police:[817,-68],mall:[906,203],fuel:[748,627],language:[-277,-192],legon:[-115,-246],akuafo:[108,-243],medical:[-60,-507],
  sarbah:[-5,-630],vikings:[150,-798],basic:[-90,-1006],ecobank:[234,-1001],mosque:[255,-1125],jubilee:[88,-1230],ish:[206,-1308],limann:[260,-1563],kwapong:[133,-1630],
  sey:[-45,-1725],aka:[-162,-1808],guest:[-337,-738],bush:[769,-663],ias:[565,-53],agric:[357,-159],
+ // added after the campus videos: OpenStreetMap outlines, checked against the drone and walking videos
+ ugbs2:[-123,122],nb:[-4,345],infostudies:[-22,411],physics:[125,-45],chemistry:[148,105],botany:[48,252],zoology:[-69,255],nutrition:[-196,226],gcb:[-150,372],waccbip:[-282,352],
+ engsci:[437,433],intlhouse:[557,223],oldlaw:[635,133],perfarts:[660,-215],cafeteria:[-9,-512],legonA:[-162,-408],legonB:[-172,-512],legonC:[-202,-464],akuafoA:[159,-406],akuafoB:[159,-512],
+ akuafoC:[194,-461],akuafoD:[138,-461],sarbahA:[169,-590],sarbahB:[169,-743],sarbahC:[194,-639],sarbahD:[131,-636],valco:[14,-787],banksq:[143,-960],ish2:[101,-1112],sports:[607,-1330],
  // open places
- oval:[-7,-376],stadium:[766,-1390],pool:[507,-1311],rugby:[443,-730],market:[155,-1053],tennis:[-621,86],court:[511,1280]};
+ oval:[-7,-376],stadium:[766,-1390],pool:[507,-1311],rugby:[443,-730],market:[155,-1053],tennis:[-621,86],court:[511,1280],warmup:[621,-1538]};
 // where each stands in the game, in map px (4 game units)
 const AT=g.val(`Object.fromEntries([...B,...Z].map(b=>[b.k,[(b.x+b.w/2)/4,(b.y+b.h/2)/4]]))`),name=g.val(`Object.fromEntries([...B,...Z].map(b=>[b.k,b.n]))`);
 const HILL=['registry','greatHall','commonwealth','tennis'];   // Legon Hill is drawn bigger than life, with its own levels

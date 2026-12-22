@@ -77,7 +77,9 @@ const ROADS=[
  // the loop inside Pent. Quiet: residents only
  {n:'Pent Loop',k:'st',quiet:1,p:[geo(557,579),geo(609,605),geo(609,692)]},
  // south-east from Jubilee Circle, past the swimming pool. Quiet: we have only seen the first stretch of it
- {n:'Akilagpa Sawyerr Road',k:'st',quiet:1,p:[geo(388,-1286),[1027,1412],[1030,1474],[1062,1508],geo(560,-1560),geo(700,-1690),geo(826,-1775)]},
+ {n:'Akilagpa Sawyerr Road',k:'st',quiet:1,p:[geo(388,-1286),[1027,1412],[1030,1474],[1062,1508],[1125,1560],[1150,1600],[1234,1660],geo(826,-1775)]},
+ // from Jubilee Drive to the open north end of the stadium. Quiet: it ends there
+ {n:'Stadium Road',k:'st',quiet:1,p:[[1278,1317],[1278,1352]]},
 ];
 const roads=ROADS.map(r=>({n:r.n,k:r.k,quiet:!!r.quiet,w:RWD[r.k],pts:r.p.map(([x,y])=>mp(x,y)),loop:r.n==='Legon Hill'}));
 // Roundabouts. at: map px, the same point the roads meet at. i: the island, r: the line traffic drives, o: the outer kerb (game units).
@@ -121,9 +123,9 @@ const BD=[
  ['ugcs','UG Computing Systems','UGCS',...geo(-118,65,-22,0),44,30,'#9fb8c8','dept',35],
  ['nblock','New N Block','New N Block',...geo(-106,482,0,-14),70,34,'#c9b28f','dept',50],
  // the Business School: the older block west of the Balme quadrangle, and the graduate campus over the N4
- ['ugbs','University of Ghana Business School','UG Business School',...geo(-156,133),47,70,'#dfe3ea','dept',50],
+ ['ugbs','University of Ghana Business School','UG Business School',...geo(-156,133,-12,0),47,70,'#dfe3ea','dept',50],
  ['ugbsgrad','UGBS Graduate Campus','UGBS Graduate Campus',...geo(1040,789,1,27),110,160,'#e8e6e2','dept',70],
- ['psych','Department of Psychology','Psychology',...geo(29,386,-15,0),40,22,'#a3c4a8','dept',35],
+ ['psych','Department of Psychology','Psychology',...geo(29,386,-15,-18.8),40,20,'#a3c4a8','dept',35],
  ['polsci','Department of Political Science','Political Science',...geo(67,361,-10,-3),44,16,'#c8a2c8','dept',35],
  ['isser','ISSER','ISSER',...geo(285,310),50,30,'#b7a48a','dept',40],
  ['compsci','Department of Computer Science','Computer Science',...geo(354,321,5,-2),46,20,'#8fb0c6','dept',38],
@@ -137,8 +139,8 @@ const BD=[
  ['jqb','JQB (Jones-Quartey Building)','JQB',...geo(557,78,5,0),56,48,'#f0b37e','dept',50],
  ['pent','Pent Hostel','Pent Hostel',...geo(546,738),46,120,'#6f97c0','hall',85],
  ['au','African Union Hall','African Union Hall',...geo(671,741),44,50,'#5d8aa8','hall',80],
- ['evandy','Evandy Hostel','Evandy',...geo(578,1262,23,0),46,40,'#e09a3a','hall',70],
- ['bani','Bani Hostel','Bani',...geo(775,1289),46,40,'#c97b63','hall',70],
+ ['evandy','Evandy Hostel','Evandy',...geo(578,1262,31,0),56,26,'#e09a3a','hall',70],
+ ['bani','Bani Hostel','Bani',...geo(775,1289,0,0),44,84,'#c97b63','hall',70],
  ['empire','Empire Hostel','Empire',...geo(528,909,8,0),40,28,'#8e7cc3','hall',55],
  ['hospital','University Hospital','UG Hospital',...geo(985,28),54,54,'#eeeeea','clinic',50],
  ['police','Legon Police Station','Police',...geo(817,-68),40,26,'#2e4a7d','police',35],
@@ -156,14 +158,45 @@ const BD=[
  ['jubilee','Jubilee Hall','Jubilee Hall',...geo(88,-1230),56,80,'#4a90a4','hall',75],
  ['ish','International Students Hostel','ISH',...geo(206,-1308,-13,0),48,64,'#a56cc1','hall',75],
  // the four Diaspora halls, side by side south of Jubilee Hall, with a garden between Sey and Kwapong
- ['limann','Dr Hilla Limann Hall','Limann Hall',...geo(260,-1563,0,12),56,117,'#b5553a','hall',90],
- ['kwapong','Alexander Kwapong Hall','Kwapong Hall',...geo(133,-1630,0,14),56,117,'#b5553a','hall',90],
+ ['limann','Dr Hilla Limann Hall','Limann Hall',...geo(260,-1563,2,12),56,117,'#b5553a','hall',90],
+ ['kwapong','Alexander Kwapong Hall','Kwapong Hall',...geo(133,-1630,-2,14),56,117,'#b5553a','hall',90],
  ['sey','Elizabeth Frances Sey Hall','Sey Hall',...geo(-45,-1725,0,14),56,117,'#b5553a','hall',90],
  ['aka','Jean Nelson Aka Hall','Aka Hall',...geo(-162,-1808,0,12),56,117,'#b5553a','hall',90],
  ['guest','University Guest Centre','Guest Centre',...geo(-337,-738),46,30,'#c5e0dc','dept',30],
  ['bush','Bush Canteen','Bush Canteen',...geo(769,-663),70,46,'#3f8f5a','canteen',22],
  ['ias','Institute of African Studies','African Studies',...geo(565,-53,2,0),50,30,'#c56b3a','dept',38],
  ['agric','Faculty of Agriculture','Agriculture',...geo(357,-159),50,28,'#9bbf6a','dept',35],
+ // places the campus videos showed (December 2026). Those we could not place for certain are left out: see notes/Systems/Real map positions.md
+ ['ugbs2','UGBS Tan Block','UGBS Tan Block',603,347,18,44,'#c08a52','dept',50],
+ ['nb','N Block','N Block',721,162.5,64,28,'#c9b28f','dept',50],
+ ['infostudies','Department of Information Studies','Info Studies',690,138,34,19,'#cbb9a0','dept',35],
+ ['physics','Department of Physics','Physics',864,526,56,40,'#b9c4d0','dept',38],
+ ['chemistry','Department of Chemistry (Frank Torto Building)','Chemistry',862,364,48,28,'#f1e3c0','dept',50],
+ ['botany','Department of Botany','Botany',778,239,48,40,'#a3c4a8','dept',38],
+ ['zoology','Department of Animal Biology','Animal Biology',650,237,48,40,'#c4b8a3','dept',38],
+ ['nutrition','Department of Nutrition and Food Science','Nutrition',560,253,24,16,'#d9c7a5','dept',35],
+ ['gcb','GCB Lecture Hall','GCB Hall',585,158,28,44,'#efece4','dept',45],
+ ['waccbip','Biochemistry and WACCBIP','WACCBIP',496,175,28,44,'#e6ebee','dept',45],
+ ['engsci','School of Engineering Sciences','Engineering',1056,128,50,40,'#e9e4da','dept',50],
+ ['intlhouse','International House','International House',1143,283,32,24,'#d6cbb6','dept',35],
+ ['oldlaw','Old Law Faculty','Old Law',1190,336,38,34,'#c9b69c','dept',38],
+ ['perfarts','School of Performing Arts','Performing Arts',1207,650,34,28,'#d9b28c','dept',35],
+ ['cafeteria','Central Cafeteria','Cafeteria',716,846,38,22,'#f2efe8','canteen',35],
+ ['legonA','Legon Hall Annex A','Annex A',577,780,39,14,'#f2efe8','annex',90],
+ ['legonB','Legon Hall Annex B','Annex B',570,850,40,15,'#f2efe8','annex',90],
+ ['legonC','Legon Hall Annex C','Annex C',550,818,17,31,'#f2efe8','annex',90],
+ ['akuafoA','Akuafo Hall Annex A','Annex A',869,779,42,15,'#f2efe8','annex',90],
+ ['akuafoB','Akuafo Hall Annex B','Annex B',869,850,42,15,'#f2efe8','annex',90],
+ ['akuafoC','Akuafo Hall Annex C','Annex C',893,816,14,30,'#f2efe8','annex',80],
+ ['akuafoD','Akuafo Hall Annex D','Annex D',855,816,14,30,'#f2efe8','annex',80],
+ ['sarbahA','Sarbah Hall Annex A','Annex A',876,903,42,16,'#f2efe8','annex',80],
+ ['sarbahB','Sarbah Hall Annex B','Annex B',876,1006,42,16,'#f2efe8','annex',80],
+ ['sarbahC','Sarbah Hall Annex C','Annex C',893,936,14,34,'#f2efe8','annex',80],
+ ['sarbahD','Sarbah Hall Annex D','Annex D',850,934,14,34,'#f2efe8','annex',80],
+ ['valco','Valco Trust Hostel','Valco Hostel',735,1035,54,54,'#f6efdf','annex',70],
+ ['banksq','UG Banking Square','Banking Square',883,1152,34,24,'#f4f1ea','bank',30],
+ ['ish2','International Students Hostel 2','ISH 2',830,1254,48,44,'#f7efe0','annex',75],
+ ['sports','Sports Directorate','Sports Directorate',1171,1368,40,20,'#f1ede2','dept',30],
 ];
 const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,c,t,h3:Math.round(h3*1.7)}));
 const BK={};B.forEach(b=>BK[b.k]=b);
@@ -175,11 +208,16 @@ B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.wall
 const FOUNT={...mp(...geo(-3.5,146,0,7.2)),r:24},BGROUND=balmeGrounds(BK.balme,FOUNT);
 // open areas: k, label, centre x, centre y, w, h (map px), kind
 const ZD=[
- ['oval','Athletic Oval',...geo(-7,-376,8,0),62,112,'track'],
- ['stadium','Legon Sports Stadium',...geo(766,-1390),150,96,'stadium'],
- ['pool','Swimming pool',...geo(507,-1311,16,37),125,62.5,'pool'],
+ ['oval','Athletic Oval',...geo(-7,-376,8,0),62,112,'field'],
+ ['stadium','Legon Sports Stadium',...geo(766,-1390),102,160,'stadium'],
+ ['pool','Swimming pool',...geo(507,-1311,24.8,36),125,62.5,'pool'],
  ['rugby','Rugby Stadium',...geo(443,-730),64,40,'field'],
  ['market','Night Market',...geo(155,-1053,32,0),46,46,'market'],
+ // hard courts either side of the Oval and beside the pool, and the stadium's practice track
+ ['ovalcourts','',766,740,10,70,'hard'],
+ ['ovaltennis','',654,790,40,44,'hard'],
+ ['pooltennis','',1190,1484,40,18,'hard'],
+ ['warmup','Practice track',1187,1535,64,76,'track'],
  ['tennis','Tennis Club',267,345,50,30,'court'],
  ['court','Basketball court',...geo(511,1280,22,-3),40,28,'court'],
  ['greenA','',...geo(-180,-575,13,19),40,60,'field'],
@@ -190,6 +228,9 @@ const ZD=[
 ];
 const Z=ZD.map(([k,n,cx,cy,w,h,t])=>({k,n,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,t}));
 const ZK={};Z.forEach(z=>ZK[z.k]=z);
+// the stadium's bowl of seats: deep from the outer wall in to the track, the width of the track, half the width of the
+// ways in at the north and south ends, and the roofed main stand on the west side
+const BOWL={deep:56,track:28,gap:50,...(z=>({x:z.x+z.w/2,y:z.y+z.h/2,rx:z.w/2,ry:z.h/2,stand:{x:z.x-14,y:z.y+z.h/2-120,w:74,h:240}}))(ZK.stadium)};
 // the swimming pool, to the scale of the people (20 units to a metre): 25 m by 12.5 m of water inside a tiled deck.
 // Steps lead down into the shallow west end (1.2 m deep); the floor then slopes to 2.7 m under the diving end in the east
 const POOL=(()=>{const z=ZK.pool;return{x:z.x,y:z.y,w:z.w,h:z.h,x2:z.x+z.w,y2:z.y+z.h,cx:z.x+z.w/2,cy:z.y+z.h/2,deck:60,top:1.3,water:-2.4,shallow:24,deep:54,slope0:.35,slope1:.62,steps:5,stepD:9,stepH:4.9,stepHalf:40}})();
@@ -216,9 +257,9 @@ function surfaceTrim(x,y){
    return x>=z.x+18&&x<=z.x+z.w-18&&y>=z.y+18&&y<=z.y+z.h-18?1.7:1.3}
   if(z.t==='stadium'){
    const dx=x-(z.x+z.w/2),dy=y-(z.y+z.h/2),outer=dx*dx/(z.w*z.w/4)+dy*dy/(z.h*z.h/4);
-   if(outer<=1){const inner=dx*dx/((z.w/2-26)**2)+dy*dy/((z.h/2-26)**2);return inner<=1?1.7:1.3}
+   if(outer<=1){const q=BOWL.deep+BOWL.track,inner=dx*dx/((z.w/2-q)**2)+dy*dy/((z.h/2-q)**2);return inner<=1?1.7:1.3}
   }
-  if(['field','market','yard','court','garden'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
+  if(['field','market','yard','court','hard','garden'].includes(z.t)&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h)return 1.4;
  }
  return 0
 }
@@ -236,9 +277,14 @@ const shelters=[[1132,597],[1340,952],[834,1212],[762,597]].map(([x,y])=>({x:mx(
 const solids=[];
 B.forEach(b=>solids.push(...b.walls,...b.posts));solids.push(...hillSolids);
 const stalls=[];const FOOD=['Waakye','Kelewele','Indomie','Banku','Sobolo','Fried rice','Kenkey','Chofi','Bofrot','Hausa koko'];
-{const z=ZK.market;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const s={x:z.x+10+c*40,y:z.y+10+r*44,w:30,h:22,n:FOOD[(r*3+c)%FOOD.length],c:['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad'][(r+c)%5]};stalls.push(s);solids.push(s)}
+// the Night Market: two rows of red-roofed shops facing a paved lane
+{const z=ZK.market;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const s={x:z.x+24+c*44,y:z.y+30+r*96,w:44,h:28,face:r?-1:1,shop:1,n:FOOD[(r*3+c)%FOOD.length],c:['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad'][(r+c)%5]};stalls.push(s);solids.push(s)}
  const y=ZK.bushyard;for(let c=0;c<4;c++){const s={x:y.x+8+c*38,y:y.y+30,w:28,h:20,n:FOOD[(c+6)%FOOD.length],c:['#e67e22','#16a085','#c0392b','#2980b9'][c]};stalls.push(s);solids.push(s)}}
-const stands=[];{const z=ZK.stadium;stands.push({x:z.x+z.w*.18,y:z.y-4,w:z.w*.64,h:22},{x:z.x+z.w*.18,y:z.y+z.h-18,w:z.w*.64,h:22});stands.forEach(s=>solids.push(s))}
+// the seats of the stadium all the way round, open at both ends; its four floodlights; the grandstand of the Oval on the road
+{const c=BOWL,q=c.deep/2;for(let a=0;a<6.283;a+=.045){const x=c.x+Math.cos(a)*(c.rx-q),y=c.y+Math.sin(a)*(c.ry-q);if(Math.abs(x-c.x)<c.gap+q-2)continue;solids.push({cx:x,cy:y,r:q-2})}solids.push(c.stand)}
+const MASTS=[...[[-1,-1],[1,-1],[-1,1],[1,1]].map(([a,b])=>({x:BOWL.x+a*(BOWL.rx*.71+22),y:BOWL.y+b*(BOWL.ry*.71+22),h:170,r:3})),...[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>({x:ZK.oval.x+4+a*(ZK.oval.w-8),y:ZK.oval.y+4+b*(ZK.oval.h-8),h:96,r:2.4}))];
+MASTS.forEach(p=>solids.push({cx:p.x,cy:p.y,r:p.r}));
+const OVALSTAND=(()=>{const c=mp(728,822);return{x:c.x-80,y:c.y-14,w:160,h:28}})();solids.push(OVALSTAND);
 // the South Gate on Jubilee Drive, by the stadium: a long white building over the road, with a wide middle opening for cars,
 // two narrow side openings for people, and a wing on each side
 const GATE=(()=>{const c=mp(...geo(700,-1204));let rw=60,bd=1e9;for(const s of segs){const d=segDist(c.x,c.y,s);if(d<bd){bd=d;rw=s.w}}
@@ -259,7 +305,10 @@ const gateWings=[-1,1].map(s=>({x:GATE.x-GATE.D/2,y:s<0?GATE.z-GATE.half-GATE.WL
 const poolSide=(()=>{const q=POOL,L={blocks:[],chair:{x:q.cx-60,y:q.y-34,r:8},loungers:[],table:[]};
  for(let i=0;i<6;i++)L.blocks.push({x:q.x2+5,y:q.y+(i+.5)*q.h/6-6,w:15,h:12});
  for(let i=0;i<7;i++)L.loungers.push({x:q.x+70+i*58+(i>3?26:0),y:q.y2+24,w:14,h:34});
+ // the diving tower at the deep end, the round paddling pool at the shallow end, and the long blue canopy to the north
+ L.tower={x:q.x2+30,y:q.cy-13,w:24,h:26};L.paddle={x:q.x-34,y:q.cy,r:18};L.canopy={x:q.x+60,y:q.y-56,w:q.w-150,h:24};
  return L})();
+solids.push(poolSide.tower,{cx:poolSide.paddle.x,cy:poolSide.paddle.y,r:poolSide.paddle.r});for(let i=0;i<6;i++)solids.push({cx:poolSide.canopy.x+i*poolSide.canopy.w/5,cy:poolSide.canopy.y,r:1.6});
 solids.push({x:POOL.x,y:POOL.y,w:POOL.w,h:POOL.h,pool:1},...poolSide.blocks,...poolSide.loungers,{cx:poolSide.chair.x,cy:poolSide.chair.y,r:poolSide.chair.r});
 solids.push({cx:FOUNT.x,cy:FOUNT.y,r:FOUNT.r},...BGROUND.solids);
 
@@ -269,8 +318,10 @@ const trees=[];
 for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
 for(const t of HTREES)trees.push({cx:t.x,cy:t.y,r:t.palm?5:8,s:t.s,palm:!!t.palm,h:t.h,hill:1,own:t.own});
 for(const[x,z,s,h,palm]of BGROUND.trees){const q=BGROUND.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:!!palm,h,tall:palm?0:16})}
+// the thick ring of shade trees round the Athletic Oval, and the drooping mast trees behind ISH
+{const z=ZK.oval,a=z.w/2-14,b=z.h/2-14,n=26;for(let i=0;i<n;i++){const t=(i+.5)/n*6.2832,q=v=>Math.sign(v)*Math.pow(Math.abs(v),.6);trees.push({cx:z.x+z.w/2+q(Math.cos(t))*a,cy:z.y+z.h/2+q(Math.sin(t))*b,r:6,s:24,palm:false,h:.5+(i%3)*.2})}}
 for(const b of B){const m=blueprint(b);for(const[x,z,s,h]of m.trees||[]){const q=m.frame.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:false,h,tall:0})}}
-{const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},...MAINGATE.ranges,{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60},...HZ.map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0,h:z.y1-z.y0}))];
+{const avoid=[...B,...Z,...BGROUND.rects,...shelters,OVALSTAND,BOWL.stand,...stalls,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},...MAINGATE.ranges,{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60},...HZ.map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0,h:z.y1-z.y0}))];
  for(let i=0;i<40000&&trees.length<1500+HTREES.length;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;

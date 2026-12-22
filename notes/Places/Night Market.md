@@ -21,6 +21,9 @@ tags: [place]
 - [[Trotro mate]]
 - [[Favours and small jobs]]
 
+## Looks
+Two rows of shops with red roofs, facing each other over a paved lane with tables.
+
 ## Related
 [[Food and vendors]] · [[Phone apps]] · [[Vehicles]] · [[Weekly events]]
 

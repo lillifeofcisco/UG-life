@@ -14,5 +14,12 @@ Since Dec 22 IPS Road runs east from the N4 to the gate of the [[UGBS Graduate C
 
 Roads now have a darker, flatter asphalt look, so they don't shine too brightly.
 
+Since Dec 22 the roads also have what the campus videos show:
+
+- **J. B. Danquah Avenue** is split by a planted strip, and so are N Block Avenue (from the fountain north to [[N Block]]) and the first stretch of Oval Road.
+- **Roundabouts:** nine of them, in `ROUND` in `js/map.js`. The biggest are Balme Circle with its statue, Jubilee Circle by the [[Swimming pool]], Ephraim Amu Circle on Legon Road and the one at the N4. How traffic uses them: see [[Vehicles]].
+- **New roads:** Oval Road and Oval Link, ISSER Road, N Block Avenue, Pent Loop, the two streets between the Diaspora halls, Akilagpa Sawyerr Road, Stadium Road, and Legon Road carrying on to the West Gate.
+- **Three gates:** see [[Main Gate]].
+
 ## Related
 [[Legon Hill]] · [[Main Gate]] · [[Vehicles]]

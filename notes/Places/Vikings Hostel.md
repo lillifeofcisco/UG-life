@@ -13,6 +13,9 @@ tags: [place]
 ## People
 - [[Mr Tetteh]]
 
+## Looks
+Five white storeys in an L, with stacked balconies and a brick-red base.
+
 ## Related
 [[Inside buildings]] · [[Student stats]]
 

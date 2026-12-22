@@ -4,10 +4,10 @@
 const MS=.1,mapC=document.createElement('canvas');mapC.width=(W-WX)*MS;mapC.height=H*MS;
 {const g=mapC.getContext('2d');g.fillStyle='#6aa84f';g.fillRect(0,0,mapC.width,mapC.height);g.scale(MS,MS);g.translate(-WX,0);
  drawHill2D(g);
- const zc={field:'#86c562',track:'#b5523b',stadium:'#b5523b',pool:'#3da5d9',market:'#a8825d',yard:'#a8825d',court:'#c0623b',garden:'#86c562'};for(const z of Z){g.fillStyle=zc[z.t];if(z.t==='stadium'){g.beginPath();g.ellipse(z.x+z.w/2,z.y+z.h/2,z.w/2,z.h/2,0,0,7);g.fill()}else g.fillRect(z.x,z.y,z.w,z.h)}
+ const zc={field:'#86c562',track:'#2f74c0',stadium:'#b9b6ae',pool:'#3da5d9',market:'#bfae9d',yard:'#a8825d',court:'#c0623b',hard:'#3d78bd',garden:'#86c562'};for(const z of Z){g.fillStyle=zc[z.t];if(z.t==='stadium'){g.beginPath();g.ellipse(z.x+z.w/2,z.y+z.h/2,z.w/2,z.h/2,0,0,7);g.fill();for(const[q,k]of[[BOWL.deep,'#2f74c0'],[BOWL.deep+BOWL.track,'#4f9a3c']]){g.fillStyle=k;g.beginPath();g.ellipse(z.x+z.w/2,z.y+z.h/2,z.w/2-q,z.h/2-q,0,0,7);g.fill()}}else g.fillRect(z.x,z.y,z.w,z.h)}
  g.fillStyle='#2e6b30';trees.forEach(t=>{g.beginPath();g.arc(t.cx,t.cy,t.s,0,7);g.fill()});
  g.lineCap='round';g.lineJoin='round';roads.forEach((r,i)=>{g.strokeStyle=r.k==='hw'?'#6d6f75':'#3b3d43';g.lineWidth=r.w+(r.k==='st'?20:30);g.stroke(roadPaths[i])});
- drawRoadArt2D(g);
+ drawRoadArt2D(g);drawSport2D(g);
  B.forEach(b=>drawPlan(g,b));g.fillStyle='#7b5a3a';stalls.forEach(s=>g.fillRect(s.x,s.y,s.w,s.h))}
 const mini=$('mini'),mctx=mini.getContext('2d');
 function sizeMini(){const s=mini.clientWidth||136;mini.width=s*dpr;mini.height=s*dpr}
@@ -24,7 +24,7 @@ function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.ins?{x:player.ins.do
  secMini(mctx,pt,o);
  drawArrow(mctx,h,h,headA(),7)}
 const bigC=$('bigC'),bctx=bigC.getContext('2d');
-const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','ugbs','ugbsgrad','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
+const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','ugbs','ugbsgrad','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque','nb','physics','chemistry','botany','zoology','engsci','cafeteria','waccbip','valco','oldlaw','perfarts'];
 const DIASPORA=['aka','sey','kwapong','limann'];
 function toggleMap(){bigOpen=!bigOpen;$('bigmap').classList.toggle('show',bigOpen);$('mapX').style.display=bigOpen?'block':'none';if(bigOpen)drawBig()}
 function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);const w=mapC.width*s,h=mapC.height*s;bigC.width=w*dpr;bigC.height=h*dpr;bigC.style.width=w+'px';bigC.style.height=h+'px';

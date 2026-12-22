@@ -109,7 +109,7 @@ function makeModel(W,D){
  // courtyard and garden pieces
  m.lawn=(x0,x1,zf,zb,col)=>m.face('plain',col||'#86a861',[[x0,.3,zf],[x1,.3,zf],[x1,.3,zb],[x0,.3,zb]]);
  m.path=(x0,x1,zf,zb,col)=>m.face('plain',col||PAVE,[[x0,.5,zf],[x1,.5,zf],[x1,.5,zb],[x0,.5,zb]]);
- m.pool=(cx,cz,r)=>{m.cyl(STONE,cx,cz,r,0,5,18);m.cyl('#4fb3e0',cx,cz,r-2.5,5,5.3,18);m.cyl(STONE,cx,cz,r*.18,5,13,8);m.cyl(STONE,cx,cz,r*.42,13,14.6,12);SOL.push({cx,cz,r:r+.6})};
+ m.pool=(cx,cz,r,rim,water)=>{m.cyl(rim||STONE,cx,cz,r,0,5,18);m.cyl(water||'#4fb3e0',cx,cz,r-2.5,5,5.3,18);m.cyl(STONE,cx,cz,r*.18,5,13,8);m.cyl(STONE,cx,cz,r*.42,13,14.6,12);SOL.push({cx,cz,r:r+.6})};
  m.gazebo=(cx,cz,r)=>{for(let i=0;i<6;i++){const a=i/6*6.28319;m.box(WHITE,cx+Math.sin(a)*r-1,cx+Math.sin(a)*r+1,0,30,cz+Math.cos(a)*r-1,cz+Math.cos(a)*r+1);SOL.push({cx:cx+Math.sin(a)*r,cz:cz+Math.cos(a)*r,r:1.6})}m.cyl(PAVE,cx,cz,r+3,0,.6,12);m.cone('#ffffff',cx,cz,r+6,30,14,6,'tile')};
  return m}
 
@@ -158,23 +158,51 @@ function hallGatehouse(m,zf,zb,y,half,out){const e=y+41,w=30,lo=Math.max(-1,y-6)
    const L=s>0?[half,out]:[-out,-half],q=zf-14,r=zf-30;m.box(EAVE,L[0],L[1],lo,y+5,r,q);m.box('#5d4a3c',L[0],L[1],y+5,y+32,q-1,q,'lattice');m.box('#5d4a3c',L[0],L[1],y+5,y+32,r,r+1,'lattice');m.gable(L[0],L[1],q,r,y+32,8,'x',3,EAVE);m.solid.push([...L,r,q,y+38]);
    for(const z of[zf-3,zb+3]){m.box(WHITE,s*(w-3)-1.7,s*(w-3)+1.7,y,e,z-1.7,z+1.7);m.SOL.push({cx:s*(w-3),cz:z,r:2.2})}}
  for(const z of[zf-3,zb+3])m.box(EAVE,-w,w,e-5,e,z-2,z+2);m.gable(-half,half,zf,zb,e,17,'x',7,EAVE)}
-// a hall of residence of the diaspora group: four storeys round a long courtyard
-function diaspora(m,name,court){const{W,D}=m,h=W/2,w=44,sh=35,n=4,g=[-D*.5-22,-D*.5+22];
+// a round window with a dark frame, and the round head of a tall arched one
+function roundWin(m,x,y,z,r){for(const[q,c,o]of[[r+1.6,'#e2dccf',.3],[r,TIMBER,.6],[r-1.8,'#1f2225',.9]])m.face('plain',c,[...Array(16)].map((_,i)=>[x+Math.cos(i*Math.PI/8)*q,y+Math.sin(i*Math.PI/8)*q,z+o]))}
+function roundTop(m,x,y,z,r,c){m.face('plain',c,[...Array(9)].map((_,i)=>[x+Math.cos(i*Math.PI/8)*r,y+Math.sin(i*Math.PI/8)*r,z]))}
+// a hall of residence of the diaspora group: four storeys round a long courtyard, with the entrance bay in the middle of
+// the long side. o: court is the colour of the ball court, back adds the second bay behind, art puts a sculpture in the bed
+function diaspora(m,name,o){o=o||{};const{W,D}=m,h=W/2,w=44,sh=35,n=4,g=[-D*.5-22,-D*.5+22],top=sh*n+4,GL='#26313a';
  m.ring('balcony',WHITE,-h,h,0,-D,w,sh,n,25,{inn:'gallery',gaps:{l:g,r:g},ov:9,sides:{f:'balcony'}});
  for(const y of[sh,2*sh,3*sh]){m.box(WHITE,-h-1.6,h+1.6,y-1,y+1.2,0,1.6);m.box(WHITE,-h-1.6,h+1.6,y-1,y+1.2,-D-1.6,-D);m.box(WHITE,-h-1.6,-h,y-1,y+1.2,-D,0);m.box(WHITE,h,h+1.6,y-1,y+1.2,-D,0)}
+ // open stair towers that rise above the roof
+ for(const s of[-1,1]){const x=s*h*.52;m.block('plain',WHITE,x-13,x+13,3,-w/2,0,sh*n+22,1);for(let i=0;i<4;i++)m.box(DARK,x-5,x+5,i*sh+12,i*sh+28,3,3.5);m.hip(x-13,x+13,3,-w/2,sh*n+22,10,5)}
  // the entrance bay stands forward: a tall arched dark window over the porch, under a gable
- m.block('plain',WHITE,-32,32,7,-6,0,sh*n+4,1);m.gable(-32,32,7,-w/2,sh*n+4,24,'z',7,WHITE);
- m.box('#26313a',-13,13,56,112,6.8,7.6);m.cyl('#26313a',0,7,13,111,112,2);for(let k=0;k<6;k++){const a=Math.PI*k/6,b=Math.PI*(k+1)/6;m.face('plain','#26313a',[[0,112,7.6],[Math.cos(a)*13,112+Math.sin(a)*13,7.6],[Math.cos(b)*13,112+Math.sin(b)*13,7.6]])}
+ m.block('plain',WHITE,-32,32,7,-6,0,top,1);m.gable(-32,32,7,-w/2,top,24,'z',7,WHITE);
+ m.box(GL,-13,13,56,112,6.8,7.6);roundTop(m,0,112,7.6,13,GL);
  for(const x of[-4.6,4.2])m.box(WHITE,x,x+1,56,122,7.6,8.4);for(const y of[74,93,111])m.box(WHITE,-13,13,y,y+1,7.6,8.4);m.box(WHITE,-16,16,53,56,7,9);
  m.entry(0,{z:7});m.SOL.push({x0:-32,x1:32,z0:0,z1:7});
  m.box(PAVE,-40,40,0,.7,0,30);m.cols(-34,34,25,.6,41,2,5,{round:1});m.cols(-24,24,25,.6,41,2,5,{round:1});m.box(WHITE,-39,39,41.6,49,7,29);m.box(WHITE,-41,41,49,51,7,31);
  m.sign(name.toUpperCase(),0,45.4,29.3,70,6,'#ffffff','#1f4f8f');
- // courtyard
- const X=h-w;m.lawn(-X+3,X-3,-w-3,-D+w+3);m.path(-6,6,-w-2,-D+w+2);m.path(-X,X,-D/2+16,-D/2-16);m.path(-X,-X+12,-w,-D+w);m.path(X-12,X,-w,-D+w);
- m.pool(0,-D*.5,13);m.gazebo(-X*.52,-D*.33,12);m.gazebo(X*.52,-D*.67,12);
- if(court){m.path(8,X-14,-w-14,-D*.36,'#6fa58c');m.box(WHITE,10,X-16,.6,.8,-w-52,-w-50.8);for(const z of[-w-20,-D*.36+6]){m.box('#3d4045',X/2-1,X/2+1,0,38,z-1,z+1);m.box(WHITE,X/2-8,X/2+8,32,42,z-.5,z+.5)}}
- else{m.path(-X+14,X-14,-D+w+58,-D+w+14)}
+ if(o.back){m.block('plain',WHITE,-32,32,-D+6,-D-7,0,top,1);m.gable(-32,32,-D+w/2,-D-7,top,24,'z',7,WHITE);m.box(GL,-13,13,40,112,-D-7.6,-D-7);m.face('plain',GL,[...Array(9)].map((_,i)=>[-Math.cos(i*Math.PI/8)*13,112+Math.sin(i*Math.PI/8)*13,-D-7.6]));m.SOL.push({x0:-32,x1:32,z0:-D-7,z1:-D})}
+ // courtyard: a path from door to door across the short way with a round bed in the middle, and the ball court on one side
+ const X=h-w,c=-D/2;m.lawn(-X+3,X-3,-w-3,-D+w+3);m.path(-7,7,-w,-D+w);m.path(-X,X,c+7,c-7);m.cyl(STONE,0,c,15,0,5,18);m.cyl('#6b3f6e',0,c,13,5,7,14);m.SOL.push({cx:0,cz:c,r:15.4});
+ if(o.art)for(const[a,y]of[[0,7],[1.2,16],[2.4,25]])m.cyl('#5a3a44',Math.sin(a)*2.4,c+Math.cos(a)*2.4,3.4-y*.05,y,y+9,7);else m.cone('#4d8a3c',0,c,5,7,16,8);
+ m.gazebo(-X*.36,c+30,11);m.gazebo(-X*.74,c-30,11);
+ if(o.court){m.path(40,X-14,-w-10,-D+w+10,o.court);const x0=46,x1=X-20,q=(x0+x1)/2;m.box(WHITE,q-.6,q+.6,.6,.8,-D+w+12,-w-12);for(const x of[x0,x1]){m.box('#3d4045',x-1,x+1,0,38,c-1,c+1);m.box(WHITE,x-.5,x+.5,32,42,c-8,c+8)}}
+ else m.gazebo(X*.55,c+28,11);
  m.solid=[[-h,h,0,-w],[-h,h,-D+w,-D]];for(const s of[-1,1]){const a=s<0?-h:h-w;m.solid.push([a,a+w,-w,g[1]],[a,a+w,g[0],-D+w])}}
+// a tall hall annex: a white slab with rows of balconies on both long sides and a stair tower at one end
+function annex(m,name,n,shops){const{W,D}=m,h=W/2,sh=34,t=h-18;m.block([shops?'shop':'pillars','balcony'],WHITE,-h,h,0,-D,0,sh,n,{l:'plain',r:'plain'});
+ for(let i=1;i<n;i++)m.box('#e6e1d5',-h-1,h+1,sh*i-1.4,sh*i+1.4,-D-1.4,1.8);m.flat(-h,h,0,-D,sh*n,7,WHITE);m.block('plain',WHITE,t,h+1,4,-D-1,0,sh*n+16,1);m.flat(t,h+1,4,-D-1,sh*n+16,3,WHITE);for(let i=0;i<n;i++)m.box(DARK,t+6,t+12,sh*i+10,sh*i+26,4,4.4);
+ m.entry(-6,{h:33});m.box(WHITE,-26,14,33,37,0,14);m.sign(name,-6,35,14.4,38,3.4,DARK)}
+// one block of the International Students Hostel
+function ishBlock(m,name){const{W,D}=m,h=W/2,w=Math.min(46,D*.3),n=4,sh=35;m.ring(['louvre','balcony'],'#f7efe0',-h,h,0,-D,w,sh,n,0,{inn:'gallery'});m.box('#3a332d',-h-5,h+5,sh*n,sh*n+4,0,5);m.box('#3a332d',-h-5,h+5,sh*n,sh*n+4,-D-5,-D);m.box('#3a332d',-h-5,-h,sh*n,sh*n+4,-D,0);m.box('#3a332d',h,h+5,sh*n,sh*n+4,-D,0);m.lawn(-h+w+2,h-w-2,-w-2,-D+w+2);
+ for(let i=1;i<n;i++)m.box(WHITE,-h-1.4,h+1.4,sh*i-1,sh*i+10,0,2.2);m.entry(0);m.porch(-26,26,20,36,4,{w:5,rh:14,bh:8,roof:'gable'});m.sign(name,0,40.4,20.4,50,4.6,DARK)}
+// the old N Block. Its long front closes the view north from the fountain
+function oldNBlock(m){const{W,D}=m,h=W/2,c=48,R='#c2493a',z1=-24,bk=-D+20;
+ // two wings of lecture rooms behind the walkway
+ for(const s of[-1,1]){const a=s<0?-h:c,b=s<0?-c:h;m.block('classroom',CREAM,a,b,z1,bk,0,40,1,null,34);m.gable(a,b,0,bk,40,24,'x',7,'#f7f3e8','metal',R)}
+ // middle hall, higher, with the strip of windows under a wide white gable
+ m.block('classroom',CREAM,-c,c,z1+2,-D,0,40,1,null,34);m.block('plain','#f7f3e8',-c,c,z1+2,-D,40,8,1);m.block('clere','#f7f3e8',-c,c,z1+2,-D,48,16,1,null,17);m.gable(-c,c,0,-D,64,24,'z',8,'#f7f3e8','metal',R);
+ // walkway: square pillars, a beam and a paved floor from end to end
+ m.box('#d8cdb8',-h,h,0,.7,z1,3);m.cols(-h+4,-34,-3,.6,37,6,6,{foot:'#2f8f8c'});m.cols(34,h-4,-3,.6,37,6,6,{foot:'#2f8f8c'});m.box('#f7f3e8',-h,h,36,41,-6,1);m.box('#f7f3e8',-c-3,c+3,41,64,-4,0);
+ m.box('#26313a',-c+6,c-6,47,59,-.2,.4);for(let i=0;i<=8;i++){const x=-c+6+(2*c-12)*i/8;m.box('#f7f3e8',x-1,x+1,46,60,0,.8)}
+ m.box('#f7f3e8',-17,17,0,36,z1,0);m.entry(0,{w:30,h:36,col:'#f7f3e8',door:'#5b3a26'});m.sign('N BLOCK',0,39,1.4,54,4.4,'#ffffff','#1d6f6c');
+ for(const[x,t]of[[-102,'ROOM 1'],[-70,'ROOM 2'],[70,'ROOM 3'],[102,'ROOM 4']])m.sign(t,x,36.8,z1+.8,20,3.4,'#ffffff','#5b3a26');
+ // washrooms at the back
+ m.block('plain',CREAM,-h+20,-c-10,bk-8,-D,0,30,1);m.flat(-h+20,-c-10,bk-8,-D,30,3)}
 // ---- The University of Ghana Business School: the older block on the main campus and the graduate campus by the N4.
 // Both stand back from the road inside their own plot, so m.stand says how far in the front door is.
 const UGBS_NAVY='#1f2f6b',UGBS_RED='#b5322c',UGBS_BEAM='#a9adae',UGBS_ROOF='#b8433c',ASPHALT='#8b8a86';
@@ -229,9 +257,12 @@ function ugbsGraduate(m){const{W,D}=m,h=W/2,sh=35,n=5,E=sh*n,Q=200,w=78,I=Q-w,F1
  m.path(GX-27,GX+27,0,-296,'#77767a');m.path(-h+8,h-8,-296,-332,'#77767a');for(let z=-60;z>-286;z-=26)m.path(GX-.7,GX+.7,z,z-12,'#eceae4');
  m.path(GX+34,h-8,-54,-290,ASPHALT);m.path(-h+30,h-30,-336,F1-4,ASPHALT);
  for(const z of[-60,-144,-172,-256])ugbsBays(m,GX+44,h-20,z,28,25);ugbsBays(m,-I+6,-46,-342,34,24);ugbsBays(m,46,I-4,-342,34,24);
- m.lawn(-h+8,GX-32,-54,-290);m.trees=[[GX-60,-90,20,.6],[GX-76,-160,22,.8],[GX-56,-235,19,.5],[4,-116,14,.4],[104,-116,15,.5],[190,-116,14,.3],[54,-229,15,.4],[150,-229,14,.6]];
- for(const x of[4,104,190,54,150]){const z=x===54||x===150?-229:-116;m.lawn(x-9,x+9,z+9,z-9)}
+ m.lawn(-h+8,GX-32,-54,-290);m.trees=[[GX-60,-90,20,.6],[GX-76,-160,22,.8],[GX-56,-235,19,.5],[4,-116,14,.4],[54,-229,15,.4],[150,-229,14,.6]];
+ for(const x of[4,54,150]){const z=x===54||x===150?-229:-116;m.lawn(x-9,x+9,z+9,z-9)}
  for(const[x,z]of[[-34,-60],[80,-60],[204,-60],[-34,-288],[204,-288]]){m.cyl('#d5d7d6',x,z,1,0,62,6);m.cyl('#f3f1e6',x,z,3,62,67,8);m.SOL.push({cx:x,cz:z,r:1.6})}
+ // --- the second building by the car park: terracotta and white, with a round glass drum under a flat disc ---
+ {const a=134,b=208,f=-76,k=-206,T='#b8613f';m.block('ribbon',T,a,b,f,k,0,sh,n);for(let i=1;i<=n;i++)m.box(WHITE,a-1,b+1,i*sh-4,i*sh,k-1,f+1);m.flat(a,b,f,k,E,4,WHITE);m.solid.push([a,b,k,f,E]);
+  m.cyl(T,a,f-22,24,0,12,20);m.cyl('#5d8296',a,f-22,23,12,E+6,20,'glass');m.cyl(WHITE,a,f-22,31,E+6,E+11,24);m.SOL.push({cx:a,cz:f-22,r:24.4});m.box('#a9743f',a+30,b-6,E+16,E+18,k+10,f-10,'lattice');for(const x of[a+32,b-8])for(const z of[k+12,f-12])m.box(WHITE,x-1,x+1,E,E+16,z-1,z+1);m.sign('University of Ghana Business School',(a+b)/2+16,E-16,f+1.4,44,5,UGBS_NAVY,'#ffffff')}
  // --- the building: a long bar five floors high, a wing at each end and one behind ---
  // ground floor of the front, open in the middle for the porch
  for(const[a,b]of[[-I,-C],[C,I]])m.wall('biz',WHITE,a,F0,b,F0,0,sh,n,21);
@@ -291,7 +322,7 @@ greatHall:{f:'e',real:[75,131],src:'photo',note:'The top of the hill, drawn from
   hallBar(m,c,d,0,-60,0,1,48,18,'z',{sides:{f:'plain',b:'louvre'},lo:-1});hallWin(m,'f',0,e,14,24,20);m.box(WHITE,e-15,e+15,11,13.4,0,2);
   m.block('plain',WHITE,p,q,0,-60,-1,59,1);m.solid.push([p,q,-60,0,58]);hallWin(m,'f',0,s*35,31,8,15);hallWin(m,'b',-60,s*35,12,8,20)}
  m.box(WHITE,-24,24,50,58,-60,0);m.gable(-46,46,0,-60,58,19,'x',9,EAVE);for(const z of[-3,-57])for(const x of[-21.5,21.5]){m.box(WHITE,x-2,x+2,0,50,z-2,z+2);m.box(PLINTH,x-2.8,x+2.8,0,5,z-2.8,z+2.8);m.SOL.push({cx:x,cz:z,r:3})}
- m.box('#6a5444',-19,19,42,50,-3.6,-2.8,'lattice');m.sign('THE GREAT HALL',0,54.4,.6,40,4.8,DARK);
+ m.arches(WHITE,-19.5,19.5,-3,0,50,1,3,{open:.92,back:0});m.sign('THE GREAT HALL',0,54.4,.6,40,4.8,DARK);
  m.entry(-61,{z:-8,w:30,h:39,door:'#3d2b20'});
  // the ranges down each side of the court, stepping up with the ground
  for(const s of[-1,1]){const R=(a,b)=>s>0?[a,b]:[-b,-a],[a,b]=R(132,188),k=s>0?'l':'r',o=s>0?'r':'l';
@@ -368,33 +399,33 @@ commonwealth:{f:'e',real:[183,269],src:'photo',note:'Drawn from drone footage an
  m.labelY=128}},
 pharmacy:{f:'e',src:'map',note:'Two storeys under a red hipped roof',draw(m){dept(m,{n:2,name:'PHARMACY',pw:22})}},
 nursing:{f:'s',src:'map',note:'Two storeys under a red hipped roof',draw(m){dept(m,{n:2,name:'NURSING',st:'ribbon'})}},
-volta:{f:'e',real:[59,21],src:'photo',note:'Low two-storey white court round a garden, tiled roofs, open upper gallery',draw(m){const{W,D}=m,h=W/2;m.ring(['louvre','loggia'],WHITE,-h,h,0,-D,42,37,2,22,{inn:['loggia','louvre'],sides:{f:['louvre','louvre']}});m.band(-h,h,0,-42,0,6,1.2,PLINTH);
+volta:{f:'e',real:[59,21],src:'photo',note:'Broad two-storey white front with one round arch in the middle, a tiled ledge and five square windows over it, a round window each side and wide steps, then a court round a garden',draw(m){const{W,D}=m,h=W/2;m.ring(['louvre','loggia'],WHITE,-h,h,0,-D,42,37,2,22,{inn:['loggia','louvre'],sides:{f:['louvre','louvre']}});m.band(-h,h,0,-42,0,6,1.2,PLINTH);
  m.cross('loggia',WHITE,-21,21,-42,-D+42,'z',37,2,22,21);m.lawn(-h+44,-22,-44,-D+44);m.lawn(22,h-44,-44,-D+44);
- m.block('plain',WHITE,-34,34,3,-20,0,86,1);m.hip(-34,34,3,-42,86,20,9);m.arches(WHITE,-33,33,3,0,42,3,3,{open:.72});m.box('#3a2f28',-24,24,52,78,2.8,3.4);m.cols(-24,24,4.4,50,30,5,3,{ghost:1});m.entry(0,{bare:1,z:3.2});m.sign('VOLTA HALL',0,39.4,6.3,46,4.4,DARK)}},
-cedi:{f:'w',real:[48,47],src:'map',note:'Square conference hall under one big red pyramid roof',draw(m){const{W,D}=m,h=W/2;m.block('ribbon','#f4ead8',-h,h,0,-D,0,38,1);m.band(-h,h,0,-D,0,5,1.2,PLINTH);m.hip(-h,h,0,-D,38,46,14,'metal','#c8503f');m.entry(0,{h:37});m.porch(-26,26,18,34,4,{roof:'gable',rh:14});m.sign('CEDI CONFERENCE CENTRE',0,37.3,18.4,48,4.2,DARK)}},
+ m.block('plain',WHITE,-72,72,3,-40,0,84,1);m.hip(-72,72,3,-44,84,22,10);m.arches(WHITE,-20,20,3,0,47,1,3,{open:.8,back:0});
+ m.slope('tile','#ffffff',[[-26,49,14],[26,49,14],[26,55,3.2],[-26,55,3.2]]);m.box(TIMBER,-26,26,47.6,49,3,13.6);for(let i=0;i<5;i++)hallWin(m,'f',3,-44+i*22,60,10,16);
+ for(const s of[-1,1]){roundWin(m,s*46,30,3,9);hallWin(m,'f',3,s*62,12,8,20);m.box(STONE,s*34-7,s*34+7,0,8,5,15,'stone');m.box('#5d8a3c',s*34-6,s*34+6,8,15,6,14)}
+ m.entry(0,{bare:1,z:3.2});m.steps(-24,24,4,3);m.sign('VOLTA HALL',0,51.8,9.6,36,4.2,DARK)}},
+cedi:{f:'w',real:[48,47],src:'photo',note:'White two-storey hall behind a row of giant square columns, a deep cornice with the name on it, and a red metal hipped roof',draw(m){const{W,D}=m,h=W/2;m.block(['glass','ribbon'],WHITE,-h,h,-14,-D,0,38,2,{r:'ribbon',l:'ribbon',b:'ribbon'});m.band(-h,h,-14,-D,0,6,1.2,PLINTH);m.box(PAVE,-h,h,0,.7,-14,0);
+ m.cols(-h+4,-18,-4,0,76,3,6.5,{foot:PLINTH});m.cols(18,h-4,-4,0,76,3,6.5,{foot:PLINTH});m.box(WHITE,-h-2,h+2,76,88,-D-2,2);m.box('#d8d2c4',-h-5,h+5,88,91,-D-5,5);m.hip(-h,h,0,-D,91,28,6,'metal','#b8433c');
+ m.entry(0,{z:-14,h:37,w:30,door:'#23303a'});m.sign('UG CEDI CONFERENCE CENTRE',0,82,2.5,84,6,DARK);m.steps(-18,18,0,1)}},
 balme:{f:'s',real:[161,69],src:'photo',note:'Four long tiled wings joined by a cross wing, with open courts between them. A round arch leads through the front court to the tower block and its clock',draw(m){drawBalme(m)}},
 bookshop:{f:'s',real:[19,61],src:'map',note:'Twin of the Economics block: long, white and tiled, with columns at the end that faces the avenue',draw(m){const{W,D}=m,h=W/2;oldBar(m,-h,h,0,-D,2,26,{sh:36});m.entry(0);m.porch(-h+6,h-6,14,34,6,{roof:'flat',w:4.4,foot:PLINTH});m.sign('UNIVERSITY BOOKSHOP',0,37,14.4,76,5,DARK)}},
 econ:{f:'s',real:[19,61],src:'photo',note:'Tall recessed portico on square columns, dark glass door, tiled roof with a second raised roof on top, a round window at the side',draw(m){const{W,D}=m,h=W/2;m.block('ribbon',WHITE,-h,h,-10,-D,0,36,2);m.band(-h,h,-10,-D,0,6,1.2,PLINTH);m.hip(-h,h,-10,-D,72,18,11);m.block('clere',WHITE,-h*.52,h*.52,-26,-D+16,80,16,1,null,18);m.hip(-h*.52,h*.52,-26,-D+16,96,12,8);
  m.block('plain',WHITE,-40,40,0,-12,0,76,1);m.box(DARK,-33,33,0,66,0,.2);for(const x of[14.5,33])m.cols(-x,x,3.4,0,68,2,5.6,{foot:PLINTH});m.box(WHITE,-40,40,68,76,0,7);m.hip(-40,40,6,-26,76,14,7);m.entry(0,{h:36,w:22,door:'#23303a'});m.sign('ECONOMICS',0,72,7.3,44,5.4,DARK);
  m.steps(-38,38,4,2)}},
 ugcs:{f:'e',real:[20,38],src:'map',note:'Two-storey computing block with ribbon windows and a red roof',draw(m){dept(m,{n:2,st:'ribbon',name:'UGCS',pw:24,proof:'flat'})}},
-nblock:{f:'s',real:[93,31],src:'photo',note:'One long storey of lecture rooms: red metal roofs on the wings, a low white gable with a strip of windows in the middle, a pillared walkway along the whole front, blue-green lower walls',draw(m){const{W,D}=m,h=W/2,c=52,R='#c2493a',z1=-24,bk=-D+34;
- // two wings of lecture rooms behind the walkway
- for(const s of[-1,1]){const a=s<0?-h:c,b=s<0?-c:h;m.block('classroom',CREAM,a,b,z1,bk,0,40,1,null,34);m.gable(a,b,0,bk,40,24,'x',7,'#f7f3e8','metal',R)}
- // middle hall, higher, with the strip of windows under a wide white gable
- m.block('classroom',CREAM,-c,c,z1+2,-D,0,40,1,null,34);m.block('plain','#f7f3e8',-c,c,z1+2,-D,40,8,1);m.block('clere','#f7f3e8',-c,c,z1+2,-D,48,16,1,null,17);m.gable(-c,c,0,-D,64,24,'z',8,'#f7f3e8','metal',R);
- // walkway: square pillars, a beam and a paved floor from end to end
- m.box('#d8cdb8',-h,h,0,.7,z1,3);m.cols(-h+4,-34,-3,.6,37,6,6,{foot:'#2f8f8c'});m.cols(34,h-4,-3,.6,37,6,6,{foot:'#2f8f8c'});m.box('#f7f3e8',-h,h,36,41,-6,1);m.box('#f7f3e8',-c-3,c+3,41,64,-4,0);
- m.box('#26313a',-c+6,c-6,47,59,-.2,.4);for(let i=0;i<=8;i++){const x=-c+6+(2*c-12)*i/8;m.box('#f7f3e8',x-1,x+1,46,60,0,.8)}
- m.box('#f7f3e8',-17,17,0,36,z1,0);m.entry(0,{w:30,h:36,col:'#f7f3e8',door:'#5b3a26'});m.sign('NEW N BLOCK',0,39,1.4,54,4.4,'#ffffff','#1d6f6c');
- for(const[x,t]of[[-110,'N BLOCK ROOM 1'],[-72,'N BLOCK ROOM 2'],[72,'N BLOCK ROOM 3'],[110,'N BLOCK ROOM 4']])m.sign(t,x,36.8,z1+.8,28,3.4,'#ffffff','#5b3a26');
- // washrooms at the back
- m.block('plain',CREAM,-h+20,-c-10,bk-8,-D,0,30,1);m.flat(-h+20,-c-10,bk-8,-D,30,3)}},
+nblock:{f:'s',real:[93,31],src:'photo',note:'One long storey of lecture rooms: bright green walls and square green pillars under a broad brown-red metal roof, with a second roof raised over the middle on a strip of openings',draw(m){const{W,D}=m,h=W/2,R='#93402f',G='#46a94e',bk=-D+12;
+ m.block('ribbon','#a5dc97',-h,h,-22,bk,0,40,1,null,34);m.band(-h,h,-22,bk,0,12,1.2,G);m.hip(-h,h,-2,bk,40,24,10,'metal',R);
+ m.block('clere',CREAM,-h+46,h-46,-40,bk+34,48,20,1,null,18);m.hip(-h+46,h-46,-40,bk+34,68,16,9,'metal',R);
+ m.box('#d8cdb8',-h,h,0,.7,-22,3);m.cols(-h+4,-26,-3,.6,37,6,6,{col:G});m.cols(26,h-4,-3,.6,37,6,6,{col:G});m.box('#f7f3e8',-h,h,36,41,-6,1);
+ m.entry(0,{z:-22,w:30,h:38,col:G,door:'#5b3a26'});m.sign('NEW N BLOCK',0,38.6,1.4,54,4.4,'#ffffff','#2c7d36')}},
 ugbs:{f:'n',real:[64,53],src:'photo',note:'The older block: three white storeys with closed ends and pierced concrete screens, open galleries on slim columns in the middle with the top floor standing out over the door, and a deep white roof edge that leans outwards. Lawn, flags and car park in front',draw(m){ugbsMain(m)}},
 ugbsgrad:{f:'n',real:[151,192],src:'photo',note:'The graduate campus: a gate with a slanted canopy, a walled car park, and a white five-storey building with grey bands, red metal roofs, gabled wings and a tall front of dark glass over the porch',draw(m){ugbsGraduate(m)}},
-psych:{f:'n',real:[46,12],src:'map',note:'Long single-storey range under an orange tiled roof',draw(m){dept(m,{n:1,st:'ribbon',name:'PSYCHOLOGY',rh:26})}},
+psych:{f:'n',real:[46,12],src:'map',note:'Long single-storey range under an orange tiled roof',draw(m){dept(m,{n:1,st:'ribbon',name:'PSYCHOLOGY',rh:26,porch:0})}},
 polsci:{f:'s',real:[56,11],src:'map',note:'Long narrow two-storey range',draw(m){dept(m,{n:2,st:'louvre',name:'POLITICAL SCIENCE',sh:34,pw:30})}},
-isser:{f:'s',real:[42,9],src:'map',note:'Three-storey research block with a flat roof edge and ribbon windows',draw(m){const{W,D}=m,h=W/2;m.block('ribbon',WHITE,-h,h,0,-D,0,36,2);m.hip(-h,h,0,-D,72,28,11);m.block('glass',WHITE,-24,24,4,-10,0,40,2);m.flat(-24,24,4,-10,80,5,WHITE);m.entry(0);m.porch(-26,26,22,34,2,{roof:'flat',w:5});m.sign('ISSER',0,37.2,22.4,26,5.4,DARK)}},
+isser:{f:'s',real:[42,9],src:'photo',note:'Three white storeys with long open galleries, rows of pierced white blocks at both ends and a flat roof, behind a clipped lawn with a brown name board',draw(m){const{W,D}=m,h=W/2,n=3,sh=36;m.block(['ribbon','gallery','gallery'],WHITE,-h,h,0,-D,0,sh,n,{l:'plain',r:'plain'});m.flat(-h,h,0,-D,sh*n,6,WHITE);for(let i=1;i<n;i++)m.box(WHITE,-h-1,h+1,sh*i-2,sh*i+1,-D-1,1.4);
+ ugbsScreen(m,-h,-h+30,1.6,4,sh*n-4,5);ugbsScreen(m,h-30,h,1.6,4,sh*n-4,5);m.entry(0,{h:35});m.porch(-24,24,18,34,2,{roof:'flat',w:5});m.sign('ISSER',0,37.2,18.4,26,5.4,DARK);
+ for(const s of[-1,1])m.box('#5f8f3f',s*62-20,s*62+20,0,5,4,9);m.box('#5b3a26',-86,-46,6,20,11,12.4);m.sign('Institute of Statistical, Social and Economic Research',-66,13,12.6,36,8,'#f4e9c8');m.SOL.push({x0:-86,x1:-46,z0:11,z1:12.4})}},
 compsci:{f:'s',real:[34,10],src:'map',note:'Two-storey block with ribbon windows',draw(m){dept(m,{n:2,st:'ribbon',name:'COMPUTER SCIENCE',pw:30})}},
 law:{f:'e',real:[65,15],src:'photo',note:'Modern: a curved white entrance drum with tall glazed bays, stone-clad wings and a taller block behind',draw(m){const{W,D}=m,h=W/2;m.block('ribbon',WHITE,-h,h,-70,-D,0,36,4);m.flat(-h,h,-70,-D,144,8,WHITE);for(const x of[-h,h-14])m.box('#b9a183',x-.6,x+14.6,0,146,-D+20,-69.4,'stone');
  for(const s of[-1,1]){m.box('#b9a183',s<0?-h:22,s<0?-22:h,0,76,-70,-8,'stone');m.box('#26313a',s<0?-h+6:28,s<0?-28:h-6,14,64,-8.2,-7.6);m.flat(s<0?-h:22,s<0?-22:h,-8,-70,76,4,WHITE)}
@@ -417,15 +448,21 @@ jqb:{f:'w',real:[49,53],src:'photo',note:'Modern white three-level block: open g
  m.hip(-h,h,0,-D,110,16,10,'metal','#a9adb0');
  m.box(WHITE,-20,20,0,37,-14,0);m.entry(0,{h:37,w:30,door:'#23303a'});m.box('#a4583a',-34,30,38,42,0,20);m.box('#cfc9bb',-33,-30,0,38,16,19);m.box('#cfc9bb',26,29,0,38,16,19);m.box(PAVE,-34,30,0,.7,0,22);
  m.sign('K.A.B. JONES-QUARTEY BUILDING',-16,72.6,1.4,88,4.4,DARK);m.sign('JQB  LECTURE HALLS',-2,40,20.4,56,3.6,'#ffffff')}},
-pent:{f:'w',real:[124,115],src:'photo',note:'Rows of linked four-storey blocks with red and orange hipped roofs, balconies and brick-red accents',draw(m){const{W,D}=m,n=4,sh=35,U=6,p=W/U;
+pent:{f:'w',real:[124,115],src:'photo',note:'Rows of linked four-storey blocks with red and orange hipped roofs, balconies and orange-brick ends. In the middle Block C: a tall white gabled front with a glazed arch',draw(m){const{W,D}=m,n=4,sh=35,U=6,p=W/U;
  for(let r=0;r<2;r++)for(let i=0;i<U;i++){const x=-W/2+p*i,z=-r*(D/2+6)-(i%2?10:0),d=D/2-18;m.block('balcony',CREAM,x+5,x+p-5,z,z-d,0,sh,n);m.box('#b5503c',x+4,x+11,0,sh*n+1,z-1,z+1.4);m.box('#b5503c',x+p-11,x+p-4,0,sh*n+1,z-1,z+1.4);m.hip(x+5,x+p-5,z,z-d,sh*n,22,8,'tile',r?'#ffd9b8':'#ffffff');if(i<U-1)m.block('louvre',CREAM,x+p-6,x+p+6,z-14,z-d+10,0,sh,n-1);if(i<U-1)m.flat(x+p-6,x+p+6,z-14,z-d+10,sh*(n-1),3)}
  m.box(CREAM,-W/2+5,W/2-5,0,16,-D/2-10,-D/2+4);
- m.block('plain','#f7f0de',-24,24,0,-16,0,44,1);m.gable(-24,24,2,-18,44,18,'z',6,'#b5503c');m.box('#26313a',-19,19,0,38,0,.2);m.entry(0,{bare:1,z:.2});m.sign('PENTAGON',0,40.6,.6,38,5,'#ffffff','#b5503c')}},
-au:{f:'e',real:[107,124],src:'photo',note:'Pentagon Block C: four storeys in cream with a gabled glass entrance and red roofs round a court',draw(m){const{W,D}=m,h=W/2;m.ring('balcony',CREAM,-h,h,0,-D,48,35,4,24,{inn:'gallery',ov:8});m.lawn(-h+50,h-50,-50,-D+50);for(const x of[-h,h-8,-44,36])m.box('#b5503c',x,x+8,0,142,0,1.6);
- m.block('plain','#f7f0de',-26,26,4,-6,0,150,1);m.gable(-26,26,4,-24,150,20,'z',6,'#b5503c');m.box('#26313a',-14,14,52,136,3.8,4.5);for(const y of[68,90,112])m.box('#f7f0de',-14,14,y,y+2,4.4,5);m.entry(0,{z:4,col:'#f7f0de'});m.porch(-28,28,24,36,4,{roof:'flat',w:4});m.sign('AFRICAN UNION HALL',0,39,24.4,54,4.8,DARK)}},
+ m.block('plain','#f7f0de',-26,26,4,-30,0,150,1);m.gable(-26,26,4,-34,150,20,'z',6,'#f7f0de');m.box('#26313a',-14,14,52,124,3.8,4.6);m.cyl('#26313a',0,4.2,14,124,125,2);roundTop(m,0,125,4.6,14,'#26313a');for(const y of[68,90,112])m.box('#f7f0de',-14,14,y,y+2,4.4,5.2);m.box('#f7f0de',-.8,.8,52,138,4.4,5.2);
+ m.entry(0,{z:4,col:'#f7f0de'});m.porch(-28,28,22,36,4,{roof:'gable',w:4,rh:12,gc:'#b5503c'});m.sign('PENT HOSTELS',0,39,22.4,50,4.8,'#ffffff','#b5503c');m.sign('BLOCK C',0,146,4.8,24,5,DARK)}},
+au:{f:'e',real:[107,124],src:'photo',note:'A chain of three-storey cream pavilions with orange-red hipped roofs, dark windows and a brick-red band along the ground, joined by lower links, with a small gabled porch',draw(m){const{W,D}=m,h=W/2,sh=35,n=3,p=W/3,B='#a8482f',C='#f7efe0',d=62;
+ const pav=(a,b,f,k)=>{m.block('louvre',C,a,b,f,k,0,sh,n);m.band(a,b,f,k,0,13,1.2,B);m.hip(a,b,f,k,sh*n,20,9,'tile','#ffc79a')},link=(a,b,f,k)=>{m.block('gallery',C,a,b,f,k,0,sh,n-1);m.band(a,b,f,k,0,13,1,B);m.flat(a,b,f,k,sh*(n-1),4,C)};
+ for(const f of[0,-D+d])for(let i=0;i<3;i++){pav(-h+p*i+(i?7:0),-h+p*(i+1)-(i<2?7:0),i===1&&!f?0:f,f-d);if(i<2)link(-h+p*(i+1)-8,-h+p*(i+1)+8,f-12,f-d+12)}
+ for(const s of[-1,1])link(s<0?-h+8:h-34,s<0?-h+34:h-8,-d+1,-D+d-1);m.lawn(-h+36,h-36,-d-1,-D+d+1);
+ m.entry(0,{col:C,h:36});m.porch(-22,22,20,35,4,{roof:'gable',rh:14,w:4,gc:C});m.steps(-22,22,20,2);m.sign('AFRICAN UNION HALL',0,38,20.4,42,4.4,DARK)}},
 evandy:{f:'s',real:[60,40],src:'photo',note:'Five storeys in cream and orange, dark-red roof edge, side balconies and a sign over the porch',draw(m){const{W,D}=m,h=W/2,sh=34,n=5;m.block('balcony','#f6e3bd',-h,h,0,-D,0,sh,n);for(const x of[-h,-52,38,h-14])m.box('#e08a35',x,x+14,0,sh*n+4,0,2.2);for(const s of[-1,1])m.box('#e08a35',s<0?-h-1.6:h,s<0?-h:h+1.6,0,sh*n+4,-D*.65,-D*.35);
  m.flat(-h,h,0,-D,sh*n,9,'#7d2a22');m.box('#7d2a22',-h-7,h+7,sh*n-2,sh*n+3,-D-7,7);m.hip(-h+20,h-20,-20,-D+20,sh*n+3,16,6,'metal','#8a3128');m.entry(0,{h:38});m.porch(-34,34,22,36,4,{roof:'flat',w:5,round:1,bh:12,beam:'#7d2a22'});m.sign('EVANDY',0,42,22.4,48,9,'#ffffff')}},
-bani:{f:'s',real:[128,60],src:'photo',note:'Cream five-storey slab, red tiled roof, a glazed entrance bay under a pediment',draw(m){const{W,D}=m,h=W/2,sh=34,n=5;m.block('balcony','#f5e6c4',-h,h,0,-D,0,sh,n);for(let i=1;i<n;i++)m.box(WHITE,-h-1,h+1,sh*i-1,sh*i+1.4,0,1.6);m.hip(-h,h,0,-D,sh*n,34,10);
+bani:{f:'s',real:[128,60],src:'photo',note:'Cream five-storey blocks facing each other across a long court, red tiled roofs, a glazed entrance bay under a pediment',draw(m){const{W,D}=m,h=W/2,sh=34,n=5,d=92,C='#f5e6c4';
+ for(const f of[0,-D+d]){m.block('balcony',C,-h,h,f,f-d,0,sh,n);for(let i=1;i<n;i++)m.box(WHITE,-h-1,h+1,sh*i-1,sh*i+1.4,f-d-1.6,f+1.6);m.hip(-h,h,f,f-d,sh*n,30,10)}
+ m.block('gallery',C,-h,-h+30,-d,-D+d,0,sh,3);m.flat(-h,-h+30,-d,-D+d,sh*3,5,C);m.path(-h+30,h,-d,-D+d);m.lawn(-h+44,h-14,-d-14,-D+d+14);m.solid=[[-h,h,-d,0],[-h,h,-D,-D+d],[-h,-h+30,-D+d,-d]];
  m.block('plain','#f9f1de',-28,28,4,-6,0,sh*n,1);m.gable(-28,28,4,-40,sh*n,24,'z',7,'#f9f1de');m.box('#3b5f78',-17,17,47,158,3.8,4.6);for(let y=64;y<158;y+=18)m.box('#f9f1de',-17,17,y,y+1.6,4.4,5.2);for(const x of[-6,5])m.box('#f9f1de',x,x+1.4,47,158,4.4,5.2);m.entry(0,{z:4,col:'#f9f1de'});m.arches('#f9f1de',-26,26,14,0,42,1,4,{open:.76,back:0});for(const x of[-26,24])m.box('#f9f1de',x,x+2,0,42,4,16);m.box('#f9f1de',-26,26,42,45,4,18.2);m.sign('BANI',0,39.6,18.3,26,5,'#8a2f22')}},
 empire:{f:'w',src:'map',note:'Four-storey private hostel with balconies and a red roof',draw(m){const{W,D}=m,h=W/2;m.block('balcony','#efe3cf',-h,h,0,-D,0,34,4);m.hip(-h,h,0,-D,136,26,10);m.box('#7a5fb0',-h,h,136,139,-1,2);m.entry(0);m.porch(-22,22,16,34,2,{roof:'flat',w:5,round:1});m.sign('EMPIRE HOSTEL',0,37,16.4,40,4.8,DARK)}},
 hospital:{f:'w',real:[148,257],src:'style',note:'Low white hospital wings round a court, red cross over the door',draw(m){const{W,D}=m,h=W/2;m.ring('louvre',WHITE,-h,h,0,-D,50,38,2,24,{inn:'loggia'});m.lawn(-h+52,h-52,-52,-D+52);m.entry(0);m.porch(-34,34,26,36,4,{roof:'flat',w:5,bh:9});m.sign('UNIVERSITY HOSPITAL',0,40.6,26.4,62,6,'#b3261e');m.X.push({t:'cross',x:0,y:118,z:-25})}},
@@ -436,36 +473,87 @@ language:{f:'n',src:'style',note:'Two-storey court in the campus style',draw(m){
 legon:{f:'n',real:[172,235],src:'photo',note:'Two-storey white front with three great arches in the middle, louvred windows, an open upper gallery, long tiled roofs and garden courts behind',draw(m){const{W,D}=m,h=W/2,w=46,sh=38,rh=25;
  m.ring(['louvre','louvre'],WHITE,-h,h,0,-D,w,sh,2,rh,{inn:['loggia','louvre'],ov:11,sides:{l:['louvre','loggia'],r:['louvre','loggia']}});m.band(-h,h,0,-w,0,6,1.2,PLINTH);
  for(const x of[-h/3-w/2+8,h/3-w/2-8])m.cross(['loggia','louvre'],WHITE,x,x+w,-w,-D+w,'z',sh,2,rh,w/2,11);
- for(const[a,b]of[[-h+w+2,-h/3-w/2+6],[-h/3+w/2+10,h/3-w/2-10],[h/3+w/2-6,h-w-2]]){m.lawn(a,b,-w-2,-D+w+2);m.path((a+b)/2-5,(a+b)/2+5,-w-2,-D+w+2)}m.pool(0,-D/2,15);
+ for(const[a,b]of[[-h+w+2,-h/3-w/2+6],[-h/3+w/2+10,h/3-w/2-10],[h/3+w/2-6,h-w-2]]){m.lawn(a,b,-w-2,-D+w+2);m.path((a+b)/2-5,(a+b)/2+5,-w-2,-D+w+2)}m.cyl('#6d4c2f',0,-D/2,4,0,26,8);m.dome('#3f7a36',0,-D/2,26,24);
  // entrance block
  m.block('plain',WHITE,-62,62,2,-w+4,0,86,1);m.hip(-62,62,6,-w+4,86,27,11);m.arches(WHITE,-60,60,2,0,56,3,4,{open:.7});for(let i=0;i<5;i++){const x=-44+i*22;m.box('#3a2f28',x-6,x+6,64,81,1.8,2.6);m.box(WHITE,x-.6,x+.6,64,81,2.4,3.2)}m.box(WHITE,-62,62,56,60,1.8,7);
  m.entry(0,{bare:1,z:2.2});m.steps(-56,56,6,3);m.sign('LEGON HALL',0,51,6.3,22,3.4,DARK)}},
-akuafo:{f:'n',real:[185,240],src:'photo',note:'White front with square pillars below and an open gallery above, tiled roofs, a chapel gable and three garden courts in a line',draw(m){const{W,D}=m,h=W/2,w=40,sh=38,rh=23;m.ring(['louvre','louvre'],WHITE,-h,h,0,-D,w,sh,2,rh,{inn:['loggia','louvre'],ov:10,sides:{f:['pillars','loggia']}});m.band(-h,h,0,-w,0,5,1.1,PLINTH);
+akuafo:{f:'n',real:[185,240],src:'photo',note:'Plain two-storey white front with square pillars below, painted statues of cocoa farmers before it, a round pool with a red-orange rim in the first of three courts, green lower walls inside',draw(m){const{W,D}=m,h=W/2,w=40,sh=38,rh=23;m.ring(['louvre','louvre'],WHITE,-h,h,0,-D,w,sh,2,rh,{inn:['loggia','louvre'],ov:10,sides:{f:['pillars','louvre']}});m.band(-h,h,0,-w,0,5,1.1,PLINTH);
  const q=(D-2*w)/3;for(const k of[1,2])m.cross(['loggia','louvre'],WHITE,-h+w,h-w,-w-q*k+w/2,-w-q*k-w/2,'x',sh,2,rh,w/2,10);
- for(let k=0;k<3;k++){const a=-w-q*k-(k?w/2:0)-3,b=-w-q*(k+1)+(k<2?w/2:0)+3;m.lawn(-h+w+2,h-w-2,a,b);m.path(-4,4,a,b)}
- m.cols(-h+8,-22,2.4,0,37,3,5,{ghost:1});m.cols(22,h-8,2.4,0,37,3,5,{ghost:1});m.box(WHITE,-h,h,36,41,0,5);
- m.block('plain',WHITE,-20,20,3,-w/2,0,92,1);m.gable(-20,20,6,-w,92,22,'z',7,WHITE);m.arches(WHITE,-20,20,3,0,47,1,3,{open:.7});m.box('#3a2f28',-9,9,56,82,2.8,3.8);m.box(WHITE,-.7,.7,56,82,3.6,4.4);m.box(WHITE,-9,9,68,69.4,3.6,4.4);m.entry(0,{bare:1,z:3.2});m.sign('AKUAFO HALL',0,50.4,3.4,36,4.4,DARK);m.steps(-16,16,6,2)}},
+ for(let k=0;k<3;k++){const a=-w-q*k-(k?w/2:0)-3,b=-w-q*(k+1)+(k<2?w/2:0)+3;m.lawn(-h+w+2,h-w-2,a,b);m.path(-4,4,a,b);for(const s of[-1,1])m.box('#5d9a5a',s*(h-w)-.5,s*(h-w)+.5,5,20,b,a)}
+ {const z=-w-q/2+w/4;m.path(-32,32,z+32,z-32);m.pool(0,z,17,'#c9542f')}
+ m.block('plain',WHITE,-30,30,3,-w/2,0,78,1);m.gable(-30,30,5,-w/2-6,78,14,'x',7,WHITE);for(const x of[-18,0,18])hallWin(m,'f',3,x,50,9,18);m.entry(0,{z:3,h:42});m.box(WHITE,-20,20,40,43,3,13);m.sign('AKUAFO HALL',0,46.4,3.4,40,4.6,DARK);
+ // the farmers in green cloth with baskets of cocoa, in kerbed flower beds
+ for(const s of[-1,1]){const x=s*54,z=22;m.cyl('#f2f0ea',x,z,9,0,2.4,10);m.cyl('#4f8a3a',x,z,7.6,2.4,3.4,10);m.cyl('#3f8f4a',x,z,3,3,18,8);m.cyl('#5b3a26',x,z,1.9,18,22,8);m.dome('#4a2f20',x,z,2.6,23);m.cyl('#a07a45',x,z,4.2,27,30,8);m.dome('#e0a92a',x,z,3.6,30);m.SOL.push({cx:x,cz:z,r:9})}}},
 medical:{f:'s',src:'style',note:'Single-storey clinic',draw(m){dept(m,{n:1,name:'MEDICAL CENTRE',rh:22,st:'ribbon'});m.X.push({t:'cross',x:0,y:78,z:-20})}},
-sarbah:{f:'n',real:[160,190],src:'map',note:'Four two-storey courts in pairs either side of the gatehouse, with the dining hall behind it',draw(m){const{W,D}=m,h=W/2,w=40,sh=37,rh=22,g=40;
+sarbah:{f:'n',real:[160,190],src:'photo',note:'A white gatehouse with one tall opening and sky-blue lower walls, a garden with the bust of John Mensah Sarbah in front, two-storey courts each side and a dining hall with a thin spire behind a round blue pool',draw(m){const{W,D}=m,h=W/2,w=40,sh=37,rh=22,g=40;
  for(const s of[-1,1]){const a=s<0?-h:g,b=s<0?-g:h;m.ring(['louvre','loggia'],WHITE,a,b,0,-D,w,sh,2,rh,{inn:['loggia','louvre'],ov:10,sides:{f:['louvre','louvre']}});m.band(a,b,0,-w,0,6,1.2,PLINTH);m.cross(['louvre','loggia'],WHITE,a+w,b-w,-D/2+w/2,-D/2-w/2,'x',sh,2,rh,w/2,10);m.lawn(a+w+2,b-w-2,-w-2,-D/2+w/2+2);m.lawn(a+w+2,b-w-2,-D/2-w/2-2,-D+w+2)}
- // gatehouse and dining hall in the middle
- m.block('plain',WHITE,-g+2,g-2,2,-46,0,84,1);m.hip(-g+2,g-2,5,-46,84,24,10);m.arches(WHITE,-37,37,2,0,50,3,3,{open:.8});for(const x of[-20,0,20]){m.box('#3a2f28',x-6,x+6,60,78,1.8,2.8);m.box(WHITE,x-.6,x+.6,60,78,2.6,3.2)}m.path(-g+2,g-2,-46,-D+90);
- m.block('ribbon',WHITE,-g+2,g-2,-D+90,-D+6,0,48,1);m.gable(-g+2,g-2,-D+90,-D+6,48,26,'z',8,TIMBER);m.entry(0,{bare:1,z:2.2});m.steps(-32,32,5,2);m.sign('MENSAH SARBAH HALL',0,54.6,2.4,58,4.6,DARK)}},
-vikings:{f:'s',real:[50,52],src:'map',note:'Low hostel round a small court',draw(m){dept(m,{n:2,sh:35,court:1,w:34,name:'VIKINGS',pw:24})}},
+ // gatehouse, court with its pool, and dining hall in the middle
+ m.block('plain',WHITE,-g+2,g-2,2,-46,0,84,1);m.hip(-g+2,g-2,5,-46,84,24,10);for(const s of[-1,1])m.box('#8fc4e0',s<0?-g+2:16,s<0?-16:g-2,0,20,2,2.6);
+ m.box(DARK,-13,13,0,62,2,2.3);for(const x of[-16,13])m.box(WHITE,x,x+3,0,65,2,5);m.box(WHITE,-16,16,62,65,2,5);m.box('#6a5444',-13,13,38,62,2.4,3,'lattice');m.path(-g+2,g-2,-46,-D+90,'#c9bda6');m.pool(0,-D+124,15,'#e6e1d5','#1f4f9a');
+ m.block('ribbon',WHITE,-g+2,g-2,-D+90,-D+6,0,48,1);m.gable(-g+2,g-2,-D+90,-D+6,48,26,'z',8,TIMBER);m.box(WHITE,-4,4,68,82,-D+46,-D+54);m.cone('#8f3c26',0,-D+50,6,82,34,6);
+ m.entry(0,{bare:1,z:2.4});m.steps(-20,20,5,2);m.sign('MENSAH SARBAH HALL',0,71,2.5,62,5,DARK);
+ m.cyl('#e4e1d8',0,38,9,0,2,12);m.cyl('#5d8a3c',0,38,8,2,2.6,12);m.box('#c98f86',-3,3,2,14,35,41);m.cyl('#6b4a2c',0,38,2.6,14,17,8);m.dome('#6b4a2c',0,38,2.2,17);m.SOL.push({cx:0,cz:38,r:7})}},
+vikings:{f:'s',real:[50,52],src:'photo',note:'Five white storeys in an L, long stacked balconies, a brick-red band round the base and a flat-looking roof',draw(m){const{W,D}=m,h=W/2,sh=34,n=5,d=54,B='#a8482f';const bar=(a,b,f,k)=>{m.block('balcony',WHITE,a,b,f,k,0,sh,n);m.flat(a,b,f,k,sh*n,8,WHITE);m.band(a,b,f,k,0,13,1.3,B);for(let i=1;i<n;i++)m.box(WHITE,a-1,b+1,sh*i-1.4,sh*i+1.4,k-1.6,f+1.6)};
+ bar(-h,h,0,-d);bar(-h,-h+60,-d,-D);m.path(-h+62,h,-d-2,-D);m.solid=[[-h,h,-d,0],[-h,-h+60,-D,-d]];m.entry(0,{h:36});m.box(B,-24,24,38,43,0,18);m.cols(-20,20,15,0,38,2,4);m.sign('VIKINGS HOSTEL',0,40.5,18.4,42,4.4,'#ffffff')}},
 basic:{f:'n',src:'map',note:'Single-storey classroom ranges round a yard',draw(m){const{W,D}=m,h=W/2;m.ring('classroom',CREAM,-h,h,0,-D,38,38,1,20,{inn:'pillars'});m.lawn(-h+40,h-40,-40,-D+40,'#b98f63');m.entry(0,{w:30,h:38});m.porch(-24,24,14,34,2,{roof:'gable',rh:12});m.sign('BASIC SCHOOL',0,37.4,14.4,42,4.8,DARK)}},
 ecobank:{f:'e',src:'map',note:'Glass-fronted bank in Ecobank blue',draw(m){const{W,D}=m,h=W/2;m.block('plain','#eef3f6',-h,h,0,-D,0,58,1);m.wall('glass',WHITE,-h+10,.6,h-10,.6,0,42,1,28);m.box('#0b5c8a',-h-1,h+1,44,60,-3,3);m.box('#8dc63f',-h-1.2,h+1.2,42,44,-3,3.2);m.hip(-h,h,0,-D,58,24,8);m.entry(0,{door:'#23303a'});m.sign('ECOBANK',0,52,3.4,62,10,'#ffffff')}},
 mosque:{f:'s',src:'style',note:'White prayer hall with a green dome and one minaret',draw(m){const{W,D}=m,h=W/2;m.block('plain',WHITE,-h,h,0,-D,0,52,1);m.flat(-h,h,0,-D,52,6,WHITE);for(let i=0;i<5;i++)m.cone('#2e8b57',-h+8+i*(W-16)/4,-1,4,58,8,4);m.arches(WHITE,-h+1,h-1,0,0,46,5,2,{open:.94,back:'#3d5a4a'});m.cyl(WHITE,0,-D/2,W*.3,52,64,16);m.dome('#2e8b57',0,-D/2,W*.3,64);m.box('#d4a72c',-.8,.8,64+W*.3,76+W*.3,-D/2-.8,-D/2+.8);
  m.cyl(WHITE,-h+10,-10,7,0,106,10);m.cyl(WHITE,-h+10,-10,10,88,92,10);m.cone('#2e8b57',-h+10,-10,9,106,18,10);m.entry(0,{bare:1,z:.2,door:'#2b5c40'});m.sign('LEGON MOSQUE',0,49.2,.4,50,4.6,'#1f5c3a')}},
-jubilee:{f:'e',real:[125,75],src:'map',note:'Long four-storey court with red tiled roofs',draw(m){const{W,D}=m,h=W/2;m.ring('balcony',WHITE,-h,h,0,-D,46,35,4,25,{inn:'gallery'});m.lawn(-h+48,h-48,-48,-D+48);m.path(-6,6,-48,-D+48);m.pool(0,-D/2,13);for(let i=1;i<4;i++)m.box(WHITE,-h-1.4,h+1.4,35*i-1,35*i+1.2,0,1.6);m.block('plain',WHITE,-30,30,4,-6,0,148,1);m.gable(-30,30,4,-23,148,22,'z',7,WHITE);m.box('#3b5f78',-12,12,52,134,3.8,4.6);for(const y of[70,92,114])m.box(WHITE,-12,12,y,y+1.6,4.4,5.2);m.entry(0,{z:4});m.porch(-32,32,25,38,4,{roof:'flat',w:5,round:1});m.sign('JUBILEE HALL',0,41.2,25.4,48,5,'#ffffff','#1f4f8f')}},
-ish:{f:'e',real:[75,67],src:'map',note:'Square four-storey hostel round a court',draw(m){const{W,D}=m,h=W/2;m.ring(['louvre','balcony'],'#f7efe0',-h,h,0,-D,46,35,4,24,{inn:'gallery'});m.lawn(-h+48,h-48,-48,-D+48);for(let i=1;i<4;i++)m.box(WHITE,-h-1.4,h+1.4,35*i-1,35*i+1.2,0,1.6);m.entry(0);m.porch(-34,34,20,36,4,{w:5,rh:14,bh:8});m.sign('INTERNATIONAL STUDENTS HOSTEL',0,40.4,20.4,66,4.6,DARK)}},
+jubilee:{f:'e',real:[125,75],src:'photo',note:'Long low white wings round one big open field: two storeys in front and three behind, red hipped roofs with dark eaves, gabled bays faced in orange-brown stone with a round arch, and a round white drum with a beam at the entrance',draw(m){const{W,D}=m,h=W/2,w=44,sh=36,S='#c98552';m.ring(['louvre','loggia'],WHITE,-h,h,0,-D,w,sh,2,20,{inn:['gallery','gallery']});
+ m.block(['louvre','loggia','louvre'],WHITE,-h-.6,h+.6,-D+w+.6,-D-.6,0,sh,3);m.hip(-h,h,-D+w,-D,sh*3,20,11);m.face('plain','#a9a468',[[-h+w+2,.3,-w-2],[h-w-2,.3,-w-2],[h-w-2,.3,-D+w+2],[-h+w+2,.3,-D+w+2]]);m.gazebo(-60,-D/2,12);for(const x of[60,74]){m.box(STONE,x-6,x+6,0,8,-D/2-6,-D/2+6);m.cyl('#26282b',x,-D/2,5.4,8,24,10)}
+ for(const x of[-h*.78,h*.32,h*.78]){m.box(S,x-19,x+19,0,72,-14,3,'stone');m.gable(x-19,x+19,3,-20,72,18,'z',6,S);m.arches(S,x-17,x+17,3,0,36,1,3,{open:.8});m.balcony(x-18,x+18,3,39,8,WHITE,'#e9e4d8');m.box(DARK,x-10,x+10,40,64,3,3.4)}
+ // the entrance: a windowless drum, and a slanting beam from it over the path
+ m.cyl(WHITE,-46,1,20,0,58,20);m.SOL.push({cx:-46,cz:1,r:20.4});m.box(WHITE,-34,30,44,52,8,22);m.box('#a8583a',-34,30,42,44,8,22);m.cyl(WHITE,26,16,2.4,0,43,8);m.SOL.push({cx:26,cz:16,r:3});m.entry(0,{h:40});m.sign('JUBILEE HALL',-2,48,22.4,46,5.4,'#1f4f8f')}},
+ish:{f:'e',real:[75,67],src:'photo',note:'Square four-storey hostel round a lawn, long white balcony bands over dark recesses, flat dark eaves and a small gabled red-roofed porch',draw(m){ishBlock(m,'INTERNATIONAL STUDENTS HOSTEL')}},
 guest:{f:'e',src:'style',note:'Two-storey guest house',draw(m){dept(m,{n:2,name:'GUEST CENTRE',pw:26,st:['louvre','loggia']})}},
 bush:{f:'w',real:[57,57],src:'map',note:'Open eating sheds with low tiled and metal roofs',draw(m){const{W,D}=m,h=W/2;m.block('shop','#e9dcc0',-h,h,-D+70,-D,0,36,1);m.gable(-h,h,-D+70,-D,36,20,'x',9,'#e9dcc0','metal','#3f8f5a');for(let r=0;r<2;r++){const z=-r*98-2,b=z-86;m.box('#c9b390',-h+2,h-2,0,14,b+3,b+5);m.box('#c9b390',-h+2,-h+4,0,14,b,z);m.box('#c9b390',h-4,h-2,0,14,b,z);for(const zz of[z-3,b+4])m.cols(-h+5,h-5,zz,0,32,5,3.6,{col:'#7a5a3c',ghost:1});m.gable(-h,h,z,b,32,20,'x',8,'#7a5a3c','metal',r?'#c2493a':'#3f8f5a');for(let i=0;i<4;i++){const x=-h+30+i*(W-60)/3;m.box('#8a6a45',x-10,x+10,11,13,z-52,z-34);m.box('#6d5236',x-2,x+2,0,11,z-45,z-41)}}m.box('#c9b390',-h+2,h-2,0,14,-4,-2);m.nodoor=1;m.sign('BUSH CANTEEN',0,30.6,-.6,60,5,'#ffffff','#2d6b45')}},
 ias:{f:'w',real:[38,45],src:'photo',note:'White two-storey front, the same on both sides of a gabled entrance bay, on a stone terrace',draw(m){const{W,D}=m,h=W/2;m.ring(['louvre','louvre'],WHITE,-h,h,0,-D,38,37,2,21,{inn:['loggia','louvre']});m.band(-h,h,0,-38,0,8,1.4,PLINTH);m.lawn(-h+40,h-40,-40,-D+40);m.block('plain',WHITE,-22,22,3,-19,0,84,1);m.gable(-22,22,3,-19,84,18,'z',7,WHITE);m.box('#3a2f28',-10,10,56,76,2.8,3.6);m.box(WHITE,-.7,.7,56,76,3.4,4.2);m.entry(0,{z:3});m.porch(-22,22,20,36,4,{roof:'gable',rh:12,w:4});m.steps(-26,26,20,3);m.sign('INSTITUTE OF AFRICAN STUDIES',0,39,20.5,42,3.6,DARK)}},
 agric:{f:'e',src:'style',note:'Two-storey range in the campus style',draw(m){dept(m,{n:2,name:'AGRICULTURE',pw:26})}},
-limann:{f:'n',real:[75,158],src:'photo',note:'Diaspora hall. Four storeys round a long courtyard, red tiled roof, gabled entrance bay with a tall arched window, paired columns at the porch, ball court inside',draw(m){diaspora(m,'Dr Hilla Limann Hall',1)}},
-kwapong:{f:'n',real:[75,158],src:'photo',note:'Diaspora hall. Same plan as Limann, with a paved square, fountain and red-roofed shelters in the courtyard',draw(m){diaspora(m,'Alexander Kwapong Hall')}},
-sey:{f:'n',real:[75,158],src:'photo',note:'Diaspora hall. Same plan, across the garden quadrangle from Kwapong',draw(m){diaspora(m,'Elizabeth Frances Sey Hall')}},
-aka:{f:'n',real:[75,158],src:'photo',note:'Diaspora hall. Same plan, the last of the four going west',draw(m){diaspora(m,'Jean Nelson Aka Hall',1)}}
+limann:{f:'w',real:[158,75],src:'photo',note:'Diaspora hall, facing Kwapong across the street. Four storeys round a long courtyard, red tiled roof, a gabled entrance bay with a tall arched window in the middle of the long side, paired columns at the porch, ball court inside',draw(m){diaspora(m,'Dr Hilla Limann Hall',{court:'#6fa58c',back:1})}},
+kwapong:{f:'e',real:[158,75],src:'photo',note:'Diaspora hall, facing Limann across the street. Same plan, with a bright blue ball court inside',draw(m){diaspora(m,'Alexander Kwapong Hall',{court:'#3f78c4'})}},
+sey:{f:'w',real:[158,75],src:'photo',note:'Diaspora hall, facing Aka across the street. Same plan, with a second arched bay on the side towards the garden',draw(m){diaspora(m,'Elizabeth Frances Sey Hall',{back:1})}},
+aka:{f:'e',real:[158,75],src:'photo',note:'Diaspora hall, facing Sey across the street. Same plan, with a sculpture in the round bed',draw(m){diaspora(m,'Jean Nelson Aka Hall',{court:'#6fa58c',art:1})}},
+nb:{f:'s',real:[88,38],src:'photo',note:'The old N Block, closing the view north from the fountain: red metal roofs on the wings, a wide low white gable with a strip of windows in the middle, a pillared walkway along the whole front, blue-green lower walls',draw(m){oldNBlock(m)}},
+ugbs2:{f:'n',real:[27,65],src:'photo',note:'The tan block of the Business School: four storeys with white window strips, and a set-back top floor with blue windows',draw(m){const{W,D}=m,h=W/2,T='#c08a52';m.block('ribbon',T,-h,h,0,-D,0,36,4);for(let i=1;i<=4;i++)m.box(WHITE,-h-1,h+1,36*i-3,36*i,-D-1,1);for(const x of[-h,h-9])m.box('#a8743f',x,x+9,0,146,0,2);m.flat(-h,h,0,-D,144,5,WHITE);
+ m.block('glass','#bcd3ea',-h+10,h-10,-14,-D+14,146,26,1);m.box(WHITE,-h+5,h-5,172,176,-D+9,-9);m.entry(0,{h:35,door:'#23303a'});m.box(WHITE,-20,20,37,41,0,14);m.sign('UGBS',0,48,1.4,26,8,UGBS_NAVY,'#ffffff');m.labelY=182}},
+ish2:{f:'e',real:[70,65],src:'photo',note:'The second block of the International Students Hostel, across the car park from the first and much like it',draw(m){ishBlock(m,'I.S.H. 2')}},
+// ---- places the campus videos showed that the map did not have
+physics:{f:'s',real:[83,60],src:'map',note:'Two-storey white ranges round a court, in the campus house style',draw(m){dept(m,{n:2,court:1,w:38,name:'PHYSICS',pw:28})}},
+chemistry:{f:'s',real:[70,42],src:'photo',note:'Frank Torto Building: four cream storeys with long balconies over an open ground floor on columns, and a blank end wall with the name',draw(m){const{W,D}=m,h=W/2,sh=36,n=4,C='#f1e3c0';m.block(['pillars','gallery'],C,-h,h-44,0,-D,0,sh,n);m.block('plain',C,h-44,h,3,-D,0,sh*n+8,1);for(let i=1;i<=n;i++)m.box(WHITE,-h-1,h-44,sh*i-2,sh*i+1,-D-1.4,1.4);m.flat(-h,h-44,0,-D,sh*n,6,C);m.flat(h-44,h,3,-D,sh*n+8,4,C);
+ for(let i=0;i<n;i++)m.box(DARK,h-42,h-34,sh*i+8,sh*i+28,3,3.4);m.sign('UG DEPARTMENT OF CHEMISTRY',h-18,100,3.6,34,5,DARK);m.sign('FRANK TORTO BUILDING',h-18,92,3.6,30,4,DARK);m.entry(-20,{h:35});m.box(WHITE,-46,6,36,40,0,16);m.cols(-42,2,13,0,36,2,4)}},
+infostudies:{f:'w',real:[50,30],src:'map',note:'Low range beside the old N Block, in the campus house style',draw(m){dept(m,{n:1,st:'ribbon',name:'INFORMATION STUDIES',pw:30})}},
+botany:{f:'s',real:[71,60],src:'map',note:'Two-storey ranges round a court north of the fountain',draw(m){dept(m,{n:2,court:1,w:38,name:'BOTANY',pw:26})}},
+zoology:{f:'s',real:[71,60],src:'map',note:'Two-storey ranges round a court, the pair of Botany across the double road',draw(m){dept(m,{n:2,court:1,w:38,name:'ANIMAL BIOLOGY',pw:28})}},
+nutrition:{f:'s',real:[36,24],src:'map',note:'Small range on the road from Mathematics to the Business School',draw(m){dept(m,{n:1,name:'NUTRITION',pw:22})}},
+gcb:{f:'w',real:[42,65],src:'photo',note:'Pale two-storey lecture hall: an open ground floor on thin round columns, a deep white balcony band all along the upper floor, big steps and a wide low brown-red roof with a small gable on top',draw(m){const{W,D}=m,h=W/2,R='#93402f';m.block('glass',WHITE,-h+10,h-10,-14,-D+8,0,36,1);m.block('ribbon',WHITE,-h,h,0,-D,36,34,1);m.box(WHITE,-h-3,h+3,36,50,-D-3,3);m.cols(-h+4,-24,-4,0,36,3,3.4,{round:1});m.cols(24,h-4,-4,0,36,3,3.4,{round:1});m.hip(-h,h,0,-D,70,24,16,'metal',R);m.gable(-20,20,-D/2+16,-D/2-16,86,14,'x',6,WHITE,'metal',R);
+ m.box(PAVE,-h,h,0,.7,-14,2);m.entry(0,{z:-14,h:35,w:30,door:'#23303a'});m.steps(-30,30,2,3);m.sign('GCB LECTURE HALL',0,43,3.4,58,6,DARK)}},
+waccbip:{f:'e',real:[42,65],src:'photo',note:'Biochemistry and WACCBIP: white with red metal roofs, a glass stair tower and blue car shades in front',draw(m){const{W,D}=m,h=W/2;m.block('ribbon',WHITE,-h,h,0,-D,0,37,3);m.hip(-h,h,0,-D,111,20,10,'metal','#b8433c');m.block('glass',WHITE,22,50,5,-20,0,40,3);m.flat(22,50,5,-20,120,4,WHITE);m.entry(-12,{h:36});m.box(WHITE,-34,10,37,41,0,16);m.cols(-30,6,13,0,37,2,4);m.sign('WACCBIP  BIOCHEMISTRY',-12,48,.6,60,5,DARK);m.box('#2f6fb0',-h+4,-40,27,29,4,22);m.cols(-h+8,-44,20,0,27,2,2)}},
+engsci:{f:'w',real:[74,60],src:'photo',note:'School of Engineering Sciences: four white four-storey blocks with brown-red hipped roofs joined in a cross, a small red gabled porch in the middle',draw(m){const{W,D}=m,h=W/2,sh=36,n=4,c=W*.17,z0=-D/2+c,z1=-D/2-c,RC='#e2a48c';m.solid=[];const bar=(a,b,f,k)=>{m.block('louvre',WHITE,a,b,f,k,0,sh,n);m.band(a,b,f,k,0,6,1.2,PLINTH);m.hip(a,b,f,k,sh*n,20,9,'tile',RC);m.solid.push([a,b,k,f])};
+ bar(-c,c,0,z0);bar(-c,c,z1,-D);bar(-h,-c,z0,z1);bar(c,h,z0,z1);m.block('ribbon',WHITE,-c,c,z0,z1,0,sh,n+1);m.hip(-c,c,z0,z1,sh*(n+1),24,9,'tile',RC);m.solid.push([-c,c,z1,z0]);for(const s of[-1,1])m.path(s<0?-h:c+2,s<0?-c-2:h,-2,z0+2,ASPHALT);
+ m.entry(0,{h:36});m.porch(-18,18,16,34,2,{roof:'gable',rh:13,gc:'#b8433c',w:4});m.sign('SCHOOL OF ENGINEERING SCIENCES',0,46,.8,58,5,DARK)}},
+intlhouse:{f:'s',real:[48,36],src:'map',note:'International House: two white storeys under a tiled roof',draw(m){dept(m,{n:2,st:['louvre','loggia'],name:'INTERNATIONAL HOUSE',pw:30})}},
+oldlaw:{f:'s',real:[56,50],src:'map',note:'The old Law Faculty: a two-storey court in the campus house style',draw(m){dept(m,{n:2,court:1,w:36,name:'OLD LAW FACULTY',pw:28})}},
+perfarts:{f:'n',real:[50,42],src:'map',note:'School of Performing Arts: low ranges round a court',draw(m){dept(m,{n:1,court:1,w:34,name:'PERFORMING ARTS',pw:28,st:'ribbon'})}},
+cafeteria:{f:'n',real:[56,33],src:'photo',note:'Central Cafeteria: a white hall under a wide flat roof that leans outwards on V-shaped struts, a zigzag of dark triangular windows below it, a glazed upper floor and very broad brown steps',draw(m){const{W,D}=m,h=W/2,f=-26,y=14,t=66;m.block('plain','#d8d2c6',-h,h,f,-D,0,y,1);m.wall('glass',WHITE,-h,f,h,f,y,30,1,24);m.block('ribbon',WHITE,-h,h,f-.2,-D,y,30,1,{f:'plain'});
+ // the zigzag under the roof, front and sides
+ m.block('plain',WHITE,-h,h,f,-D,y+30,t-y-30,1);const n=9,q=W/n;for(let i=0;i<n;i++){const a=-h+i*q;m.face('plain','#2a2d30',[[a+2,y+32,f+.5],[a+q-2,y+32,f+.5],[a+q/2,t-2,f+.5]])}
+ {const r=(o,Y)=>[[-h-o,Y,f+o],[h+o,Y,f+o],[h+o,Y,-D-o],[-h-o,Y,-D-o]],a=r(6,t),b=r(17,t+8);for(let i=0;i<4;i++){const j=(i+1)%4;m.face('plain',WHITE,[a[i],a[j],b[j],b[i]])}m.face('plain','#c98a4a',[a[3],a[2],a[1],a[0]]);m.face('flat','#ffffff',b,[[0,0],[3,0],[3,2],[0,2]])}
+ for(let i=0;i<=4;i++){const x=-h+6+i*(W-12)/4;for(const s of[-1,1])m.face('plain','#f4f1e9',[[x-1.4,y,f+3],[x+1.4,y,f+3],[x+s*7+1.4,t,f+8],[x+s*7-1.4,t,f+8]])}
+ for(let i=0;i<6;i++)m.box('#7a4f38',-h+8,h-8,0,y*(6-i)/6,f+i*4,f+(i+1)*4);m.entry(0,{z:f,h:36,w:26,door:'#23303a'});m.dh=34;m.sign('CENTRAL CAFETERIA',0,t+4,f+17.6,70,7,'#8a2f22')}},
+legonA:{f:'s',real:[58,21],src:'photo',note:'Legon Hall Annex A: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'LEGON HALL ANNEX A',6)}},
+legonB:{f:'s',real:[59,22],src:'photo',note:'Legon Hall Annex B: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'LEGON HALL ANNEX B',6)}},
+legonC:{f:'e',real:[46,25],src:'photo',note:'Legon Hall Annex C: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'ANNEX C',6)}},
+akuafoA:{f:'s',real:[62,22],src:'photo',note:'Akuafo Hall Annex A: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'AKUAFO HALL ANNEX A',6)}},
+akuafoB:{f:'s',real:[62,22],src:'photo',note:'Akuafo Hall Annex B: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'AKUAFO HALL ANNEX B',6)}},
+akuafoC:{f:'e',real:[44,21],src:'photo',note:'Akuafo Hall Annex C: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'ANNEX C',5)}},
+akuafoD:{f:'w',real:[44,21],src:'photo',note:'Akuafo Hall Annex D: a tall white slab with rows of balconies and a stair tower',draw(m){annex(m,'ANNEX D',5)}},
+sarbahA:{f:'s',real:[62,24],src:'photo',note:'Sarbah Hall Annex A: five storeys of white balconies over a ground floor of shops',draw(m){annex(m,'SARBAH HALL ANNEX A',5,1)}},
+sarbahB:{f:'s',real:[62,24],src:'photo',note:'Sarbah Hall Annex B: five storeys of white balconies over a ground floor of shops',draw(m){annex(m,'SARBAH HALL ANNEX B',5,1)}},
+sarbahC:{f:'e',real:[50,21],src:'photo',note:'Sarbah Hall Annex C: five storeys of white balconies',draw(m){annex(m,'ANNEX C',5)}},
+sarbahD:{f:'w',real:[50,21],src:'photo',note:'Sarbah Hall Annex D: five storeys of white balconies',draw(m){annex(m,'ANNEX D',5)}},
+valco:{f:'n',real:[80,80],src:'map',note:'Valco Trust Hostel: two long white bars side by side with a planted court between',draw(m){const{W,D}=m,h=W/2,d=62;m.solid=[];for(const f of[0,-D+d]){m.block('balcony','#f6efdf',-h,h,f,f-d,0,34,4);m.hip(-h,h,f,f-d,136,22,10);m.solid.push([-h,h,f-d,f])}m.path(-h,h,-d,-D+d);m.lawn(-h+14,h-14,-d-14,-D+d+14);m.entry(0);m.porch(-26,26,16,34,4,{roof:'flat',w:4});m.sign('VALCO TRUST HOSTEL',0,37,16.4,46,4.6,DARK)}},
+banksq:{f:'s',real:[50,36],src:'photo',note:'Banking Square: a one-storey white range of bank fronts under a red roof',draw(m){const{W,D}=m,h=W/2,p=W/3;m.block('plain',WHITE,-h,h,0,-D,0,36,1);m.band(-h,h,0,-D,0,5,1.1,PLINTH);m.hip(-h,h,0,-D,36,24,11);[['ACCESS BANK','#e8762c'],['CALBANK','#d9a520'],['CBG','#2b5fa8']].forEach(([t,c],i)=>{const x=-h+p*(i+.5);m.wall('glass',WHITE,x-p/2+4,.6,x+p/2-4,.6,0,28,1,24);m.box(c,x-p/2+3,x+p/2-3,28,36,0,2.4);m.sign(t,x,32,2.8,p-12,5,'#ffffff')});m.entry(0,{door:'#23303a',h:30})}},
+sports:{f:'n',real:[60,33],src:'map',note:'Sports Directorate, between the pool and the stadium: a low white building with a red roof',draw(m){dept(m,{n:1,st:'ribbon',name:'SPORTS DIRECTORATE',pw:30,rh:24})}}
 };
 
 /* ---------- placing a blueprint on the map ---------- */

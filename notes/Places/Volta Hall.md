@@ -20,6 +20,9 @@ tags: [place]
 - [[Esi's birthday surprise]]
 - [[Favours and small jobs]]
 
+## Looks
+A broad white front with one round arch, five windows over a tiled ledge, a round window each side and wide steps.
+
 ## Related
 [[Campus walkway]] · [[Inside buildings]] · [[Phone apps]] · [[Student stats]]
 

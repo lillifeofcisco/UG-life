@@ -14,6 +14,9 @@ tags: [place]
 - 25 m by 12.5 m, six lanes, 1.2 m deep at the steps and 2.7 m at the starting blocks.
 - White tiles with dark lane lines, a tiled deck, ladders, flags, a lifeguard's chair, loungers and sunshades. Lamps under the water come on at night.
 
+## Looks
+Beside the pool are the orange diving tower, a round paddling pool and a long blue canopy.
+
 ## Related
 [[Swimming]] · [[Phone apps]] · [[Student stats]]
 

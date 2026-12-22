@@ -18,6 +18,9 @@ tags: [place]
 - [[Night market run]]
 - [[SRC campaign posters]]
 
+## Looks
+A plain two-storey white front with painted statues of cocoa farmers before it, and a round pool with a red-orange rim in the first court. Four tall annexes stand to the south.
+
 ## Related
 [[Inside buildings]] · [[Phone apps]] · [[Student stats]]
 

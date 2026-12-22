@@ -14,6 +14,9 @@ tags: [place]
 ## People
 - [[Mr Tetteh]]
 
+## Looks
+Rows of four-storey blocks with orange-brick ends. The tall white gabled front with the glazed arch, Block C, is in the middle.
+
 ## Related
 [[Inside buildings]] · [[Phone apps]] · [[Student stats]]
 
