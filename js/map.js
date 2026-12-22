@@ -202,13 +202,14 @@ function poolFloorAt(x,y){return POOL.water-poolDepthAt(x,y)}
 function surfaceHeightAt(x,y){return landH(x,y)+surfaceTrim(x,y)}
 function surfaceTrim(x,y){
  if(inPool(x,y,POOL.deck))return inPool(x,y)?poolFloorAt(x,y):POOL.top;
- const bg=BGROUND.height(x,y);if(bg!==undefined)return bg;
- if(onRoad(x,y))return 1.3;
+ const bg=BGROUND.height(x,y);if(bg!==undefined&&(bg<0||bg>=.8))return bg;
+ if(bg===undefined&&onRoad(x,y))return 1.3;
  // the campus footway is paved above whatever it crosses
  if(typeof campusPath!=='undefined'){let d=Infinity;
   for(let i=1;i<campusPath.length;i++)d=Math.min(d,segDist(x,y,{a:campusPath[i-1],b:campusPath[i]}));
   if(d<=15)return .8;if(d<=17)return .63;
  }
+ if(bg!==undefined)return bg;
  if(onRoad(x,y,9))return onIsland(x,y)?2.6:.7;
  for(const z of Z){
   if(z.t==='track'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){
