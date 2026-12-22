@@ -51,8 +51,8 @@ ok('from any road you can walk to every front door',()=>{
 ok('the four Diaspora halls stand in a row in their real order, south of ISH and Jubilee',()=>{
  const r=g.val(`['aka','sey','kwapong','limann'].map(k=>({n:BK[k].n,x:BK[k].x,y:BK[k].y,w:BK[k].w,h:BK[k].h}))`),s=g.val(`[BK.ish,BK.jubilee].map(b=>b.y+b.h)`);
  assert.deepEqual(r.map(b=>b.n),['Jean Nelson Aka Hall','Elizabeth Frances Sey Hall','Alexander Kwapong Hall','Dr Hilla Limann Hall']);
- for(let i=1;i<4;i++){assert.ok(r[i].x>r[i-1].x+r[i-1].w,'west to east');assert.equal(r[i].y,r[0].y)}
- assert.ok(r[0].y>Math.max(...s),'south of ISH and Jubilee');
+ for(let i=1;i<4;i++){assert.ok(r[i].x>r[i-1].x+r[i-1].w,'west to east');assert.ok(r[i].y<r[i-1].y,'the row climbs to the north-east, like the real road')}
+ assert.ok(r[3].y>Math.max(...s),'south of ISH and Jubilee');
  const q=g.val('ZK.quad');assert.ok(q.x>=r[1].x+r[1].w&&q.x+q.w<=r[2].x,'the garden lies between Sey and Kwapong');
 });
 ok('you can walk through the archways into each Diaspora courtyard, but not through the walls',()=>{
@@ -70,8 +70,8 @@ ok('the Diaspora halls work like the other halls, and the New N Block has its na
 });
 ok('the Business School: the older block by the Balme quadrangle, the graduate campus over the N4',()=>{
  const r=g.val(`['ugbs','ugbsgrad','balme'].map(k=>({x:BK[k].x,y:BK[k].y,w:BK[k].w,h:BK[k].h,top:blueprint(BK[k]).top}))`),[u,q,b]=r,f=g.val('FOUNT');
- assert.ok(u.x+u.w<f.x&&u.y<f.y&&u.y+u.h>f.y&&u.y+u.h<b.y,'west of the fountain, on the library side of the road');
- assert.ok(q.x>g.run('mx(1307)')&&q.y+q.h<g.run('my(0)'),'east of the N4, to the north');assert.ok(q.top>u.top,'the graduate building is the taller one');
+ assert.ok(u.x+u.w<f.x&&u.y<f.y&&u.y+u.h>f.y&&u.y+u.h<b.y,'west of the fountain, south of J.K.M. Hodasi Road');
+ assert.ok(q.x>g.run('mx(geo(860,700)[0])+52')&&q.y+q.h<g.run('my(geo(0,600)[1])'),'east of the N4, to the north');assert.ok(q.top>u.top,'the graduate building is the taller one');
  for(const k of['ugbs','ugbsgrad']){assert.ok(g.run(`PLACES.includes('${k}')`),k+' is in the phone');assert.ok(g.run(`SPOTS.some(s=>s.k==='${k}'&&s.kind==='study')`),'you can study at '+k)}
 });
 ok('you and a car can go in by the UGBS gate, but not through the wall or the building',()=>{

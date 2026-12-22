@@ -8,6 +8,7 @@ Every building is drawn once, as a blueprint in `js/blueprints.js`. The 3D view,
 
 - **See them all:** run `node tools/make-blueprints.js`. It writes `Legon-Blueprints.html`: a site plan, then a front view and roof plan for each building.
 - **Balme is bigger than one drawing:** its blueprint, the lily pool in front and the fountain quadrangle behind are in `js/balme.js`.
+- **Where:** each building stands at its real position: see [[Real map positions]].
 - **Size:** heights are life-size next to a student. Distances are squeezed to fit the game map, so many buildings are narrower than the real ones, and some plots are a different shape.
 
 ## Drawn from cisco's video

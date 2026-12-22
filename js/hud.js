@@ -32,7 +32,7 @@ function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);cons
  // the Diaspora halls stand close together, so their short names take turns high and low
  DIASPORA.forEach((key,i)=>{const b=BK[key];lb(b.s.replace(' Hall',''),(b.x+b.w/2-WX)*k,(b.y+b.h*(i%2?.8:.2))*k)});{const a=BK[DIASPORA[0]],b=BK[DIASPORA[3]];lb('Diaspora Halls',((a.x+b.x+b.w)/2-WX)*k,(b.y+b.h)*k+9)}
  for(const z of Z)if(z.n&&z.k!=='quad')lb(z.n,(z.x+z.w/2-WX)*k,(z.y+z.h/2)*k);
- lb('Main Gate',(P.gate.x-WX)*k,P.gate.y*k-12);g.fillStyle='#fcd116';lb('N4',(mx(1262)-WX)*k,my(1000)*k);
+ lb('Main Gate',(P.gate.x-WX)*k,P.gate.y*k-12);g.fillStyle='#fcd116';lb('N4',(mx(1372)-WX)*k,my(1000)*k);
  if(!mis)MIS.forEach(m=>mDot(g,(m.at.x-WX)*k,m.at.y*k,6,done.has(m.id)?'#6b7280':m.col,1));
  g.font='14px sans-serif';for(const s of allSpots()){if(s.kind==='sleep'&&s.k!=='commonwealth')continue;g.fillText(KIND_ICON[s.kind]||'',(s.x-WX)*k,s.y*k-14)}
  g.font=`900 ${clamp(9*s/1.2,8,13)}px Nunito,sans-serif`;for(const p of peds)if(p.need&&!p.hidden)mDot(g,(p.x-WX)*k,p.y*k,5,'#facc15',1);

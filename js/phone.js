@@ -168,8 +168,8 @@ function vJobs(){const today=dayN();let h='';
  return h}
 function takeJob(k){const J=JOBS[k],why=J.need();if(st.flags['job'+k]===dayN())return toast('You did that job today. Come back tomorrow');if(why)return toast(why);if(st.job)return toast('Finish your current job first');
  if(k==='deliver'){const hall=pick(['volta','legon','akuafo','sarbah','jubilee','commonwealth','pent','ish']);closePhone();st.flags.jobdeliver=dayN();
-  mis={m:{id:'deliver',job:1,name:'Food delivery',col:'#c2410c',time:150,reward:J.pay,steps:[{to:P.market,text:'Collect the order at the Night Market',msg:'Order collected. Keep it hot!'},{to:P[hall],text:'Deliver it to '+BK[hall].s,msg:'Delivered!'}],
-   onDone:()=>{const tip=mis&&mis.t>75?Math.round(R(4,12)):0;if(tip)setTimeout(()=>cash(tip,'The customer tipped you '+fmtM(tip),'Delivery tip'),1500)}},i:0,t:150,veh:null,pax:0};stepBegin();sfx.coin();return}
+  mis={m:{id:'deliver',job:1,name:'Food delivery',col:'#c2410c',time:170,reward:J.pay,steps:[{to:P.market,text:'Collect the order at the Night Market',msg:'Order collected. Keep it hot!'},{to:P[hall],text:'Deliver it to '+BK[hall].s,msg:'Delivered!'}],
+   onDone:()=>{const tip=mis&&mis.t>75?Math.round(R(4,12)):0;if(tip)setTimeout(()=>cash(tip,'The customer tipped you '+fmtM(tip),'Delivery tip'),1500)}},i:0,t:170,veh:null,pax:0};stepBegin();sfx.coin();return}
  st.job={k,d:dayN()};const p=placePos(J.at);st.wp={x:p.x,y:p.y,n:shortName(J.at)};persist();closePhone();toast(k==='amb'?'Go to Legon Mall and post a photo from there':'Go to '+shortName(J.at)+' to start your shift')}
 function finishJob(k){const J=JOBS[k];st.flags['job'+k]=dayN();st.job=null;cash(J.pay,null,'Pay: '+J.n);banner('Job done','+'+fmtM(J.pay));persist()}
 spotFns.push(()=>{const j=st.job;if(!j)return null;const J=JOBS[j.k];if(!J.h)return null;const p=placePos(J.at);return{k:'job',kind:'job',label:'Start your shift: '+J.n,x:p.x,y:p.y,r:60,use:()=>{const why=J.need();

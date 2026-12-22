@@ -1,5 +1,5 @@
 // Shared campus cover art and scenery.
-const campusPath=[[1590,3995],[1626,3980],[1750,3977],[2200,3967],[2440,3965],[2510,3956],[2550,3944],[2610,3944],[2680,3963],[2824,3962],[3060,3960],[3432,3958],[3760,3955],[4030,3952],[4198,3952],[4210,3860],[4210,3540],[4212,3480]].map(([x,y])=>({x,y}));
+const campusPath=[[1590,3995],[1626,3980],[1750,3977],[2200,3967],[2572,3966],[2744,3965],[2790,3952],[2812,3942],[2914,3944],[2984,3963],[3128,3962],[3364,3960],[3738,3958],[4066,3955],[4336,3952],[4506,3952],[4518,3860],[4518,3400],[4520,3290]].map(([x,y])=>({x,y}));
 campusPath[0].s=0;
 for(let i=1;i<campusPath.length;i++)campusPath[i].s=campusPath[i-1].s+dist(campusPath[i],campusPath[i-1]);
 const campusPathLength=campusPath[campusPath.length-1].s;
@@ -10,12 +10,12 @@ function campusPathAt(s,side=0){
 }
 const campusSigns=[
  [95,-30,'COMMONWEALTH HALL','Great Hall   ·   Legon Hill'],
- [223,-30,'VOLTA HALL','Volta Road   ←'],[666,-34,'ECONOMICS','JQB   ↑'],
- [1023,-34,'BALME LIBRARY','Library   ←     JQB   ↑'],[1243,-31,'UNIVERSITY BOOKSHOP','Print & copy   ←'],
- [1663,-31,'BOTANICAL GARDENS RD','JQB   ↑'],[2123,-31,'GEOGRAPHY','Annie Jiagge Rd   ↑'],
- [2433,-31,'JONES-QUARTEY','Cross, then turn left'],[2813,27,'JQB','Lecture halls   ↑']
+ [223,-30,'VOLTA HALL','Volta Road   ←'],[1080,-34,'ECONOMICS','JQB   ↑'],
+ [1327,-34,'BALME LIBRARY','Library   ←     JQB   ↑'],[1547,-31,'UNIVERSITY BOOKSHOP','Print & copy   ←'],
+ [1967,-31,'NSIA ROAD','JQB   ↑'],[2427,-31,'GEOGRAPHY','Annie Jiagge Rd   ↑'],
+ [2745,-31,'JONES-QUARTEY','Cross, then turn left'],[3310,27,'JQB','Lecture halls   ↑']
 ];
-const campusCrossings=[[2200,3967],[3060,3960],[3432,3958],[4160,3952]];
+const campusCrossings=[[2200,3967],[2572,3966],[3364,3960],[3738,3958],[4475,3952]];
 function paintCover(){
  if(mode!=='title')return;
  const c=$('cover'),g=c.getContext('2d'),rand=rngOf(739),w=innerWidth,h=innerHeight,sc=Math.min(2,devicePixelRatio||1);
@@ -102,13 +102,13 @@ function buildCampusScenery3D(){
   plaque(q.x+Math.sin(rot)*.7,30,q.y+Math.cos(rot)*.7,40,11,rot,title,sub)
  }
  // Shade trees and a planted verge along the avenue.
- for(let s=60;s<2763;s+=78+r()*49){
+ for(let s=60;s<3060;s+=78+r()*49){
   const q=campusPathAt(s,-50-r()*14);if(!free(q.x,q.y,18)||hillZone(q.x,q.y)||BGROUND.has(q.x,q.y)||onRoad(q.x,q.y,24)||Math.abs(s-688)<75)continue;
   const h=59+r()*20;cyl(q.x,h/2,q.y,3.5,h,'#775035');
   for(let j=0;j<7;j++)sphere(q.x+Math.sin(j*2.4)*21,h+6+r()*14,q.y+Math.cos(j*2.4)*19,20+r()*12,10+r()*10,21+r()*14,['#527636','#3c632e','#769441','#405f32'][j%4]);
   for(let j=0;j<7;j++)sphere(q.x+r()*38-19,3,q.y+r()*14-7,6,4+r()*4,6,'#687f3f')
  }
- for(let s=60;s<2513;s+=35){
+ for(let s=60;s<2810;s+=35){
   const q=campusPathAt(s,19);if(onRoad(q.x,q.y,3))continue;
   box(q.x,1,q.y,33,1.4,2.5,'#aa8562',-q.a)
  }
@@ -120,7 +120,7 @@ function buildCampusScenery3D(){
  cyl(a.x-10,20,a.y,5,8,'#adbbc1');cyl(a.x-10,24.5,a.y,5.6,1,'#53575e');
  for(let j=0;j<9;j++)sphere(a.x+3+(j%3)*4,17+Math.floor(j/6)*2,a.y+Math.floor(j/3)*3-3,2.3,2.25,2.2,j%2?'#b45d26':'#da8a33');
  // A notice board outside the bookshop with timetables and tutorial notices.
- const nt=campusPathAt(1332,-30);
+ const nt=campusPathAt(1636,-30);
  box(nt.x,22,nt.y,46,25,2,'#634634');box(nt.x,22,nt.y+1.1,43,22,.5,'#b68853');
  for(let j=0;j<5;j++){
   box(nt.x-16+8*j,22+r()*5,nt.y+1.6,7,10,.2,['#fdf3dc','#f8cf57','#dce2db','#d0eff1','#eed1c0'][j]);

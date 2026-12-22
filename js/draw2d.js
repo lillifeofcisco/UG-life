@@ -7,7 +7,7 @@ function ellipse(x,y,a,b,rot){ctx.beginPath();ctx.ellipse(x,y,a,b,rot||0,0,Math.
 function label(t,x,y,size){ctx.font=`900 ${size||17}px Nunito,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.strokeText(t,x,y);ctx.fillStyle='#fff';ctx.fillText(t,x,y)}
 function drawZone(z){
  if(z.t==='field'){ctx.fillStyle='#7fbf5c';ctx.fillRect(z.x,z.y,z.w,z.h);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.strokeRect(z.x+6,z.y+6,z.w-12,z.h-12)}
- else if(z.t==='track'){ctx.fillStyle='#b5523b';rr(z.x,z.y,z.w,z.h,z.h/2);ctx.fill();ctx.fillStyle='#4f9a3c';rr(z.x+18,z.y+18,z.w-36,z.h-36,z.h/2-18);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;rr(z.x+8,z.y+8,z.w-16,z.h-16,z.h/2-8);ctx.stroke()}
+ else if(z.t==='track'){ctx.fillStyle='#b5523b';rr(z.x,z.y,z.w,z.h,Math.min(z.w,z.h)/2);ctx.fill();ctx.fillStyle='#4f9a3c';rr(z.x+18,z.y+18,z.w-36,z.h-36,Math.min(z.w,z.h)/2-18);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;rr(z.x+8,z.y+8,z.w-16,z.h-16,Math.min(z.w,z.h)/2-8);ctx.stroke()}
  else if(z.t==='stadium'){const X=z.x+z.w/2,Y=z.y+z.h/2;ctx.fillStyle='#b5523b';ellipse(X,Y,z.w/2,z.h/2);ctx.fillStyle='#4f9a3c';ellipse(X,Y,z.w/2-26,z.h/2-26);
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;for(const k of[9,17]){ctx.beginPath();ctx.ellipse(X,Y,z.w/2-k,z.h/2-k,0,0,7);ctx.stroke()}
   ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=3;ctx.strokeRect(X-z.w*.27,Y-z.h*.22,z.w*.54,z.h*.44);ctx.beginPath();ctx.moveTo(X,Y-z.h*.22);ctx.lineTo(X,Y+z.h*.22);ctx.stroke();ctx.beginPath();ctx.arc(X,Y,16,0,7);ctx.stroke()}

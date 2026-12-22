@@ -1,6 +1,16 @@
 // The campus map: roads, buildings, open areas, doors, trees, street lamps and collisions.
 // To move a building or a road, edit ROADS or BD here.
 
+/* ---------- from the real campus to the game map ---------- */
+// E and N are metres east and north of 5.6516 N, 0.1870 W (just south of Balme Library), read off Google Maps, OpenStreetMap
+// and satellite pictures. geo turns them into map px, .674 px to a metre. The game's Balme Library and its quadrangle are
+// bigger than the real ones, so the block they stand in (Dubois Road to Cruise O'Brien Road, J. B. Danquah Avenue to J.K.M. Hodasi Road)
+// is stretched to fit, and the far north is squeezed a little to stay on the map. North, south, east and west of each other never change.
+// dx, dy: map px a building is moved aside where the game's version would not fit beside its neighbour or the road.
+const geoLine=(v,L)=>{let i=1;while(i<L.length-1&&v>L[i][0])i++;const[a,p]=L[i-1],[b,q]=L[i];return p+(v-a)/(b-a)*(q-p)};
+const GEO_E=[[-1100,-55.4],[-93,623.3],[86,820],[1400,1705.6]],GEO_N=[[-2000,1853],[-105,576],[184,285],[322,192],[1400,-427]];
+const geo=(E,N,dx=0,dy=0)=>[+(geoLine(E,GEO_E)+dx).toFixed(1),+(geoLine(N,GEO_N)+dy).toFixed(1)];
+
 /* ---------- roads (traced from the real campus) ---------- */
 const RWD={hw:104,main:76,st:60};
 // the Legon Hill ring road goes right round Commonwealth Hall and its gardens: a long oval with squared-off ends
@@ -9,39 +19,42 @@ const ring=[];for(let i=0;i<RING.n;i++){const a=i/RING.n*Math.PI*2,q=v=>Math.sig
 // a road given in the hill's own units (see hill.js): x along the line up the hill, u to the side of it
 const hillPt=(x,u)=>[x/K-OX,(HY+u)/K-OY];
 const ROADS=[
- {n:'N4 Legon Road',k:'hw',p:[[1355,-430],[1329,-319],[1255,0],[1245,100],[1225,300],[1205,578],[1240,669],[1300,1069],[1330,1304],[1352,1480],[1372,1640]]},
- {n:'J. B. Danquah Avenue',k:'main',p:[ring[0],[530,577],[686,576],[745,576],[838,575],[1020,574],[1105,572],[1205,578]]},
+ {n:'N4 Legon Road',k:'hw',p:[geo(1034,1403),geo(983,1215),geo(978,1193),geo(923,914),geo(860,700),geo(806,579),geo(715,229),geo(750,-105),geo(829,-386),geo(906,-740),geo(963,-1029),geo(997,-1204),geo(1049,-1507),geo(1116,-2010)]},
+ {n:'J. B. Danquah Avenue',k:'main',p:[ring[0],geo(-231,-105),geo(-93,-105),geo(-3.5,-105),geo(86,-105),geo(225,-105),geo(499,-105),geo(621,-105),geo(750,-105)]},
  {n:'Legon Hill',k:'st',p:[...ring,ring[0]]},
- {n:'J.K.M. Hodasi Road',k:'st',p:[ring[21],[418,445],[530,376],[745,376],[838,376],[1020,376]]},
- {n:'Volta Road',k:'st',p:[[530,285],[530,376],[530,577]]},
- {n:'Barimah Road',k:'st',p:[[530,577],[530,862],[530,1082],[480,1160],[330,1260],[240,1300]]},
- {n:"Cruise O'Brien Road",k:'st',p:[[745,376],[745,576]]},
- {n:'Botanical Gardens Road',k:'st',p:[[685,-119],[688,100],[722,180],[780,240],[838,285],[838,376],[838,575],[838,862],[838,971],[838,1082],[870,1200],[930,1330],[945,1359]]},
- {n:'Ebenezer Laing Road',k:'st',p:[[530,285],[686,285],[838,285]]},
- {n:'Annie Jiagge Road',k:'st',p:[[1017,-430],[1017,-319],[1018,130],[1020,376],[1020,574],[1020,700]]},
- {n:'Pentagon link',k:'st',p:[[1018,130],[1245,100]]},
- {n:'Evandy link',k:'st',p:[[1017,-319],[1329,-319]]},
- {n:'Farm road',k:'st',p:[[-20,-119],[685,-119],[790,-119]]},
- {n:'Osu Road',k:'st',p:[[1105,480],[1105,572]]},
- {n:'La Road',k:'st',p:[[1105,572],[1100,700],[1000,840],[838,971]]},
- {n:'Mensah Sarbah Crescent',k:'st',p:[[530,862],[770,862],[838,862]]},
- {n:'Mensah Sarbah Crescent',k:'st',p:[[630,971],[770,971],[838,971]]},
- {n:'Valco Link',k:'st',p:[[630,971],[630,1082]]},
- {n:'Noguchi Link',k:'st',p:[[530,1082],[630,1082],[770,1082],[838,1082]]},
- {n:'Agyei Barimah Crescent',k:'st',p:[[745,576],[752,770],[770,862]]},
- {n:'Jubilee Drive',k:'st',p:[[770,862],[770,971],[770,1082],[765,1270],[810,1330],[945,1359]]},
- {n:'Academic Freedom Road',k:'st',p:[[945,1359],[1100,1320],[1330,1304]]},
+ {n:'J.K.M. Hodasi Road',k:'st',p:[ring[21],geo(-404,52),geo(-389,98),geo(-363,136),geo(-327,168),geo(-263,184),geo(-231,184),geo(-93,184),geo(86,184),geo(225,184),geo(499,184)]},
+ {n:'Volta Road',k:'st',p:[geo(-231,322),geo(-231,184),geo(-231,-105)]},
+ {n:'Legon Road',k:'st',p:[geo(-231,-105),geo(-231,-542),geo(-231,-871),[480,1160],[330,1260],[240,1300]]},
+ {n:'W. E. B. Du Bois Road',k:'st',p:[geo(-93,184),geo(-93,-105)]},
+ {n:"Cruise O'Brien Road",k:'st',p:[geo(86,184),geo(86,-105)]},
+ {n:'Botanical Gardens Road',k:'st',p:[geo(-1,876),geo(2,594),geo(62,457),geo(124,322)]},
+ {n:'Nsia Road',k:'st',p:[geo(225,322),geo(225,184),geo(225,-105)]},
+ {n:'Akuafo Road',k:'st',p:[geo(225,-105),geo(225,-376),geo(225,-542),geo(225,-685),geo(225,-791),geo(330,-1119),geo(367,-1223),geo(388,-1286)]},
+ {n:'Ebenezer Laing Road',k:'st',p:[geo(-231,322),geo(124,322),geo(225,322)]},
+ {n:'Annie Jiagge Road',k:'st',p:[geo(491,1403),geo(491,1193),geo(481,962),geo(487,579),geo(499,455),geo(499,184),geo(499,-105)]},
+ {n:'E. A. Boateng Road',k:'st',p:[geo(499,-105),geo(498,-270),geo(478,-335),geo(420,-370),geo(225,-376),geo(110,-376),geo(110,-542)]},
+ {n:'Pentagon link',k:'st',p:[geo(487,579),geo(806,579)]},
+ {n:'Evandy link',k:'st',p:[geo(491,1193),geo(978,1193)]},
+ {n:'Farm road',k:'st',p:[[-20,-119],geo(-1,876),geo(150,876)]},
+ {n:'Osu Road',k:'st',p:[geo(621,88),geo(621,-105)]},
+ {n:'La Road',k:'st',p:[geo(621,-105),geo(616,-303),geo(548,-402),geo(448,-504),geo(321,-627),geo(225,-685)]},
+ {n:'Mensah Sarbah Crescent',k:'st',p:[geo(-231,-542),geo(110,-542),geo(225,-542)]},
+ {n:'Mensah Sarbah Crescent',k:'st',p:[geo(-84,-702),geo(119,-702),geo(225,-685)]},
+ {n:'Valco Link',k:'st',p:[geo(-84,-702),geo(-84,-871)]},
+ {n:'La Road',k:'st',p:[geo(-231,-871),geo(-84,-871),geo(119,-871),geo(170,-862),geo(225,-791)]},
+ {n:'Jubilee Drive',k:'st',p:[geo(119,-871),geo(128,-1033),geo(198,-1153),geo(265,-1331),geo(290,-1416)]},
+ // past the roundabout and the swimming pool to the N4
+ {n:'Jubilee Drive',k:'st',p:[geo(265,-1331),geo(388,-1286),geo(437,-1269),geo(553,-1222),geo(670,-1204),geo(997,-1204)]},
  // up to the car park in front of Commonwealth Hall, and round the Great Hall. Quiet: no through traffic
  {n:'Commonwealth Drive',k:'st',quiet:1,p:[ring[6],hillPt(560,600),hillPt(560,460)]},
  {n:'Great Hall Drive',k:'st',quiet:1,p:[ring[11],hillPt(-900,262),hillPt(-1300,262)]},
  {n:'Great Hall Drive',k:'st',quiet:1,p:[ring[13],hillPt(-900,-262),hillPt(-1300,-262)]},
  // Volta Road carries on past Ebenezer Laing Road and bends in front of the New N Block
- {n:'N Block Road',k:'st',p:[[530,285],[530,214],[552,188],[722,180]]},
+ {n:'N Block Road',k:'st',p:[geo(-231,322),geo(-231,399),geo(-205,447),geo(62,457)]},
  // to the gate of the UGBS Graduate Campus and on to the edge of the map. Quiet: no through traffic
- {n:'IPS Road',k:'st',quiet:1,p:[[1309.7,-236],[1560,-236]]},
- // south to the Diaspora halls, then west along their front
- {n:'Jubilee Drive',k:'st',p:[[810,1330],[838,1432]]},
- {n:'Jubilee Link',k:'st',p:[[838,1432],[616,1432],[380,1432]]},
+ {n:'IPS Road',k:'st',quiet:1,p:[geo(923,908),geo(1400,908)]},
+ // west along the front of the Diaspora halls
+ {n:'Jubilee Link',k:'st',p:[geo(290,-1416),geo(156,-1509),geo(-151,-1681),geo(-264,-1748)]},
 ];
 const roads=ROADS.map(r=>({n:r.n,k:r.k,quiet:!!r.quiet,w:RWD[r.k],pts:r.p.map(([x,y])=>mp(x,y)),loop:r.n==='Legon Hill'}));
 const segs=[];roads.forEach(r=>{for(let i=0;i<r.pts.length-1;i++)segs.push({a:r.pts[i],b:r.pts[i+1],w:r.w,r})});
@@ -61,59 +74,59 @@ const BD=[
  ['registry','University Registry','Registry',-272.5,580,70,95,'#e4ddcb','admin',45],
  ['greatHall','Great Hall','Great Hall',-398.75,580,92.5,100,'#efe6d0','great',55],
  ['commonwealth','Commonwealth Hall','Commonwealth Hall',-53.75,580,282.5,330,'#d98c3f','hall',70],
- ['pharmacy','School of Pharmacy','Pharmacy',490,318,40,24,'#cfd8dc','dept',40],
- ['nursing','School of Nursing and Midwifery','Nursing',452,345,40,24,'#b0c4de','dept',40],
- ['volta','Volta Hall','Volta Hall',480,485,56,70,'#c4674a','hall',65],
- ['cedi','CEDI Conference Hall','CEDI',492,540,36,28,'#d8c070','dept',35],
- ['balme','Balme Library','Balme Library',646,427,172,70,'#e6d9b8','lib',60],
- ['bookshop','University of Ghana Bookshop','Bookshop',690.5,526,19,48,'#5b83c6','dept',30],
- ['econ','Department of Economics','Economics',601.5,526,19,48,'#e0a458','dept',38],
- ['ugcs','UG Computing Systems','UGCS',792,500,44,30,'#9fb8c8','dept',35],
- ['nblock','New N Block','New N Block',617,150,70,34,'#c9b28f','dept',50],
+ ['pharmacy','School of Pharmacy','Pharmacy',...geo(-252,263,-23,0),40,24,'#cfd8dc','dept',40],
+ ['nursing','School of Nursing and Midwifery','Nursing',...geo(-342,212,-7,0),40,24,'#b0c4de','dept',40],
+ ['volta','Volta Hall','Volta Hall',...geo(-300,0),56,70,'#c4674a','hall',65],
+ ['cedi','CEDI Conference Hall','CEDI',...geo(-140,-4),36,28,'#d8c070','dept',35],
+ ['balme','Balme Library','Balme Library',...geo(-3.5,35,0,-8),172,70,'#e6d9b8','lib',60],
+ ['bookshop','University of Ghana Bookshop','Bookshop',...geo(38,-53,-.8,2),19,48,'#5b83c6','dept',30],
+ ['econ','Department of Economics','Economics',...geo(-45,-54,.7,1),19,48,'#e0a458','dept',38],
+ ['ugcs','UG Computing Systems','UGCS',...geo(-118,65,-22,0),44,30,'#9fb8c8','dept',35],
+ ['nblock','New N Block','New N Block',...geo(-106,482,0,-14),70,34,'#c9b28f','dept',50],
  // the Business School: the older block west of the Balme quadrangle, and the graduate campus over the N4
- ['ugbs','University of Ghana Business School','UG Business School',565,331,47,70,'#dfe3ea','dept',50],
- ['ugbsgrad','UGBS Graduate Campus','UGBS Graduate Campus',1380,-144,110,160,'#e8e6e2','dept',70],
- ['psych','Department of Psychology','Psychology',690,226,40,22,'#a3c4a8','dept',35],
- ['polsci','Department of Political Science','Political Science',715,253,44,16,'#c8a2c8','dept',35],
- ['isser','ISSER','ISSER',877,205,50,30,'#b7a48a','dept',40],
- ['compsci','Department of Computer Science','Computer Science',895,262,46,20,'#8fb0c6','dept',38],
- ['law','School of Law','School of Law',965,292,52,24,'#9c6b4e','dept',42],
- ['maths','Department of Mathematics','Mathematics',965,328,52,22,'#7fa37a','dept',40],
- ['stats','Department of Statistics','Statistics',898,326,48,22,'#b996cf','dept',40],
- ['humanities','College of Humanities','Humanities',1062,326,50,28,'#d4a373','dept',45],
- ['homesci','Department of Home Science','Home Science',880,415,44,24,'#e8c1a0','dept',32],
- ['cia','Legon Centre for International Affairs','Intl Affairs',912,470,48,30,'#a0b4c8','dept',35],
- ['geog','Department of Geography','Geography',962,530,46,28,'#8bbf9f','dept',35],
- ['jqb','JQB (Jones-Quartey Building)','JQB',1065,440,56,48,'#f0b37e','dept',50],
- ['pent','Pent Hostel','Pent Hostel',1080,12,46,120,'#6f97c0','hall',85],
- ['au','African Union Hall','African Union Hall',1150,-20,44,50,'#5d8aa8','hall',80],
- ['evandy','Evandy Hostel','Evandy',1090,-362,46,40,'#e09a3a','hall',70],
- ['bani','Bani Hostel','Bani',1225,-362,46,40,'#c97b63','hall',70],
- ['empire','Empire Hostel','Empire',1062,-120,40,28,'#8e7cc3','hall',55],
- ['hospital','University Hospital','UG Hospital',1330,515,54,54,'#eeeeea','clinic',50],
- ['police','Legon Police Station','Police',1278,618,40,26,'#2e4a7d','police',35],
- ['mall','Legon City Mall','Legon Mall',1340,360,70,50,'#d0d4dc','mall',45],
- ['fuel','Fuel station','Fuel',1300,58,40,22,'#f1c40f','fuel',20],
- ['language','Language Centre','Language Centre',455,625,46,30,'#c7b7a3','dept',35],
- ['legon','Legon Hall','Legon Hall',610,642,118,72,'#b8573f','hall',70],
- ['akuafo','Akuafo Hall','Akuafo Hall',800,662,42,110,'#d4a017','hall',70],
- ['medical','Students Medical Examination Centre','Medical Centre',660,826,44,22,'#f5f5f5','clinic',30],
- ['sarbah','Mensah Sarbah Hall','Mensah Sarbah Hall',690,916,118,66,'#7b9e5b','hall',70],
- ['vikings','Vikings Hostel','Vikings',715,1030,50,28,'#6c8ebf','hall',45],
- ['basic','University Basic School','Basic School',682,1140,56,36,'#e6b85c','school',30],
- ['ecobank','Ecobank Legon','Ecobank',815,1150,28,40,'#1f6aa5','bank',30],
- ['mosque','Legon Mosque','Mosque',852,1290,28,28,'#f7f3e8','mosque',30],
- ['jubilee','Jubilee Hall','Jubilee Hall',737,1346,56,80,'#4a90a4','hall',75],
- ['ish','International Students Hostel','ISH',662,1338,48,64,'#a56cc1','hall',75],
+ ['ugbs','University of Ghana Business School','UG Business School',...geo(-156,133),47,70,'#dfe3ea','dept',50],
+ ['ugbsgrad','UGBS Graduate Campus','UGBS Graduate Campus',...geo(1040,789,1,27),110,160,'#e8e6e2','dept',70],
+ ['psych','Department of Psychology','Psychology',...geo(29,386,-15,0),40,22,'#a3c4a8','dept',35],
+ ['polsci','Department of Political Science','Political Science',...geo(67,361,-10,-3),44,16,'#c8a2c8','dept',35],
+ ['isser','ISSER','ISSER',...geo(285,310),50,30,'#b7a48a','dept',40],
+ ['compsci','Department of Computer Science','Computer Science',...geo(354,321,5,-2),46,20,'#8fb0c6','dept',38],
+ ['law','School of Law','School of Law',...geo(425,288,9,-3),52,24,'#9c6b4e','dept',42],
+ ['maths','Department of Mathematics','Mathematics',...geo(281,256,2,0),52,22,'#7fa37a','dept',40],
+ ['stats','Department of Statistics','Statistics',...geo(323,266,27,17),48,22,'#b996cf','dept',40],
+ ['humanities','College of Humanities','Humanities',...geo(548,241,6,0),50,28,'#d4a373','dept',45],
+ ['homesci','Department of Home Science','Home Science',...geo(284,132),44,24,'#e8c1a0','dept',32],
+ ['cia','Legon Centre for International Affairs','Intl Affairs',...geo(300,62),48,30,'#a0b4c8','dept',35],
+ ['geog','Department of Geography','Geography',...geo(410,-69,0,-5),46,28,'#8bbf9f','dept',35],
+ ['jqb','JQB (Jones-Quartey Building)','JQB',...geo(557,78,5,0),56,48,'#f0b37e','dept',50],
+ ['pent','Pent Hostel','Pent Hostel',...geo(546,738),46,120,'#6f97c0','hall',85],
+ ['au','African Union Hall','African Union Hall',...geo(671,741),44,50,'#5d8aa8','hall',80],
+ ['evandy','Evandy Hostel','Evandy',...geo(578,1262,23,0),46,40,'#e09a3a','hall',70],
+ ['bani','Bani Hostel','Bani',...geo(775,1289),46,40,'#c97b63','hall',70],
+ ['empire','Empire Hostel','Empire',...geo(528,909,8,0),40,28,'#8e7cc3','hall',55],
+ ['hospital','University Hospital','UG Hospital',...geo(985,28),54,54,'#eeeeea','clinic',50],
+ ['police','Legon Police Station','Police',...geo(817,-68),40,26,'#2e4a7d','police',35],
+ ['mall','Legon City Mall','Legon Mall',...geo(906,203),70,50,'#d0d4dc','mall',45],
+ ['fuel','Fuel station','Fuel',...geo(748,627,-4,0),40,22,'#f1c40f','fuel',20],
+ ['language','Language Centre','Language Centre',...geo(-277,-192,-5,0),46,30,'#c7b7a3','dept',35],
+ ['legon','Legon Hall','Legon Hall',...geo(-115,-246),118,72,'#b8573f','hall',70],
+ ['akuafo','Akuafo Hall','Akuafo Hall',...geo(108,-243),42,110,'#d4a017','hall',70],
+ ['medical','Students Medical Examination Centre','Medical Centre',...geo(-60,-507,0,-1),44,22,'#f5f5f5','clinic',30],
+ ['sarbah','Mensah Sarbah Hall','Mensah Sarbah Hall',...geo(-5,-630),118,66,'#7b9e5b','hall',70],
+ ['vikings','Vikings Hostel','Vikings',...geo(150,-798,-6,0),50,28,'#6c8ebf','hall',45],
+ ['basic','University Basic School','Basic School',...geo(-90,-1006),56,36,'#e6b85c','school',30],
+ ['ecobank','Ecobank Legon','Ecobank',...geo(234,-1001,0,-18),28,40,'#1f6aa5','bank',30],
+ ['mosque','Legon Mosque','Mosque',...geo(255,-1125,0,2),28,28,'#f7f3e8','mosque',30],
+ ['jubilee','Jubilee Hall','Jubilee Hall',...geo(88,-1230),56,80,'#4a90a4','hall',75],
+ ['ish','International Students Hostel','ISH',...geo(206,-1308,-13,0),48,64,'#a56cc1','hall',75],
  // the four Diaspora halls, side by side south of Jubilee Hall, with a garden between Sey and Kwapong
- ['limann','Dr Hilla Limann Hall','Limann Hall',800,1515,56,117,'#b5553a','hall',90],
- ['kwapong','Alexander Kwapong Hall','Kwapong Hall',694,1515,56,117,'#b5553a','hall',90],
- ['sey','Elizabeth Frances Sey Hall','Sey Hall',539,1515,56,117,'#b5553a','hall',90],
- ['aka','Jean Nelson Aka Hall','Aka Hall',433,1515,56,117,'#b5553a','hall',90],
- ['guest','University Guest Centre','Guest Centre',450,985,46,30,'#c5e0dc','dept',30],
- ['bush','Bush Canteen','Bush Canteen',1118,778,70,46,'#3f8f5a','canteen',22],
- ['ias','Institute of African Studies','African Studies',1152,640,50,30,'#c56b3a','dept',38],
- ['agric','Faculty of Agriculture','Agriculture',950,690,50,28,'#9bbf6a','dept',35],
+ ['limann','Dr Hilla Limann Hall','Limann Hall',...geo(260,-1563,0,12),56,117,'#b5553a','hall',90],
+ ['kwapong','Alexander Kwapong Hall','Kwapong Hall',...geo(133,-1630,0,14),56,117,'#b5553a','hall',90],
+ ['sey','Elizabeth Frances Sey Hall','Sey Hall',...geo(-45,-1725,0,14),56,117,'#b5553a','hall',90],
+ ['aka','Jean Nelson Aka Hall','Aka Hall',...geo(-162,-1808,0,12),56,117,'#b5553a','hall',90],
+ ['guest','University Guest Centre','Guest Centre',...geo(-337,-738),46,30,'#c5e0dc','dept',30],
+ ['bush','Bush Canteen','Bush Canteen',...geo(769,-663),70,46,'#3f8f5a','canteen',22],
+ ['ias','Institute of African Studies','African Studies',...geo(565,-53,2,0),50,30,'#c56b3a','dept',38],
+ ['agric','Faculty of Agriculture','Agriculture',...geo(357,-159),50,28,'#9bbf6a','dept',35],
 ];
 const B=BD.map(([k,n,s,cx,cy,w,h,c,t,h3])=>({k,n,s,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,c,t,h3:Math.round(h3*1.7)}));
 const BK={};B.forEach(b=>BK[b.k]=b);
@@ -122,21 +135,21 @@ B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.wall
  // z0: the height of the ground at the front door, which the drawing's heights are measured from
  const f=m.frame.at(m.ex,8);b.z0=landH(f[0],f[1])});
 // the fountain in the quadrangle behind Balme, and all of the library's grounds (balme.js)
-const FOUNT={...mp(646,330.5),r:24},BGROUND=balmeGrounds(BK.balme,FOUNT);
+const FOUNT={...mp(...geo(-3.5,146,0,7.2)),r:24},BGROUND=balmeGrounds(BK.balme,FOUNT);
 // open areas: k, label, centre x, centre y, w, h (map px), kind
 const ZD=[
- ['oval','Athletic Oval',612,738,118,62,'track'],
- ['stadium','Legon Sports Stadium',1185,1425,150,96,'stadium'],
- ['pool','Swimming pool',1027.5,1416.25,125,62.5,'pool'],
- ['rugby','Rugby Stadium',985,995,64,40,'field'],
- ['market','Night Market',718,1225,66,46,'market'],
- ['tennis','Tennis Club',272.5,345,50,30,'court'],
- ['court','Basketball court',1100,-262,40,28,'court'],
- ['greenA','',575,916,40,60,'field'],
- ['greenB','',586,1026,34,56,'field'],
- ['nania','',1062,905,50,40,'field'],
- ['bushyard','',1115,830,80,40,'yard'],
- ['quad','Diaspora Quadrangle',616.5,1512,72,104,'garden'],
+ ['oval','Athletic Oval',...geo(-7,-376),62,112,'track'],
+ ['stadium','Legon Sports Stadium',...geo(766,-1390),150,96,'stadium'],
+ ['pool','Swimming pool',...geo(507,-1311,16,37),125,62.5,'pool'],
+ ['rugby','Rugby Stadium',...geo(443,-730),64,40,'field'],
+ ['market','Night Market',...geo(155,-1053,32,0),46,46,'market'],
+ ['tennis','Tennis Club',267,345,50,30,'court'],
+ ['court','Basketball court',...geo(511,1280,22,-3),40,28,'court'],
+ ['greenA','',...geo(-180,-575,13,19),40,60,'field'],
+ ['greenB','',...geo(-160,-780),34,56,'field'],
+ ['nania','',...geo(532,-625),50,40,'field'],
+ ['bushyard','',...geo(769,-700,0,27),80,40,'yard'],
+ ['quad','Diaspora Quadrangle',...geo(50,-1660,0,14),72,104,'garden'],
 ];
 const Z=ZD.map(([k,n,cx,cy,w,h,t])=>({k,n,x:mx(cx-w/2),y:my(cy-h/2),w:w*K,h:h*K,t}));
 const ZK={};Z.forEach(z=>ZK[z.k]=z);
@@ -174,12 +187,12 @@ function surfaceTrim(x,y){
 // doors: P is where you stand in front of each building's entrance (m.stand is how far back from the front of the plot it is), dx,dy points away from the wall
 const P={};
 B.forEach(b=>{const m=blueprint(b),f=m.frame,q=f.at(m.ex,(m.stand||0)+16);P[b.k]={x:q[0],y:q[1],n:b.n,dx:f.dx,dy:f.dy}});
-P.market={...mp(758,1225),n:'Night Market'};
-P.stadium={...mp(1185,1425),n:'Legon Sports Stadium'};
-P.gate={...mp(1150,573),n:'Main Gate'};
-P.oval={...mp(612,738),n:'Athletic Oval'};
-const S={gate:{...mp(1100,582),n:'Main Gate stop'},bush:{...mp(1092,690),n:'Bush Canteen stop'},market:{...mp(776,1190),n:'Night Market stop'},balme:{...mp(660,584),n:'Balme stop'}};
-const shelters=[[1100,596],[1080,690],[790,1190],[660,598]].map(([x,y])=>({x:mx(x)-20,y:my(y)-7,w:40,h:14}));
+P.market={x:ZK.market.x-22,y:ZK.market.y+ZK.market.h/2,n:'Night Market'};
+P.stadium={...mp(...geo(766,-1390)),n:'Legon Sports Stadium'};
+P.gate={...mp(1206,573),n:'Main Gate'};
+P.oval={...mp(...geo(-7,-376)),n:'Athletic Oval'};
+const S={gate:{...mp(1166,582),n:'Main Gate stop'},bush:{...mp(1352,952),n:'Bush Canteen stop'},market:{...mp(860.5,1215),n:'Night Market stop'},balme:{...mp(736,584),n:'Balme stop'}};
+const shelters=[[1166,596],[1340,952],[834,1212],[736,598]].map(([x,y])=>({x:mx(x)-20,y:my(y)-7,w:40,h:14}));
 
 const solids=[];
 B.forEach(b=>solids.push(...b.walls,...b.posts));solids.push(...hillSolids);
@@ -189,7 +202,7 @@ const stalls=[];const FOOD=['Waakye','Kelewele','Indomie','Banku','Sobolo','Frie
 const stands=[];{const z=ZK.stadium;stands.push({x:z.x+z.w*.18,y:z.y-4,w:z.w*.64,h:22},{x:z.x+z.w*.18,y:z.y+z.h-18,w:z.w*.64,h:22});stands.forEach(s=>solids.push(s))}
 // the main gate: a long white building over the road, with a wide middle opening for cars,
 // two narrow side openings for people, and a wing on each side (built from a photo of the real gate)
-const GATE=(()=>{const c=mp(1160,573);let rw=60,bd=1e9;for(const s of segs){const d=segDist(c.x,c.y,s);if(d<bd){bd=d;rw=s.w}}
+const GATE=(()=>{const c=mp(1216,573);let rw=60,bd=1e9;for(const s of segs){const d=segDist(c.x,c.y,s);if(d<bd){bd=d;rw=s.w}}
  const half=92,inner=Math.min(half-24,rw/2+22),D=36,WL=88;return{x:c.x,z:c.y,half,inner,D,WL,rw}})();
 const pillars=[-GATE.half,-GATE.inner,GATE.inner,GATE.half].map(o=>({x:GATE.x-GATE.D/2,y:GATE.z+o-5,w:GATE.D,h:10,gate:1}));pillars.forEach(p=>solids.push(p));
 const gateWings=[-1,1].map(s=>({x:GATE.x-GATE.D/2,y:s<0?GATE.z-GATE.half-GATE.WL:GATE.z+GATE.half+5,w:GATE.D,h:GATE.WL-5,gate:1}));gateWings.forEach(w=>solids.push(w));

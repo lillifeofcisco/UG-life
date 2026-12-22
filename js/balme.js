@@ -15,7 +15,7 @@ const BALME={
  steps:{x:46,n:3,d:7},             // steps from the terrace down to the forecourt
  side:302,                         // the way into the two end courts
  square:96,ring:62,                // the fountain square behind the library (half its side) and its ring of pools
- road:{z0:100,z1:138,x0:-434,x1:366}, // the service road in front, from Volta Road to Cruise O'Brien Road
+ road:{z0:100,z1:138,x0:-360,x1:360}, // the service road in front, from Du Bois Road to Cruise O'Brien Road
  park:200,                         // the car parks start this far from the middle
  pool:{x:27,z0:186,z1:326},        // the lily pool in line with the arch
  lane:[92,116],                    // the lanes either side of the pool garden
@@ -226,7 +226,7 @@ function balmeGrounds(b,F){const fr=bpFrame(b,'s'),m=makeModel(b.w,b.h),q=BALME,
  const qh=q.quad;for(const e of[-1,1])slab(X(-24),X(24),e<0?Z(-qh):Z(Q),e<0?Z(-Q):Z(qh),.7);for(const s of[-1,1]){const e=s*Q+s*18;slab(Math.min(X(s*Q),X(e)),Math.max(X(s*Q),X(e)),Z(-18),Z(18),.7);
   for(const e of[-1,1]){m.box(B_RED,X(s*24)-.7,X(s*24)+.7,.7,1.8,Math.min(Z(e*Q),Z(e*(qh-4))),Math.max(Z(e*Q),Z(e*(qh-4))));m.lawn(Math.min(X(s*26),X(s*226)),Math.max(X(s*26),X(s*226)),e<0?Z(-Q-2):Z(qh-4),e<0?Z(4-qh):Z(Q+2),B_GRASS);m.lawn(Math.min(X(s*(Q+2)),X(s*226)),Math.max(X(s*(Q+2)),X(s*226)),e<0?Z(-20):Z(Q+2),e<0?Z(-Q-2):Z(20),B_GRASS);
    const[u,v]=s<0?[X(-206),X(-198)]:[X(198),X(206)],[k,l]=e<0?[Z(4-qh),Z(-22)]:[Z(22),Z(qh-4)];m.box('#3f6b34',u,v,0,15,k,l);solid(u,v,k,l)}
-  // a car park at the east end; the Business School stands at the west end
+  // a car park at the east end
   if(s>0){const[u,v]=[X(228),X(326)];slab(u,v,Z(4-qh),Z(qh-4),.6,'#8b8a86');for(let i=0;i<9;i++)m.box('#eceae4',v-29,v-3,.6,.75,Z(-128+i*32),Z(-126.8+i*32))}
   slab(Math.min(X(s*(Q+18)),X(s*228)),Math.max(X(s*(Q+18)),X(s*228)),Z(-14),Z(14),.7);
   for(let i=0;i<7;i++){const z=-84+i*28;if(Math.abs(z)<20)continue;G.conifers.push([X(s*118),Z(z),46,9]);m.SOL.push({cx:X(s*118),cz:Z(z),r:4})}

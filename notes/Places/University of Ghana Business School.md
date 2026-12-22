@@ -12,7 +12,7 @@ tags: [place]
 - Get a ride here from the phone.
 
 ## Where it is
-At the corner of Volta Road and Ebenezer Laing Road, west of the fountain quadrangle behind [[Balme Library]].
+On J.K.M. Hodasi Road between Volta Road and Du Bois Road, west of the fountain quadrangle behind [[Balme Library]].
 
 ## Looks
 The older block: three white storeys with closed ends and pierced concrete screens. In the middle are open galleries on slim columns, with the top floor standing out over the door and the UGBS name board. The deep white roof edge leans outwards. A lawn with flags and a car park are in front. The real block is about 64 by 53 metres. Drawn from photos: see [[Buildings and blueprints]].
@@ -24,4 +24,4 @@ Some [[Campus students]] have their department here.
 [[UGBS Graduate Campus]] · [[Help requests]] · [[Phone apps]] · [[Student stats]]
 
 ## Notes
-- The second block beside it, to the east, is left out. There is no room for it between Volta Road and the quadrangle.
+- The second block beside it, to the east, is left out. There is no room for it between Volta Road and Du Bois Road.

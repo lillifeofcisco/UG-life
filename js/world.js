@@ -11,7 +11,7 @@ parkAt('sarbah','okada','#d35400',-30);
 parkAt('akuafo','okada','#16a085',30);
 // The Main Gate trotro waits just off the southbound lane, so passing traffic
 // is never stuck behind it at the junction.
-{const t=addVeh('trotro',mx(1188)-14,my(563),Math.PI,'#f4f1ea');vehCollide(t)}
+{const t=addVeh('trotro',mx(1249)-14,my(563),Math.PI,'#f4f1ea');vehCollide(t)}
 // Spawn only into a free lane footprint. The old deterministic node formula
 // repeated some directed edges and could put NPCs on top of each other.
 NPCK.forEach((k,i)=>{
