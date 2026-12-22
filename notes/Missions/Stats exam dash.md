@@ -4,7 +4,7 @@ tags: [mission]
 
 # Stats exam dash
 
-**Starts at:** [[Mensah Sarbah Hall]] · **Time limit:** 100 s · **Reward:** GH₵35
+**Starts at:** [[Mensah Sarbah Hall]] · **Time limit:** 125 s · **Reward:** GH₵35
 
 Your statistics exam starts in 40 seconds.
 

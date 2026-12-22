@@ -7,7 +7,7 @@ const night=document.createElement('canvas'),nctx=night.getContext('2d');
    (1 map px is about 1.5 m on the ground). Game units are 4 per map px, so the campus is as far to walk as it really is. */
 const OX=20,OY=430,K=4;
 const mx=x=>(x+OX)*K,my=y=>(y+OY)*K,mp=(x,y)=>({x:mx(x),y:my(y)});
-const W=(1440+OX)*K,H=(1640+OY)*K,UNIT_M=.375;
+const W=(1540+OX)*K,H=(1840+OY)*K,UNIT_M=.375;
 // the west edge of the map: Legon Hill runs out past x = 0, so nothing east of it had to move
 const WX=-2200;
 let vw=0,vh=0,dpr=1;

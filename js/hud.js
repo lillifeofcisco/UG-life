@@ -19,20 +19,22 @@ function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.ins?{x:player.ins.do
  if(!mis)MIS.forEach(m=>{const p=pt(m.at.x,m.at.y);mDot(mctx,p.x,p.y,5,done.has(m.id)?'#6b7280':m.col,1)});
  for(const p of peds)if(p.need&&!p.hidden){const q=pt(p.x,p.y);mDot(mctx,q.x,q.y,3.5,'#facc15',0)}
  const tg=guideT();if(tg){const p=pt(tg.x,tg.y);mDot(mctx,p.x,p.y,6.5,guideCol(),1)}
+ buyers().forEach(b=>{const p=pt(b.x,b.y);mDot(mctx,p.x,p.y,3.5,'#22c55e',0)});
+ secMini(mctx,pt,o);
  drawArrow(mctx,h,h,headA(),7)}
 const bigC=$('bigC'),bctx=bigC.getContext('2d');
-const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
+const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','ugbs','ugbsgrad','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
 const DIASPORA=['aka','sey','kwapong','limann'];
 function toggleMap(){bigOpen=!bigOpen;$('bigmap').classList.toggle('show',bigOpen);$('mapX').style.display=bigOpen?'block':'none';if(bigOpen)drawBig()}
 function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);const w=mapC.width*s,h=mapC.height*s;bigC.width=w*dpr;bigC.height=h*dpr;bigC.style.width=w+'px';bigC.style.height=h+'px';
  const g=bctx;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.drawImage(mapC,0,0,w,h);const k=MS*s;
  g.font=`900 ${clamp(9*s/1.2,8,13)}px Nunito,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- const lb=(t,x,y)=>{g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)};
+ const lb=(t,x,y)=>{const e=g.measureText(t).width/2+4;x=clamp(x,e,w-e);/* names near the edge stay on the map */g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)};
  for(const key of MAPLBL){const b=BK[key];lb(b.s,(b.x+b.w/2-WX)*k,(b.y+b.h/2)*k)}
  // the Diaspora halls stand close together, so their short names take turns high and low
  DIASPORA.forEach((key,i)=>{const b=BK[key];lb(b.s.replace(' Hall',''),(b.x+b.w/2-WX)*k,(b.y+b.h*(i%2?.8:.2))*k)});{const a=BK[DIASPORA[0]],b=BK[DIASPORA[3]];lb('Diaspora Halls',((a.x+b.x+b.w)/2-WX)*k,(b.y+b.h)*k+9)}
  for(const z of Z)if(z.n&&z.k!=='quad')lb(z.n,(z.x+z.w/2-WX)*k,(z.y+z.h/2)*k);
- lb('Main Gate',(P.gate.x-WX)*k,P.gate.y*k-12);g.fillStyle='#fcd116';lb('N4',(mx(1262)-WX)*k,my(1000)*k);
+ lb('Main Gate',(P.gate.x-WX)*k,P.gate.y*k-12);g.fillStyle='#fcd116';lb('N4',(mx(1372)-WX)*k,my(1000)*k);
  if(!mis)MIS.forEach(m=>mDot(g,(m.at.x-WX)*k,m.at.y*k,6,done.has(m.id)?'#6b7280':m.col,1));
  g.font='14px sans-serif';for(const s of allSpots()){if(s.kind==='sleep'&&s.k!=='commonwealth')continue;g.fillText(KIND_ICON[s.kind]||'',(s.x-WX)*k,s.y*k-14)}
  g.font=`900 ${clamp(9*s/1.2,8,13)}px Nunito,sans-serif`;for(const p of peds)if(p.need&&!p.hidden)mDot(g,(p.x-WX)*k,p.y*k,5,'#facc15',1);
@@ -43,11 +45,11 @@ function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);cons
 let lastPrompt='',lastClock='',lastObj='',lastTm='';
 function hud(){const c=clockText();if(c!==lastClock){$('clock').textContent=c;lastClock=c}
  if(mode!=='play'){return}
- studentHud();let pr='';const it=player.veh?null:interactNow(),v=player.veh||player.ins?null:nearVeh(),m=player.ins?null:nearMission(),spt=m||player.ins?null:nearSpot(),tp=m||spt||player.ins?null:talkPed();
+ studentHud();let pr='';const it=player.veh?null:interactNow(),v=player.veh||player.ins?null:nearVeh(),m=player.ins?null:nearMission(),sl=m||player.ins?null:buyerNear(),spt=m||sl||player.ins?null:nearSpot(),tp=sl?{p:sl,label:'Sell data to '+(sl.mem.met?sl.name:'a student')}:m||spt||player.ins?null:talkPed();
  const useV=v&&(!it||dist(player,v)<40);
- if(touchUI){const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':player.sw?'FAST':'RUN';
-  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap TALK: '+tp.label;else if(useV)pr='Tap GET IN for the '+vehName(v);else if(it&&!it.quiet)pr='Tap '+it.b+': '+it.l}
- else{const a=[];if(useV)a.push('E: get in the '+vehName(v));else if(it&&!it.quiet)a.push('E: '+it.l);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);pr=a.join('  ·  ')}
+ if(touchUI){fightBtns();const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':sl?'SELL':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':player.sw?'FAST':'RUN';
+  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap '+(sl?'SELL':'TALK')+': '+tp.label;else if(useV)pr='Tap GET IN for the '+vehName(v);else if(it&&!it.quiet)pr='Tap '+it.b+': '+it.l}
+ else{const a=[];if(useV)a.push('E: get in the '+vehName(v));else if(it&&!it.quiet)a.push('E: '+it.l);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);if(FT.on)a.push('R: punch · hold C: block');else if(tp&&canFight())a.push('R: punch');pr=a.join('  ·  ')}
  if(player.act&&player.act.lbl)pr=player.act.lbl;
  const sb=$('staBar');if(sb){const mx=staminaMax(),r=clamp(st.sta/mx,0,1),show=!player.veh&&r<.99;sb.style.display=show?'block':'none';if(show){$('staFill').style.width=Math.round(r*100)+'%';$('staFill').style.background=r<.25?'#ef4444':'#facc15'}}
  if(pr!==lastPrompt){$('prompt').textContent=pr;$('prompt').style.display=pr?'block':'none';lastPrompt=pr}

@@ -4,7 +4,7 @@ tags: [mission]
 
 # 8 o'clock lecture
 
-**Starts at:** [[Commonwealth Hall]] · **Time limit:** 112 s · **Reward:** GH₵20
+**Starts at:** [[Commonwealth Hall]] · **Time limit:** 130 s · **Reward:** GH₵20
 
 You overslept and your Economics lecture is at JQB. The lecturer locks the door at eight.
 

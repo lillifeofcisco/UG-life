@@ -12,7 +12,7 @@ tags: [place]
 - Job: statistics tutor (2 hours, GH₵60, needs GPA 3.00 and academic 60%).
 - Rebuilt from your video on Dec 21: four long wings joined by a cross wing, open courts you can walk between, and the tower block.
 - **In front, going south:** the terrace and steps, the service road, then the long lily pool with statues and white pots, lined up with the arch. [[Department of Economics]] and the [[University of Ghana Bookshop]] stand either side of the pool.
-- **Behind, going north:** the road, then the quadrangle with the round fountain and its four curved pools, hedges and two car parks.
+- **Behind, going north:** the road, then the quadrangle with the round fountain and its four curved pools, hedges and a car park at the east end, up to J.K.M. Hodasi Road. The [[University of Ghana Business School]] is over Du Bois Road to the west, with [[UG Computing Systems]] and [[CEDI Conference Hall]].
 - Car parks stand in front of the outer wings, behind the shade trees; the taxi waits in the right-hand one. Posts keep cars off the steps.
 - Study here to raise academic performance.
 - Students sometimes ask you to fetch a calculator they left here.

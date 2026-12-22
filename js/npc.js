@@ -16,7 +16,7 @@ const TRAITS={
  sporty:{d:'Sporty',hi:['Training at the stadium later?','Inter-hall match on Saturday!','Did you run today?'],intro:'I play for my hall team. Come and watch on Saturday at the stadium.'}};
 const TKEYS=Object.keys(TRAITS);
 const PHALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','limann','kwapong','sey','aka'];
-const PDEPTS=['jqb','nblock','econ','stats','maths','compsci','law','psych','polsci','geog','humanities','ugcs','nursing','pharmacy'];
+const PDEPTS=['jqb','nblock','ugbs','econ','stats','maths','compsci','law','psych','polsci','geog','humanities','ugcs','nursing','pharmacy'];
 const PFOOD=['market','bush','market','bush','mall'];
 const pidx=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -65,7 +65,7 @@ const hillBy=(x,y,g)=>!onHill(x,y)||hillOpen(x,y)&&hillDist(x,y,g.x,g.y)<320;
 function relocate(p,g){for(let i=0;i<25;i++){const x=g.x+R(-110,110),y=g.y+R(-90,90);if(x>WX+20&&y>20&&x<W-20&&y<H-20&&free(x,y,8)&&!onRoad(x,y)&&hillBy(x,y,g)){p.x=x;p.y=y;p.tx=x;p.ty=y;return}}p.x=g.x;p.y=g.y;p.tx=g.x;p.ty=g.y}
 let rT=0;
 function npcTick(dt,force){rT-=dt;if(rT>0&&!force)return;rT=1.2;acqSync();
- for(const p of peds){if(p.follow||p.hold)continue;
+ for(const p of peds){if(p.guard||p.follow||p.hold||p.fight)continue;
   // nobody is left standing where the hill's walls shut them in
   if(force&&!p.hidden&&!p.fixed&&onHill(p.x,p.y)&&hillSnap(p.x,p.y)<0)relocate(p,P[p.home]||P.market);
   const g=routine(p),key=g.k+(g.sleep?'*':'');const far=dist(p,player)>850;
@@ -92,15 +92,19 @@ function specialPed(p,dt){if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
 
 /* ---------- talking ---------- */
 function talkPed(){if(player.veh||mode!=='play')return null;let best=null,bd=46;for(const p of peds){if(p.hidden||p.state==='fallen')continue;const d=dist(p,player);if(d<bd){bd=d;best=p}}
- if(!best)return null;return{p:best,label:best.need?'Help '+(best.mem.met||best.named?best.name:'a student'):'Talk to '+(best.named||best.mem.met||best.lect?best.name:'a student')}}
-function talkTo(p){p.a=Math.atan2(player.y-p.y,player.x-p.x);
+ if(!best)return null;return{p:best,label:best.fight?'Say sorry':best.need?'Help '+(best.mem.met||best.named?best.name:'a student'):'Talk to '+(best.named||best.mem.met||best.lect?best.name:'a student')}}
+function talkTo(p,chat){p.a=Math.atan2(player.y-p.y,player.x-p.x);
+ if(p.guard)return guardCard(p);
+ if(p.fight)return sorryCard(p);
  if(p.need)return helpCard(p);
+ if(!chat&&wantsData(p))return sellCard(p);
  if(VENDORS[p.named])return eatCard(VENDORS[p.named].home);
  if(FRIENDS[p.named])return friendCard(p.named);
  if(p.lect)return lecturerCard(p);
  const today=dayN();if(p.mem.day===today&&p.mem.talks>=2){say(p,pick(['We just talked, chale.','I have to go now.','Later!']),1.6);return}
  if(p.mem.day!==today){p.mem.day=today;p.mem.talks=0}p.mem.talks++;
  const T=TRAITS[p.trait];let line;
+ if(p.mem.beat){p.mem.talks--;say(p,pick(['Stay away from me!','You again? I will call security!','I have nothing to say to you.']),2);if(p.rel>=30)p.mem.beat=0;else p.rel=cl(p.rel+3);return}
  if(p.mem.hit&&p.rel<30)line=pick(['You again! You nearly knocked me down the other time.','Hmm. I remember you. Drive carefully.']);
  else if(p.mem.helped)line=pick(['My guy! Thanks again for helping me.','My saviour! I owe you one.']);
  else if(!p.mem.met)line='I\'m '+p.name+'. '+T.intro;
@@ -126,13 +130,13 @@ let needT=60;
 function needTick(dt){needT-=dt;if(needT>0)return;needT=R(90,160);const t=tod()/60;if(t<8||t>21||mis||peds.some(p=>p.need))return;
  const c=peds.filter(p=>!p.hidden&&!p.named&&!p.lect&&dist(p,player)>200&&dist(p,player)<1600);if(!c.length)return;const p=pick(c);
  const r=Math.random();
- if(r<.4){const dk=pick(['econ','stats','law','compsci','psych','geog','jqb','nblock'].filter(k=>dist(P[k],p)>1000))||'jqb';p.need={type:'lost',dest:dk,cry:'Please, where is '+BK[dk].s+'?'}}
+ if(r<.4){const dk=pick(['econ','stats','law','compsci','psych','geog','jqb','nblock','ugbs'].filter(k=>dist(P[k],p)>1000))||'jqb';p.need={type:'lost',dest:dk,cry:'Please, where is '+BK[dk].s+'?'}}
  else if(r<.8){const [item,pl]=pick(FETCH);p.need={type:'fetch',item,pl,cry:'Ei, I left my '+item+'! Can you help?'}}
  else p.need={type:'cash',cry:'Please, I\'m short of trotro fare...'};
  p.hold=true;p.needT=gameMin+240;say(p,p.need.cry,2.5)}
 function helpCard(p){const n=p.need,nm=p.name,o=[];
  if(n.type==='lost')o.push({t:'Walk '+nm+' there',d:'They follow you · +4 reputation',fn:()=>startHelp(p,{name:'Help '+nm,col:'#facc15',time:150,steps:[{to:P[n.dest],text:'Walk '+nm+' to '+BK[n.dest].s,ok:()=>dist(p,P[n.dest])<140,wait:'Wait for '+nm+' to catch up'}]},()=>{p.follow=true})});
- if(n.type==='fetch')o.push({t:'Get the '+n.item,d:'From '+BK[n.pl].s+' · +4 reputation',fn:()=>{const back={x:p.x,y:p.y};startHelp(p,{name:'Help '+nm,col:'#facc15',time:170,steps:[{to:P[n.pl],text:'Find '+nm+'\'s '+n.item+' at '+BK[n.pl].s,msg:'Found the '+n.item+'!'},{to:back,text:'Bring the '+n.item+' back to '+nm}]})}});
+ if(n.type==='fetch')o.push({t:'Get the '+n.item,d:'From '+BK[n.pl].s+' · +4 reputation',fn:()=>{const back={x:p.x,y:p.y};startHelp(p,{name:'Help '+nm,col:'#facc15',time:190,steps:[{to:P[n.pl],text:'Find '+nm+'\'s '+n.item+' at '+BK[n.pl].s,msg:'Found the '+n.item+'!'},{to:back,text:'Bring the '+n.item+' back to '+nm}]})}});
  if(n.type==='cash')o.push({t:'Give '+fmtM(5),d:'+3 reputation',fn:()=>{if(pay(5,'Gave '+nm+' trotro fare'))helped(p,3)}});
  o.push({t:'Sorry, I can\'t',alt:1,d:nm+' will remember',fn:()=>{p.rel=cl(p.rel-8);p.mem.ign=1;say(p,'Okay... thanks anyway.',2);clearNeed(p)}});
  card(nm+' needs help',n.cry,o,'#facc15')}
@@ -146,9 +150,9 @@ function helped(p,r){addSt({rep:r});p.rel=cl(p.rel+25);p.mem.helped=1;p.mem.met=
 /* ---------- unlockable missions ---------- */
 const EXTRA={
  src:{when:()=>st.helped>=2,from:'Nana Yaw (SRC candidate)',text:'People say you help others. I need someone reliable to put up my campaign posters. Meet me at Bush Canteen.',
-  m:{id:'src',extra:1,name:'SRC campaign posters',col:'#0ea5e9',k:'bush',time:230,reward:45,intro:'Nana Yaw is running for SRC president. Put his posters up at Commonwealth, Legon Hall, Akuafo and Mensah Sarbah before the electoral commission closes the board.',steps:[{to:'commonwealth',text:'Put up a poster at Commonwealth Hall'},{to:'legon',text:'Put up a poster at Legon Hall'},{to:'akuafo',text:'Put up a poster at Akuafo Hall'},{to:'sarbah',text:'Put up a poster at Mensah Sarbah Hall',msg:'Posters up! Nana Yaw owes you.'}]}},
+  m:{id:'src',extra:1,name:'SRC campaign posters',col:'#0ea5e9',k:'bush',time:280,reward:45,intro:'Nana Yaw is running for SRC president. Put his posters up at Commonwealth, Legon Hall, Akuafo and Mensah Sarbah before the electoral commission closes the board.',steps:[{to:'commonwealth',text:'Put up a poster at Commonwealth Hall'},{to:'legon',text:'Put up a poster at Legon Hall'},{to:'akuafo',text:'Put up a poster at Akuafo Hall'},{to:'sarbah',text:'Put up a poster at Mensah Sarbah Hall',msg:'Posters up! Nana Yaw owes you.'}]}},
  bday:{when:()=>rel('esi')>=70,from:'Kojo',text:'Chale, Esi\'s birthday is today. Let\'s surprise her! Buy a cake at Legon Mall and take it to Volta Hall.',
-  m:{id:'bday',extra:1,name:'Esi\'s birthday surprise',col:'#ec4899',k:'mall',time:160,reward:30,intro:'It\'s Esi\'s birthday. Buy a cake at Legon Mall and get it to Volta Hall before she comes back from Balme.',steps:[{to:'mall',text:'Buy a cake at Legon Mall',cost:40,msg:'Got a chocolate cake for ₵40'},{to:'volta',text:'Take the cake to Volta Hall',msg:'SURPRISE! Esi is in tears.'}],done:()=>addRel('esi',15)}},
+  m:{id:'bday',extra:1,name:'Esi\'s birthday surprise',col:'#ec4899',k:'mall',time:180,reward:30,intro:'It\'s Esi\'s birthday. Buy a cake at Legon Mall and get it to Volta Hall before she comes back from Balme.',steps:[{to:'mall',text:'Buy a cake at Legon Mall',cost:40,msg:'Got a chocolate cake for ₵40'},{to:'volta',text:'Take the cake to Volta Hall',msg:'SURPRISE! Esi is in tears.'}],done:()=>addRel('esi',15)}},
  idcard:{when:()=>rel('kojo')>=65,from:'Kojo',text:'Chale, I lost my student ID and I need it for the exam! I think I left it at Bush Canteen. Please help me.',
   m:{id:'idcard',extra:1,name:'Kojo\'s lost ID card',col:'#2563eb',k:'commonwealth',time:200,reward:35,intro:'Kojo lost his student ID before his exam. Find it at Bush Canteen, get it checked at the Registry, then bring it back to Commonwealth Hall.',steps:[{to:'bush',text:'Find Kojo\'s ID at Bush Canteen',msg:'Found it under a table!'},{to:'registry',text:'Get it checked at the Registry'},{to:'commonwealth',text:'Bring the ID to Kojo at Commonwealth',msg:'Kojo: "You be my brother for life!"'}],done:()=>addRel('kojo',12)}}};
 function addExtra(id){const e=EXTRA[id];if(MIS.some(m=>m.id===id))return;const m=Object.assign({},e.m);m.at=nearDoor(m.k,m.k==='commonwealth'?-90:50);const o={x:m.at.x,y:m.at.y};collide(o,14);m.at=o;
@@ -164,7 +168,7 @@ function callTick(dt){
  if(st.meet&&gameMin>st.meet.until&&!st.meet.met){const m=st.meet;st.meet=null;addRel(m.who,-10);st.ign[m.who]=(st.ign[m.who]||0)+1;msg(FRIENDS[m.who].n,m.who==='esi'?'I waited for you at '+BK[m.k]?.s+' for so long. Not cool.':'Chale, you didn\'t show up. I was waiting at the '+(EAT[m.k]?EAT[m.k].n:'spot')+'.')}
  if(st.meet&&st.meet.met&&gameMin>st.meet.until)st.meet=null;
  if(st.debt&&gameMin>=st.debt.due){const d=st.debt;st.debt=null;if(rel(d.who)>=40){cash(d.amt,null,'Kojo paid you back');msg('Kojo','Here is your GH₵'+d.amt+'. I added small on top. Thanks chale!')}else msg('Kojo','About the money... I go pay you next month. Sorry.')}
- const t=tod()/60;if(gameMin<st.nextCall||mis||mode!=='play'||t<8||t>21)return;
+ const t=tod()/60;if(gameMin<st.nextCall||mis||SEC.w||mode!=='play'||t<8||t>21)return;
  st.nextCall=gameMin+R(300,720);
  const c=['kojo'];if(rel('esi')>=25)c.push('esi','esi');else if(Math.random()<.3)msg('Esi','...',true);
  ringCall(pick(c))}
@@ -179,7 +183,7 @@ function answerCall(){const w=callWho;endCall();st.ign[w]=0;addRel(w,1);
  const opts=[];let text;const r=Math.random();
  if(w==='esi'){
   if(r<.45){text='"Let\'s study together at Balme. Can you come in the next two hours?"';opts.push({t:'I\'m coming',d:'Meet Esi at Balme within 2 hours',fn:()=>meet('esi','balme',120,'Study at Balme with Esi')})}
-  else if(r<.8){text='"I\'m so hungry and stuck at Volta Hall. Please bring me kelewele from the Night Market. I\'ll pay you back."';opts.push({t:'On my way',d:'Buy kelewele and take it to Volta Hall',fn:()=>{if(mis)return toast('Finish your mission first');mis={m:{id:'esikel',job:1,name:'Kelewele for Esi',col:'#ec4899',time:170,reward:12,steps:[{to:P.market,text:'Buy kelewele at the Night Market',cost:8,msg:'Bought kelewele for ₵8'},{to:P.volta,text:'Take it to Esi at Volta Hall',msg:'Esi: "You are the best!"'}],onDone:()=>addRel('esi',10)},i:0,t:170,veh:null,pax:0};stepBegin()}})}
+  else if(r<.8){text='"I\'m so hungry and stuck at Volta Hall. Please bring me kelewele from the Night Market. I\'ll pay you back."';opts.push({t:'On my way',d:'Buy kelewele and take it to Volta Hall',fn:()=>{if(mis)return toast('Finish your mission first');mis={m:{id:'esikel',job:1,name:'Kelewele for Esi',col:'#ec4899',time:190,reward:12,steps:[{to:P.market,text:'Buy kelewele at the Night Market',cost:8,msg:'Bought kelewele for ₵8'},{to:P.volta,text:'Take it to Esi at Volta Hall',msg:'Esi: "You are the best!"'}],onDone:()=>addRel('esi',10)},i:0,t:170,veh:null,pax:0};stepBegin()}})}
   else{text='"Dr. Owusu says the next quiz is on Thursday. Have you been reading?"';addSt({ac:1});opts.push({t:'Thanks for the heads-up',fn:()=>addRel('esi',2)})}}
  else{
   if(r<.4&&!st.debt){text='"Chale, lend me GH₵20. I\'ll pay you back in two days, I promise."';opts.push({t:'Send GH₵20',d:'Kojo remembers who helps him',fn:()=>{if(pay(20,'Lent Kojo')){st.debt={who:'kojo',amt:25,due:gameMin+2*1440};addRel('kojo',8);msg('Kojo','Received! You be real one.',true)}}})}

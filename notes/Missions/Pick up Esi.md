@@ -4,7 +4,7 @@ tags: [mission]
 
 # Pick up Esi
 
-**Starts at:** [[Balme Library]] · **Time limit:** 275 s · **Reward:** GH₵35
+**Starts at:** [[Balme Library]] · **Time limit:** 290 s · **Reward:** GH₵35
 
 Esi is late for practice.
 

@@ -32,7 +32,8 @@ function makeModel(W,D){
  // roof slope: texture runs along the eave and up the slope
  m.slope=(mat,col,p)=>{const a=p[0],b=p[1],l=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,uz=(b[2]-a[2])/l;
   m.face(mat,col,p,p.map(q=>{const dx=q[0]-a[0],dy=q[1]-a[1],dz=q[2]-a[2],s=dx*ux+dy*uy+dz*uz;return[s/24,Math.sqrt(Math.max(0,dx*dx+dy*dy+dz*dz-s*s))/24]}))};
- const soffit=(x0,x1,z0,z1,y)=>m.face('plain',TIMBER,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]);
+ // the boards under the eaves and along the gables; set m.trim for a building that is not timber-trimmed
+ const soffit=(x0,x1,z0,z1,y)=>m.face('plain',m.trim||TIMBER,[[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]]);
  // hipped roof over a rectangle; ov is how far the eaves hang over
  m.hip=(x0,x1,zf,zb,y,h,ov,mat,col)=>{ov=ov==null?10:ov;mat=mat||'tile';col=col||'#ffffff';x0-=ov;x1+=ov;zf+=ov;zb-=ov;soffit(x0,x1,zb,zf,y);
   const w=x1-x0,d=zf-zb,t=y+h;
@@ -41,7 +42,7 @@ function makeModel(W,D){
  // gabled roof. ax 'x': the ridge runs left to right; 'z': front to back (a gable faces you). gc is the gable colour
  m.gable=(x0,x1,zf,zb,y,h,ax,ov,gc,mat,col)=>{ov=ov==null?8:ov;mat=mat||'tile';col=col||'#ffffff';gc=gc||WHITE;const X0=x0-ov,X1=x1+ov,Zf=zf+ov,Zb=zb-ov,t=y+h;
   // where the roof runs past a gable you see its boarded underside and a timber edge board
-  const verge=(e,p,q,r)=>{m.face('plain',TIMBER,[p(e),p(r),q(r),q(e)]);const lo=v=>[v[0],v[1]-2.6,v[2]];m.face('plain',TIMBER,[lo(p(e)),lo(q(e)),q(e),p(e)])};
+  const verge=(e,p,q,r)=>{m.face('plain',m.trim||TIMBER,[p(e),p(r),q(r),q(e)]);const lo=v=>[v[0],v[1]-2.6,v[2]];m.face('plain',m.trim||TIMBER,[lo(p(e)),lo(q(e)),q(e),p(e)])};
   if(ax==='x'){soffit(x0,x1,Zb,Zf,y)}else soffit(X0,X1,zb,zf,y);
   if(ax==='x'){const c=(zf+zb)/2;m.slope(mat,col,[[X0,y,Zf],[X1,y,Zf],[X1,t,c],[X0,t,c]]);m.slope(mat,col,[[X1,y,Zb],[X0,y,Zb],[X0,t,c],[X1,t,c]]);
    m.face('plain',gc,[[x1,y,Zf],[x1,y,Zb],[x1,t-.02,c]]);m.face('plain',gc,[[x0,y,Zb],[x0,y,Zf],[x0,t-.02,c]]);
@@ -174,6 +175,95 @@ function diaspora(m,name,court){const{W,D}=m,h=W/2,w=44,sh=35,n=4,g=[-D*.5-22,-D
  if(court){m.path(8,X-14,-w-14,-D*.36,'#6fa58c');m.box(WHITE,10,X-16,.6,.8,-w-52,-w-50.8);for(const z of[-w-20,-D*.36+6]){m.box('#3d4045',X/2-1,X/2+1,0,38,z-1,z+1);m.box(WHITE,X/2-8,X/2+8,32,42,z-.5,z+.5)}}
  else{m.path(-X+14,X-14,-D+w+58,-D+w+14)}
  m.solid=[[-h,h,0,-w],[-h,h,-D+w,-D]];for(const s of[-1,1]){const a=s<0?-h:h-w;m.solid.push([a,a+w,-w,g[1]],[a,a+w,g[0],-D+w])}}
+// ---- The University of Ghana Business School: the older block on the main campus and the graduate campus by the N4.
+// Both stand back from the road inside their own plot, so m.stand says how far in the front door is.
+const UGBS_NAVY='#1f2f6b',UGBS_RED='#b5322c',UGBS_BEAM='#a9adae',UGBS_ROOF='#b8433c',ASPHALT='#8b8a86';
+// parking bays: painted lines from x0 to x1, d deep, starting at depth z
+function ugbsBays(m,x0,x1,z,d,step){for(let x=x0;x<=x1+.1;x+=step)m.path(x-.6,x+.6,z,z-d,'#eceae4')}
+// a pierced concrete screen: a white panel with staggered dark holes, n to a row
+function ugbsScreen(m,x0,x1,z,y0,y1,n){m.box(WHITE,x0,x1,y0,y1,z-2,z);const w=(x1-x0-2)/n,r=Math.round((y1-y0)/8),h=(y1-y0)/r;
+ for(let i=0;i<n;i++)for(let j=0;j<r;j++){const a=x0+1+i*w,b=y0+j*h+((i+j)%2?1.2:2.6);hallPane(m,'f',z,a+.5,a+w-.5,b,b+h-3.4,j%5===4?'#6d675f':BAY,.25)}
+ for(let i=0;i<=n;i++)m.box(WHITE,x0+.6+i*w-.4,x0+.6+i*w+1,y0,y1,z,z+1.6)}
+function ugbsMain(m){const{W,D}=m,h=W/2,F=-124,R=F-34,sh=40,top=120;m.solid=[];
+ // the forecourt: a lawn with the flags at the road, then the car park
+ m.path(-h,h,-48,F,ASPHALT);m.path(h-28,h,0,-48,ASPHALT);m.lawn(-h,h-30,0,-46);ugbsBays(m,-h+10,h-40,-50,26,23);
+ m.path(-49,49,F,R,PAVE);m.path(-14,18,-90,F,PAVE);m.cyl('#b9b2a4',-h+16,-24,8,0,7,7);m.SOL.push({cx:-h+16,cz:-24,r:8.4});
+ [22,38,54].forEach((x,i)=>{m.cyl('#e4e4e0',x,-40,.8,0,74,6);m.SOL.push({cx:x,cz:-40,r:1.4});const X=x+.8;
+  const bar=(y,H,k)=>m.box(k,X,X+15,y,y+H,-40.3,-39.7);if(i===1){bar(68,4,'#ce1126');bar(64,4,'#fcd116');bar(60,4,'#006b3f');m.box('#1c1c1c',X+6,X+9,64.6,67.4,-40.5,-39.5)}else{bar(60,12,WHITE);m.box(i?UGBS_NAVY:UGBS_RED,X+5,X+10,63,69,-40.5,-39.5)}});
+ // the main mass, and the two closed ends that come forward of it
+ m.block('ribbon',WHITE,-h,h,R,-D,0,sh,3,{f:['glass','ribbon','ribbon']},32);m.solid.push([-h,h,-D,R,165]);
+ for(const[a,b]of[[-h,-50],[50,h]]){m.block('plain',WHITE,a,b,F,R,0,top,1);m.solid.push([a,b,R,F,150]);for(const y of[39.4,79.4])m.box('#d8d3c8',a,b,y,y+1,F,F+.3)}
+ ugbsScreen(m,-68,-51,F+1.6,2,118,3);ugbsScreen(m,51,77,F+1.6,2,118,5);
+ // between them, open galleries on slim columns
+ for(const x of[-49,-14,18,49]){m.box(WHITE,x-2,x+2,0,top,F-3,F+1);m.SOL.push({cx:x,cz:F-1,r:2.6})}
+ for(const y of[sh,2*sh])m.box('#e9e4d8',-50,50,y-3,y,R,F-14);
+ m.box(WHITE,-47,-16,sh-3,sh+12,F-4,F);m.box('#e9e4d8',-47,-16,sh-3,sh,R,F);
+ m.box(WHITE,-48,-14,2*sh-3,2*sh+12,F-16,F-14);m.box(WHITE,20,47,sh-3,sh+12,F-16,F-14);
+ // the top floor rooms stand forward over the entrance
+ m.block('ribbon',WHITE,-14,50,F-.5,R,2*sh,sh,1,null,32);m.box(WHITE,-14,50,2*sh-6,2*sh+10,F-3,F+.8);m.box('#d8d3c8',-14,50,2*sh-6,2*sh-5,R,F);
+ // the name board over the door
+ m.box(WHITE,-13,17,sh+1,sh+16,F-2,F+1.4);m.sign('UGBS',2,sh+11,F+1.8,22,7,UGBS_NAVY);m.sign('University of Ghana Business School',2,sh+4.6,F+1.8,28,3,UGBS_RED);
+ m.entry(2,{z:R,h:36,w:28,door:'#23303a'});m.stand=R;
+ // the deep white roof edge, leaning outwards, and the row of roof lights behind it
+ {const r=(o,y)=>[[-h-o,y,F+o],[h+o,y,F+o],[h+o,y,-D-o],[-h-o,y,-D-o]],a=r(5,top+2),b=r(13,top+20);for(let i=0;i<4;i++){const j=(i+1)%4;m.face('plain',WHITE,[a[i],a[j],b[j],b[i]])}m.face('plain','#cfc9bb',[a[3],a[2],a[1],a[0]]);m.face('flat','#ffffff',b,[[0,0],[3,0],[3,3],[0,3]]);
+  m.box('#5a5148',-h+3,h-3,top,top+2,-D+3,F-3);
+  const y=top+20;m.block('clere',WHITE,-h+30,h-14,F-22,-D+24,y,22,1,null,20);m.box('#4d4a47',-h+24,h-8,y+22,y+25,-D+18,F-20);for(const x of[-40,-26])m.cyl('#efece4',x,F-30,3.4,y+25,y+30,8)}
+ m.labelY=164;m.labelZ=F}
+function ugbsGraduate(m){const{W,D}=m,h=W/2,sh=35,n=5,E=sh*n,Q=200,w=78,I=Q-w,F1=-372,F0=F1-34,B0=F0-84,C=38,GX=-90;m.solid=[];m.trim='#66767c';
+ const beam=(x0,x1,y0,y1,z)=>m.box(UGBS_BEAM,x0,x1,y0,y1,z,z+1);
+ // --- the wall round the campus, and the gate on IPS Road ---
+ const wall=(x0,x1,z0,z1)=>{m.box('#e6dccb',x0,x1,0,20,z0,z1);m.box('#cbbfab',x0-.6,x1+.6,20,21.4,z0-.6,z1+.6);m.solid.push([x0,x1,Math.min(z0,z1),Math.max(z0,z1),21])};
+ wall(-h,GX-84,-14,-10);wall(GX+84,h,-14,-10);wall(-h,-h+4,-D,-14);wall(h-4,h,-D,-14);wall(-h+4,h-4,-D,-D+4);
+ const P='#dccdbd',P2='#cdbcab',S='#6d7f89',g0=-46,g1=-8;
+ for(const s of[-1,1]){const R=(a,b)=>s>0?[GX+a,GX+b]:[GX-b,GX-a],[a,b]=R(46,84),[c,d]=R(42,90),x=GX+s*36;
+  m.box(P,a,b,0,36,g0,g1);m.solid.push([a,b,g0,g1,44]);m.box(P2,c,d,36,46,g0-4,g1+4);hallWin(m,'f',g1,GX+s*65,14,14,14);hallWin(m,'b',g0,GX+s*65,14,14,14);
+  for(const z of[g0+5,g1-5]){m.cyl(P,x,z,4,0,62,10);m.cyl(S,x,z,4.3,0,22,10);m.SOL.push({cx:x,cz:z,r:4.6})}
+  // the canopy comes down to the gatehouse on a slant
+  const u=GX+s*36,v=GX+s*58,K=[[u,74],[v,46],[v,36],[u,60]],f=(z,o)=>{const q=K.map(p=>[p[0],p[1],z]);m.face('plain',P,(s>0)===o?q.reverse():q)};f(g1+3,true);f(g0-3,false);
+  const lid=(p,q,o,k)=>{const r=[[p[0],p[1],g1+3],[q[0],q[1],g1+3],[q[0],q[1],g0-3],[p[0],p[1],g0-3]];m.face('plain',k,(s>0)===o?r:r.reverse())};lid(K[0],K[1],true,P2);lid(K[3],K[2],false,'#b7a797');
+  // the leaves of the gate, swung open
+  m.box(S,GX+s*30-.7,GX+s*30+.7,2,16,g0-34,g0+2);for(let i=0;i<9;i++)m.box(S,GX+s*30-.5,GX+s*30+.5,16,28,g0-33+i*4.2,g0-32.2+i*4.2);m.box(S,GX+s*30-.7,GX+s*30+.7,28,29.4,g0-34,g0+2);m.solid.push([GX+s*30-1,GX+s*30+1,g0-34,g0+2,29])}
+ m.box(P,GX-36,GX+36,60,74,g0-3,g1+3);m.box(WHITE,GX-24,GX+24,63,71,g1+3,g1+3.8);m.sign('STEP INTO EXCELLENCE',GX,67,g1+4.2,44,5.6,UGBS_NAVY);
+ m.sign('UG',GX-17,82,g1,24,13,UGBS_NAVY);m.sign('BS',GX+17,82,g1,24,13,UGBS_NAVY);m.box(UGBS_NAVY,GX-4,GX+4,76,88,g1-.5,g1+.3);m.box('#d9a53a',GX-4.6,GX+4.6,87,89.4,g1-.6,g1+.6);m.box('#d9a53a',GX-1,GX+1,79,85,g1+.3,g1+.7);for(const x of[-30,30])m.box('#8d9499',GX+x-.4,GX+x+.4,74,90,g1-1,g1-.4);
+ // --- the drive, the car parks and their trees ---
+ m.path(GX-27,GX+27,0,-296,'#77767a');m.path(-h+8,h-8,-296,-332,'#77767a');for(let z=-60;z>-286;z-=26)m.path(GX-.7,GX+.7,z,z-12,'#eceae4');
+ m.path(GX+34,h-8,-54,-290,ASPHALT);m.path(-h+30,h-30,-336,F1-4,ASPHALT);
+ for(const z of[-60,-144,-172,-256])ugbsBays(m,GX+44,h-20,z,28,25);ugbsBays(m,-I+6,-46,-342,34,24);ugbsBays(m,46,I-4,-342,34,24);
+ m.lawn(-h+8,GX-32,-54,-290);m.trees=[[GX-60,-90,20,.6],[GX-76,-160,22,.8],[GX-56,-235,19,.5],[4,-116,14,.4],[104,-116,15,.5],[190,-116,14,.3],[54,-229,15,.4],[150,-229,14,.6]];
+ for(const x of[4,104,190,54,150]){const z=x===54||x===150?-229:-116;m.lawn(x-9,x+9,z+9,z-9)}
+ for(const[x,z]of[[-34,-60],[80,-60],[204,-60],[-34,-288],[204,-288]]){m.cyl('#d5d7d6',x,z,1,0,62,6);m.cyl('#f3f1e6',x,z,3,62,67,8);m.SOL.push({cx:x,cz:z,r:1.6})}
+ // --- the building: a long bar five floors high, a wing at each end and one behind ---
+ // ground floor of the front, open in the middle for the porch
+ for(const[a,b]of[[-I,-C],[C,I]])m.wall('biz',WHITE,a,F0,b,F0,0,sh,n,21);
+ m.wall('biz',WHITE,I,B0,36,B0,0,sh,n,28);m.wall('biz',WHITE,-36,B0,-I,B0,0,sh,n,28);
+ m.solid.push([-I,I,B0,F0-32,200],[-I,-C,F0-32,F0,200],[C,I,F0-32,F0,200]);
+ m.gable(-I,I,F0,B0,E,24,'x',8,WHITE,'metal',UGBS_ROOF);
+ for(const s of[-1,1]){const[a,b]=s>0?[I,Q]:[-Q,-I],zb=B0-12,k=s>0?'l':'r',o=s>0?'r':'l',X=v=>s*v;
+  m.block('biz',WHITE,a,b,F1,zb,0,sh,n,{f:'plain',[k]:'plain'},24);m.gable(a,b,F1,zb,E,24,'z',8,WHITE,'metal',UGBS_ROOF);m.solid.push([a,b,zb,F1,200]);
+  // the blank panels in their grey frame
+  for(const v of[I,I+24,I+50,Q-2.4]){const p=X(v),q=X(v+2.4);beam(Math.min(p,q),Math.max(p,q),0,E+(v===I+24||v===I+50?12:0),F1)}
+  for(let i=1;i<=n;i++){const p=X(I+24),q=X(Q);beam(Math.min(p,q),Math.max(p,q),i*sh-5,i*sh-1,F1)}
+  // open landings at the inner corner, on both faces
+  for(let i=0;i<n;i++){const y=i*sh;hallPane(m,'f',F1,X(I+2.4),X(I+24),y+(i?15:0),y+sh-4,BAY);hallPane(m,'f',F1,X(I+12),X(I+20),y+(i?15:4),y+sh-9,'#5a544c',.9);
+   hallPane(m,k,s*I,F1-3,F0+3,y+(i?15:0),y+sh-4,BAY);hallPane(m,k,s*I,F1-22,F1-10,y+(i?15:4),y+sh-9,'#5a544c',.9);
+   if(i){const p=X(I+1),q=X(I+24);m.box(WHITE,Math.min(p,q),Math.max(p,q),y-4,y+15,F1,F1+1.8);const u=s*I,v=s*(I-1.8);m.box(WHITE,Math.min(u,v),Math.max(u,v),y-4,y+15,F0+3,F1+1.8)}}}
+ // the wing behind
+ m.block('biz',WHITE,-36,36,B0,-D+34,0,sh,n,{f:'plain'},24);m.gable(-36,36,(F0+B0)/2,-D+34,E,22,'z',8,WHITE,'metal',UGBS_ROOF);m.solid.push([-36,36,-D+34,B0,200]);
+ // the entrance bay: dark glass four floors high between white piers, the middle one arched, under its own gable
+ const z=F0+10,y0=37,y1=E-6;m.box(WHITE,-C,C,y0-5,E+7,F0-32,z);m.box(UGBS_BEAM,-C-2,C+2,y0-6,y0-1,F0,z+2);m.gable(-C,C,z,(F0+B0)/2,E+7,22,'z',7,WHITE,'metal',UGBS_ROOF);
+ const pane=(a,b,t)=>m.face('bronze',WHITE,[[a,y0,z+.4],[b,y0,z+.4],[b,t,z+.4],[a,t,z+.4]],[[0,0],[1,0],[1,4],[0,4]]);
+ pane(-C+1,-14,y1);pane(14,C-1,y1);pane(-10,10,y1-22);
+ for(let k=0;k<8;k++){const a=Math.PI*k/8,b=Math.PI*(k+1)/8,t=y1-22;m.face('plain','#3a332d',[[0,t,z+.4],[Math.cos(a)*10,t+Math.sin(a)*10,z+.4],[Math.cos(b)*10,t+Math.sin(b)*10,z+.4]])}
+ for(const x of[-14,10])m.box(WHITE,x,x+4,y0,y1,z,z+2);
+ m.sign('UGBS',0,E+6,z+.6,34,10,UGBS_NAVY);m.sign('University of Ghana Business School',0,E-1.6,z+.6,40,4,UGBS_RED);
+ // the porch under it, with its tiled floor, columns and handrails
+ m.wall('plain','#d9d3c6',-C,F0-32,C,F0-32,0,32,1);m.wall('plain','#e9e4d8',-C,F0,-C,F0-32,0,32,1);m.wall('plain','#e9e4d8',C,F0-32,C,F0,0,32,1);
+ m.path(-C,C,z+18,F0-32,'#a8644e');for(const x of[-34,-12,12,34]){m.cyl(WHITE,x,z-4,2.2,0,33,8);m.SOL.push({cx:x,cz:z-4,r:2.8})}
+ for(const x of[-28,-20,20,28]){m.box('#7f97a5',x-.4,x+.4,10,11,z,z+16);for(const q of[z+1,z+15])m.box('#7f97a5',x-.4,x+.4,0,10,q-.4,q+.4)}
+ hallPane(m,'f',F0-32,-34,-15,3,28,'#26313a');hallPane(m,'f',F0-32,15,34,3,28,'#26313a');m.entry(0,{z:F0-32,h:32,w:26,door:'#23303a'});m.stand=F0-32;
+ // the school's flag in front
+ m.cyl('#e4e4e0',-58,F1+30,.9,0,96,6);m.SOL.push({cx:-58,cz:F1+30,r:1.5});m.box(WHITE,-57,-35,80,94,F1+29.7,F1+30.3);m.box(UGBS_NAVY,-49,-43,84,91,F1+29.5,F1+30.5);
+ m.labelY=E+75;m.labelZ=z}
 // departments we only have an outline for: the campus house style, sized to the map
 function dept(m,o){const{W,D}=m,h=W/2;o=o||{};const n=o.n||1,sh=o.sh||38,rh=o.rh||Math.min(34,Math.max(18,Math.min(W,D)*.26));
  if(o.court&&D>=90&&W>=90){const w=Math.min(o.w||36,W*.3,D*.36);m.ring(o.st||'louvre',o.col||WHITE,-h,h,0,-D,w,sh,n,rh*.8,{inn:o.inn||'loggia',ov:9});m.band(-h,h,0,-w,0,5,1.1,o.plinth||PLINTH);m.lawn(-h+w+2,h-w-2,-w-2,-D+w+2)}
@@ -300,6 +390,8 @@ nblock:{f:'s',real:[93,31],src:'photo',note:'One long storey of lecture rooms: r
  for(const[x,t]of[[-110,'N BLOCK ROOM 1'],[-72,'N BLOCK ROOM 2'],[72,'N BLOCK ROOM 3'],[110,'N BLOCK ROOM 4']])m.sign(t,x,36.8,z1+.8,28,3.4,'#ffffff','#5b3a26');
  // washrooms at the back
  m.block('plain',CREAM,-h+20,-c-10,bk-8,-D,0,30,1);m.flat(-h+20,-c-10,bk-8,-D,30,3)}},
+ugbs:{f:'n',real:[64,53],src:'photo',note:'The older block: three white storeys with closed ends and pierced concrete screens, open galleries on slim columns in the middle with the top floor standing out over the door, and a deep white roof edge that leans outwards. Lawn, flags and car park in front',draw(m){ugbsMain(m)}},
+ugbsgrad:{f:'n',real:[151,192],src:'photo',note:'The graduate campus: a gate with a slanted canopy, a walled car park, and a white five-storey building with grey bands, red metal roofs, gabled wings and a tall front of dark glass over the porch',draw(m){ugbsGraduate(m)}},
 psych:{f:'n',real:[46,12],src:'map',note:'Long single-storey range under an orange tiled roof',draw(m){dept(m,{n:1,st:'ribbon',name:'PSYCHOLOGY',rh:26})}},
 polsci:{f:'s',real:[56,11],src:'map',note:'Long narrow two-storey range',draw(m){dept(m,{n:2,st:'louvre',name:'POLITICAL SCIENCE',sh:34,pw:30})}},
 isser:{f:'s',real:[42,9],src:'map',note:'Three-storey research block with a flat roof edge and ribbon windows',draw(m){const{W,D}=m,h=W/2;m.block('ribbon',WHITE,-h,h,0,-D,0,36,2);m.hip(-h,h,0,-D,72,28,11);m.block('glass',WHITE,-24,24,4,-10,0,40,2);m.flat(-24,24,4,-10,80,5,WHITE);m.entry(0);m.porch(-26,26,22,34,2,{roof:'flat',w:5});m.sign('ISSER',0,37.2,22.4,26,5.4,DARK)}},

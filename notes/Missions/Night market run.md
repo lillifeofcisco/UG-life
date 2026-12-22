@@ -4,7 +4,7 @@ tags: [mission]
 
 # Night market run
 
-**Starts at:** [[Akuafo Hall]] · **Time limit:** 250 s · **Reward:** GH₵30
+**Starts at:** [[Akuafo Hall]] · **Time limit:** 280 s · **Reward:** GH₵30
 
 Your roommate is starving.
 

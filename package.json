@@ -1,8 +1,8 @@
 {
-  "name": "legon-life",
+  "name": "ugverse",
   "version": "1.0.0",
   "private": true,
-  "description": "Legon Life: a browser game about student life at the University of Ghana, Legon",
+  "description": "UGVerse: a browser game about student life at the University of Ghana, Legon",
   "scripts": {
     "test": "node tests/run.cjs",
     "test:quick": "node tests/run.cjs --quick",

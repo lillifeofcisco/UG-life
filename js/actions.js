@@ -13,7 +13,7 @@ function enterExit(){if(mode!=='play'||busy()||player.ins||player.sw)return;if(p
 function honk(){if(mode!=='play'||photoOn)return;sfx.horn();const o=player.veh||player;say(o,'Peep peep!',0.8);
  const a=player.veh?player.veh.a:player.a,ca=Math.cos(a),sa=Math.sin(a);
  for(const p of peds){if(p.hidden||p.fixed)continue;const dx=p.x-o.x,dy=p.y-o.y,f=dx*ca+dy*sa,l=-dx*sa+dy*ca;if(f>-20&&f<190&&Math.abs(l)<90&&p.state!=='fallen'){p.state='flee';p.t=.6;if(p.rel!==undefined&&!player.veh)p.rel=Math.max(0,p.rel-2);const s=l>=0?1:-1;p.fx=-sa*s;p.fy=ca*s;if(Math.random()<.5&&p.cool<=0){say(p,pick(DODGE),1.3);p.cool=2}}}}
-function tryStart(){if(mode!=='play'||photoOn)return;const m=nearMission();if(!m){const s=nearSpot();if(s)return useSpot(s);const t=talkPed();if(t)talkTo(t.p);return}
+function tryStart(){if(mode!=='play'||photoOn)return;const m=nearMission();if(!m){const b=buyerNear();if(b)return talkTo(b);const s=nearSpot();if(s)return useSpot(s);const t=talkPed();if(t)talkTo(t.p);return}
  if(m.id==='friend'&&rel('esi')<20){toast('Esi isn\'t talking to you right now. Be a better friend first.');return}
  $('misK').style.background=m.col;$('misH').textContent=m.name;$('misP').textContent=m.intro;
  $('misR').textContent='Reward '+fmtM(done.has(m.id)?Math.round(m.reward/2):m.reward)+(done.has(m.id)?' (replay)':'');$('misTm').textContent='Time '+fmtT(m.time);
@@ -52,12 +52,12 @@ function openPause(){mode='pause';$('stCard').innerHTML=cardHTML();const L=$('mi
  $('quitB').style.display=mis?'block':'none';$('pauseOv').classList.add('show')}
 function resume(){$('pauseOv').classList.remove('show');mode='play'}
 $('resumeB').addEventListener('click',resume);
-$('gfxB').addEventListener('click',()=>{setGfx(gfx==='high'?'low':'high');toast(gfx==='high'?'High graphics: shadows, bushes and clouds on':'Low graphics: faster on older phones')});
+$('gfxB').addEventListener('click',()=>{fpsDone=true;setGfx(gfx==='high'?'low':'high');toast(gfx==='high'?'High graphics: shadows, bushes and clouds on':'Low graphics: faster on older phones')});
 $('quitB').addEventListener('click',()=>{if(mis){toast('Mission dropped');endMis()}resume()});
 // back to the title screen: drop any mission, save, hide the in-game UI and show the title with Continue
 function backToTitle(){if(mis)endMis();if(bigOpen)toggleMap();for(const k in keys)keys[k]=false;held.run=false;$('pauseOv').classList.remove('show');persist();mode='title';
  $('stats').classList.remove('show');for(const id of['phoneB','viewB','btns','joyHint','holdP'])if($(id))$(id).style.display='none';
- $('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block';$('title').classList.add('show');paintCover()}
+ $('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block';showUndo();$('title').classList.add('show');paintCover()}
 $('backTitle').addEventListener('click',backToTitle);
 function startPlay(v){audio();if(!save.lookSet){$('title').classList.remove('show');openLook(()=>startPlay(v));return}
  $('title').classList.remove('show');mode='play';$('stats').classList.add('show');$('phoneB').style.display='inline-block';lastStats='';npcTick(0,true);phoneBadge();showTouch();renderMoney();if(typeof bagPill==='function')bagPill();$('viewB').style.display='inline-block';
@@ -65,5 +65,24 @@ function startPlay(v){audio();if(!save.lookSet){$('title').classList.remove('sho
 $('playB').addEventListener('click',()=>startPlay('tp'));
 $('playFpB').addEventListener('click',()=>startPlay('fp'));
 $('playTopB').addEventListener('click',()=>startPlay('top'));
-$('resetB').addEventListener('click',()=>{try{localStorage.removeItem('legonlife1')}catch(e){}location.reload()});
+// Starting over asks first, and keeps the student you had so the title screen can bring them back
+const SAVE_KEY='legonlife1',OLD_KEY='legonlife1_last';
+const stored=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function showUndo(){$('undoB').style.display=stored(OLD_KEY)?'block':'none'}
+function closeReset(){$('resetOv').classList.remove('show')}
+$('resetB').addEventListener('click',()=>{
+ $('resetP').textContent='Level '+st.lvl+' · Day '+(dayN()+1)+' · '+fmtM(save.money);
+ $('resetN').textContent=stored(OLD_KEY)?'This student is kept, so you can bring them back from the title screen. The one kept there now will be lost.':'This student is kept, so you can bring them back from the title screen.';
+ $('resetYes').dataset.noCopy='';$('resetOv').classList.add('show');$('resetNo').focus()});
+$('resetNo').addEventListener('click',closeReset);
+$('resetYes').addEventListener('click',()=>{const now=stored(SAVE_KEY);
+ if(!$('resetYes').dataset.noCopy)try{if(now)localStorage.setItem(OLD_KEY,now)}catch(e){
+  $('resetN').textContent='There is no room to keep a copy of this student. Press again to start over without one.';$('resetYes').dataset.noCopy='1';return}
+ try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()});
+// swap the two students, so bringing one back never loses the other
+$('undoB').addEventListener('click',()=>{const old=stored(OLD_KEY),now=stored(SAVE_KEY);if(!old)return;
+ const played=$('resetB').style.display==='block';
+ try{localStorage.removeItem(OLD_KEY);localStorage.setItem(SAVE_KEY,old);if(now&&played)localStorage.setItem(OLD_KEY,now)}
+ catch(e){try{localStorage.setItem(OLD_KEY,old);if(now)localStorage.setItem(SAVE_KEY,now)}catch(x){}return}
+ location.reload()});
 

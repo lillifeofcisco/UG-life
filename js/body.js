@@ -81,6 +81,9 @@ function animBody(o,dt){const A=o.anim||(o.anim=newAnim()),c=A.c,T={};for(const 
  const floor=typeof zAt==='function'?zAt(o.x,o.y):0;if((o.z||0)>floor+.5){T.thL=.5;T.thR=-.1;T.knL=.9;T.knR=.6;T.shL=T.shR=-.25;T.aoL=T.aoR=.45;T.elL=T.elR=.5}
  if(o.land>0){const u=o.land/.22;T.y-=2.6*u;T.knL+=1*u;T.knR+=1*u;T.thL+=.5*u;T.thR+=.5*u;T.lean+=.25*u}
  if(o.rainCover&&!k&&!act){T.shL=T.shR=2.5;T.elL=T.elR=1.75;T.aoL=T.aoR=.35;T.hp=.12}
+ // fists up in a fight (2: covering your face)
+ const stance=()=>{const b=o.fist===2;T.shL=b?1.5:1.1;T.shR=b?1.45:.85;T.elL=b?2.2:1.75;T.elR=b?2.3:2.15;T.aoL=T.aoR=b?-.22:-.08;T.lean+=b?.16:.08;T.hp=b?.3:.1};
+ if(o.fist&&!k)stance();
  if(act){const u=clamp(act.t/act.d,0,1),at=act.t;T.hy=0;
   switch(act.k){
    case'door':T.shR=1.35*bump(u*1.25)+.1;T.elR=.25;T.aoR=.1;T.lean+=.06*bump(u);break;
@@ -96,6 +99,11 @@ function animBody(o,dt){const A=o.anim||(o.anim=newAnim()),c=A.c,T={};for(const 
    case'plug':case'pick':T.y=-6.5;T.thL=T.thR=1.25;T.knL=T.knR=2.2;T.lean=.55;T.shR=1.2*bump(u)+.4;T.elR=.3;T.ftL=T.ftR=.5;T.hp=.3;break;
    case'stretch':T.shL=T.shR=2.9*bump(u);T.elL=T.elR=.2;T.lean=-.1*bump(u);T.jaw=.6*bump(u);break;
    case'bagoff':case'bagon':T.shL=T.shR=-.45*bump(u);T.aoL=T.aoR=.35*bump(u);T.elL=T.elR=1.2*bump(u);break;
+   // a punch: the arm shoots straight out and the body turns into it. wind is how long they pull back first
+   case'punch':{stance();const w0=act.wind||0,v=clamp((at-w0)/(act.d-w0),0,1),e=at<w0?-.5*at/w0:Math.min(1,Math.sin(Math.min(1,v*1.25)*Math.PI)*1.5),R0=act.side>0,out=Math.max(0,e);
+    T[R0?'shR':'shL']=1+.55*out+Math.min(0,e)*.9;T[R0?'elR':'elL']=2.1*(1-out)+.08;T.tw=(R0?1:-1)*.6*e;T.lean+=.16*out;if(act.big){T.lean+=.12*out;T[R0?'thR':'thL']+=.3*out}T.jaw=.3*out;break}
+   case'guard':stance();T.shL=T.shR=1.5;T.elL=T.elR=2.25;T.lean+=.1;break;
+   case'stagger':T.lean=-.42*bump(u*.9+.1);T.hp=-.4*bump(u);T.shL=T.shR=.5;T.elL=T.elR=.9;T.aoL=T.aoR=.55*bump(u);T.jaw=.5;break;
    case'wave':T.shR=2.5;T.aoR=.25;T.elR=.4+Math.sin(at*10)*.35;T.smile=1;break;
    case'cheer':T.shL=T.shR=2.6;T.aoL=T.aoR=.3;T.elL=T.elR=.3;break;
    case'shrug':T.shL=T.shR=.3*bump(u);T.aoL=T.aoR=.4*bump(u);T.elL=T.elR=1.4*bump(u);break;
@@ -114,7 +122,7 @@ function animBody(o,dt){const A=o.anim||(o.anim=newAnim()),c=A.c,T={};for(const 
  // wind on hair and clothes
  if(typeof wx!=='undefined'&&wx.wind){const wa=angDiff(wx.windA,o.a),ws=wx.wind*(.6+.4*Math.sin(tt*2.3+(o.hash||0)));T.hem+=-Math.cos(wa)*ws*.25;T.hair+=-Math.cos(wa)*ws*.35}
  // ease toward the target pose so every change of state blends smoothly
- const ka=1-Math.exp(-dt*(act?11:15));for(const q of PK){if(q==='lids'&&A.bt>0){c[q]=1;continue}c[q]+=(T[q]-c[q])*(q==='lie'||q==='sit'?1-Math.exp(-dt*7):ka)}
+ const ka=1-Math.exp(-dt*(act?act.k==='punch'||act.k==='stagger'?26:11:15));for(const q of PK){if(q==='lids'&&A.bt>0){c[q]=1;continue}c[q]+=(T[q]-c[q])*(q==='lie'||q==='sit'?1-Math.exp(-dt*7):ka)}
  return c}
 
 /* which expression a person shows */

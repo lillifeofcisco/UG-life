@@ -22,6 +22,7 @@ const FINISH={louvre:()=>[[30,22,32,72],[66,22,32,72],[22,98,84,6]],loggia:()=>[
  ribbon:()=>row(4,2,32,30,29,54),clere:()=>[[19,41,42,44],[67,41,42,44]],classroom:()=>[...row(3,23,30,27,23,46),[0,87,128,1]],
  balcony:i=>i%2===0?[[10,10,108,66],[10,78,108,24]]:[[36,30,27,50],[65,30,27,50]],gallery:()=>[[9,12,119,72],[9,87,119,35]],
  bwin:()=>[[40,34,48,58]],bslat:()=>[[18,16,28,90],[82,16,28,90]],bhigh:()=>[[10,15,50,24],[67,15,50,24]],bgreen:()=>[[13,25,47,66],[67,25,48,66]],bsun:()=>[[6,6,34,116],[46,6,36,116],[88,6,34,116]],
+ biz:()=>[[24,26,86,48],[0,110,128,1]],bronze:()=>[0,1,2].flatMap(j=>row(4,3,32,3+j*42,27,38)),
  fins:()=>row(9,8,13,12,7,54),glass:()=>[[5,5,57,81],[66,5,60,81],[5,89,57,38],[66,89,60,38]],shop:()=>[[0,8,128,20],[12,36,50,72],[66,36,50,72]]};
 const normal=p=>{let x=0,y=0,z=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];x+=(a[1]-b[1])*(a[2]+b[2]);y+=(a[2]-b[2])*(a[0]+b[0]);z+=(a[0]-b[0])*(a[1]+b[1])}const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]};
 
@@ -58,7 +59,7 @@ function plan(m,real){const v=view(m,true),b=v.box,w=b[2]-b[0],h=b[3]-b[1],s=Mat
  return`<svg class="plan" viewBox="${r1(b[0]-g*.6)} ${r1(b[1]-g*.6)} ${r1(w+g*.6+pr)} ${r1(h+g*.6+pb)}" role="img" aria-label="Roof plan">${v.svg}<path class="a" d="M${r1(m.ex)} ${r1(m.dz)}l${r1(a)} ${r1(a*1.7)}h${r1(-2*a)}z"/>${d}</svg>`}
 
 // which section each building is printed in
-const NEW=['limann','kwapong','sey','aka','nblock'],HALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','empire','vikings','guest'];
+const NEW=['ugbs','ugbsgrad','limann','kwapong','sey','aka','nblock'],HALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','empire','vikings','guest'];
 const TOWN=['mall','hospital','police','fuel','ecobank','cedi','bush','basic','mosque','medical','ugcs'];
 const keys=G.list.map(e=>e.b.k),SECT=[['new','New on the map',NEW],['halls','Halls and hostels',HALLS],['teach','Teaching, libraries and offices',keys.filter(k=>![...NEW,...HALLS,...TOWN].includes(k))],['town','Shops, food and services',TOWN]];
 const SRC={photo:'Drawn from photos',map:'Outline from maps',style:'Campus house style'},by=Object.fromEntries(G.list.map(e=>[e.b.k,e])),count=k=>G.list.filter(e=>G.BLUE[e.b.k].src===k).length;
@@ -76,7 +77,7 @@ const site=()=>{const roofs=G.list.map(({b})=>{const n=NEW.includes(b.k);return`
 
 const LINKS=[['Wikimedia Commons, University of Ghana','https://commons.wikimedia.org/wiki/Category:University_of_Ghana'],['Wikimedia Commons, Balme Library','https://commons.wikimedia.org/wiki/Category:Balme_Library'],['Wikimedia Commons, Commonwealth Hall','https://commons.wikimedia.org/wiki/Category:Commonwealth_Hall_Legon'],['OpenStreetMap, © OpenStreetMap contributors','https://www.openstreetmap.org/#map=16/5.6500/-0.1870'],['University of Ghana, halls of residence','https://www.ug.edu.gh/students/node/89'],['ModernGhana, three new students halls','https://www.modernghana.com/news/338904/university-of-ghana-inaugurates-three-new-students-halls.html'],['ModernGhana, hall named after Elizabeth Frances Sey','https://www.modernghana.com/news/372972/university-of-ghana-inaugurates-hall-in-honour-of-first-fema.html'],['UGEL, Hilla Limann Hall','https://ugel.com.gh/project/hilla-liman-hall/']];
 const page=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Legon campus blueprints</title>
-<meta name="claude:search" content="Blueprint drawings of the University of Ghana, Legon buildings in the game Legon Life. A clickable site plan, then a front view, roof plan, real size and in-game picture for each of ${G.list.length} buildings, white lines on blueprint blue. Can be filtered by how each drawing was sourced. Also: architectural drawings, elevations, floor plans, campus map.">
+<meta name="claude:search" content="Blueprint drawings of the University of Ghana, Legon buildings in the game UGVerse. A clickable site plan, then a front view, roof plan, real size and in-game picture for each of ${G.list.length} buildings, white lines on blueprint blue. Can be filtered by how each drawing was sourced. Also: architectural drawings, elevations, floor plans, campus map.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600&family=Saira:wght@400;500&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0d3f78;--deep:#0a3262;--wall:#14508f;--roof:#2a69ab;--line:#e9f3ff;--soft:#b9d4f1;--hot:#ffd45c}

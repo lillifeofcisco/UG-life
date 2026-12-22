@@ -6,7 +6,7 @@
 const ST0={hp:95,hun:65,en:42,ac:78,rep:65,fit:30,gpaSum:3.42*20,gpaN:20,lvl:200,exLvl:0,min:7*60+40,
  log:[],chat:[],att:{},lastExam:-1,allow:-1,grades:[],wp:null,tip:0,rel:{},hag:{},unl:[],helped:0,
  nextCall:0,meet:null,debt:null,ign:{},job:null,feed:[],flags:{},docDay:-1,notesDay:-1,calls:{},
- bank:350,bat:82,inv:[],acq:{},acqN:0};
+ bank:350,bat:82,inv:[],acq:{},acqN:0,hs:{}};
 let st=null;
 // Fill in anything an old or damaged save is missing. A field of the wrong type (NaN money,
 // a string where a list goes) is reset to its default, so one bad value can't break a save.
@@ -52,9 +52,9 @@ function lecturesOn(d){const wd=(2+d)%7;if(!TT[wd])return[];return TT[wd].map((c
 function nextLecture(){for(let d=dayN();d<dayN()+8;d++)for(const l of lecturesOn(d))if(l.at+l.lec.late>gameMin&&!st.att[l.key])return l;return null}
 
 /* ---------- messages ---------- */
-let notifT=0;
+let notifT=0,notifFrom='';
 function msg(from,text,quiet){st.chat.push({f:from,t:text,m:gameMin,r:0});if(st.chat.length>80)st.chat.shift();if(!quiet)notify(from,text);persist();phoneBadge()}
-function notify(from,text){const e=$('notif');e.innerHTML='<b>'+esc(from)+'</b><span>'+esc(text)+'</span>';e.style.display='block';notifT=4.5;try{tone(1180,.08,'sine',.05);tone(1480,.1,'sine',.05,0,.1)}catch(x){}}
+function notify(from,text){notifFrom=from;const e=$('notif');e.innerHTML='<b>'+esc(from)+'</b><span>'+esc(text)+'</span>';e.style.display='block';notifT=4.5;try{tone(1180,.08,'sine',.05);tone(1480,.1,'sine',.05,0,.1)}catch(x){}}
 
 /* ---------- time passing ---------- */
 function decayH(h,sleep){
@@ -67,7 +67,7 @@ function passTime(m,sleep){let left=m;while(left>0){const s=Math.min(60,left);de
 /* ---------- abilities ---------- */
 function walkMul(){let m=1;if(st.en<25)m-=.2;if(st.en<10)m-=.15;if(st.hp<40)m-=.15;if(st.hun<15)m-=.1;return Math.max(.45,m)}
 function canRun(){return st.en>=10&&st.hp>=20}
-function runMul(){return 1+st.fit/400}
+function runMul(){return 1+st.fit/400+(st.hs&&st.hs.shoes?.12:0)}
 function driveMul(){return st.en<12||st.hp<25?.75:1}
 function studyEff(){return(st.en<20?.5:1)*(st.hun<20?.7:1)*(st.hp<40?.8:1)}
 function hurt(s){if(!player.veh)return;const d=Math.max(0,(s-170)/35)*(player.veh.kind==='okada'?1.8:1);if(d<=0)return;addSt({hp:-d});if(d>=3)floats.push({x:player.x,y:player.y-30,text:'-'+Math.round(d)+' health',c:'#ff7676',t:1.4})}
@@ -83,7 +83,7 @@ const EAT={
 spot('market','eat','Eat at the Night Market',P.market,{r:95});
 spot('bush','eat','Eat at Bush Canteen',P.bush);
 HALLS.forEach(k=>spot(k,'sleep',k==='commonwealth'?'Sleep in your room':'Rest at '+BK[k].s,P[k]));
-['balme','nblock','econ','stats','jqb','maths'].forEach(k=>spot(k,'study',(k==='balme'?'Study at ':'Study at ')+BK[k].s,P[k],{exam:['jqb','nblock'].includes(k)}));
+['balme','nblock','ugbs','ugbsgrad','econ','stats','jqb','maths'].forEach(k=>spot(k,'study',(k==='balme'?'Study at ':'Study at ')+BK[k].s,P[k],{exam:['jqb','nblock'].includes(k)}));
 spot('greatHall','exam','Write an exam at the Great Hall',P.greatHall);
 spot('stadium','gym','Exercise at the stadium',P.stadium,{r:110});
 spot('oval','gym','Exercise at the Athletic Oval',P.oval,{r:100});
@@ -91,7 +91,7 @@ spot('court','gym','Play basketball',{x:ZK.court.x+ZK.court.w/2,y:ZK.court.y+ZK.
 spot('pool','gym','Swim training with the coach',{x:poolSide.chair.x-26,y:poolSide.chair.y+2},{r:34,swim:1});
 spot('hospital','doc','See a doctor at UG Hospital',P.hospital);
 spot('medical','doc','Check-up at the Medical Centre',P.medical,{free:1});
-const KIND_ICON={eat:'🍲',sleep:'🛏️',study:'📚',exam:'📝',gym:'🏃',doc:'➕',lecture:'🎓',job:'💼',meet:'🤝'};
+const KIND_ICON={eat:'🍲',sleep:'🛏️',study:'📚',exam:'📝',gym:'🏃',doc:'➕',lecture:'🎓',job:'💼',meet:'🤝',order:'📶'};
 function lectureSpot(){for(const l of lecturesOn(dayN())){if(st.att[l.key])continue;if(gameMin>=l.at-30&&gameMin<=l.at+l.lec.late){const p=P[l.v];return{k:'lec',kind:'lecture',label:'Attend '+l.code+' with '+l.lec.n,x:p.x,y:p.y,r:60,l}}}return null}
 function allSpots(){const a=[];const l=lectureSpot();if(l)a.push(l);for(const f of spotFns){const s=f();if(s)a.push(s)}return a.concat(SPOTS)}
 function nearSpot(){if(player.veh||player.sw||mode!=='play')return null;let best=null,bd=1e9;for(const s of allSpots()){const d=dist(player,s);if(d<s.r&&d<bd){bd=d;best=s}}return best}
@@ -99,8 +99,8 @@ function nearSpot(){if(player.veh||player.sw||mode!=='play')return null;let best
 /* ---------- action cards ---------- */
 let cardOpts=[];
 let cardNot=null;
-function card(title,text,opts,col,onNot){cardNot=onNot||null;$('actH').textContent=title;$('actP').textContent=text||'';$('actK').style.background=col||'var(--gold)';
- const box=$('actO');box.innerHTML='';cardOpts=opts.concat([{t:'Not now',alt:1,fn:onNot||null}]);
+function card(title,text,opts,col,onNot,notText){cardNot=onNot||null;$('actH').textContent=title;$('actP').textContent=text||'';$('actK').style.background=col||'var(--gold)';
+ const box=$('actO');box.innerHTML='';cardOpts=opts.concat([{t:notText||'Not now',alt:1,fn:onNot||null}]);
  cardOpts.forEach((o,i)=>{const b=document.createElement('button');b.className='big'+(o.alt?' alt':'')+(o.dis?' dis':'');b.innerHTML='<span>'+esc((i<9&&!touchUI?(i+1)+'. ':'')+o.t)+'</span><small>'+esc(o.d||'')+'</small>';b.addEventListener('click',()=>pickOpt(i));box.appendChild(b)});
  $('actOv').classList.add('show');mode='actCard'}
 function pickOpt(i){const o=cardOpts[i];if(!o)return;if(o.dis){toast(o.why||'You can\'t do that right now');return}$('actOv').classList.remove('show');mode='play';cardNot=null;if(o.fn)o.fn();renderMoney()}
@@ -209,8 +209,11 @@ function studentChecks(){
   if(gameMin>=l.at+l.lec.late){st.att[l.key]='n';addSt({ac:l.lec.miss});toast('You missed '+l.code+'. Academic '+Math.round(st.ac)+'%')}}
  if(wday()===1&&tod()>=7*60&&st.allow!==d){st.allow=d;cash(100,null,'Allowance from Mum');msg('Mum','I have sent your feeding money for the week, GH₵100. Don\'t spend it all on Indomie.')}
  if(st.hp<=0)faint()}
-function faint(){const bill=Math.min(save.money,40);fade(()=>{if(player.pose)standUp();Swim.leave();player.ins=null;player.act=null;if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
- const h=P.hospital;player.x=h.x;player.y=h.y;collide(player,8);passTime(180,true);st.hp=60;addSt({hun:Math.max(0,40-st.hun),en:Math.max(0,40-st.en)});if(bill>0)cash(-bill,null,'Hospital bill');
+// put the player down on the ground somewhere else, whatever height they were at (Legon Hill is high)
+function setDown(x,y){player.x=x;player.y=y;player.z=landH(x,y);player.vz=0;collide(player,8);player.z=landH(player.x,player.y)}
+let fainting=false; // one faint at a time: time passes in hospital, and that checks your health again
+function faint(){if(fainting)return;fainting=true;const bill=Math.min(save.money,40);fade(()=>{if(player.pose)standUp();Swim.leave();player.ins=null;player.act=null;if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
+ const h=P.hospital;setDown(h.x,h.y);st.hp=60;passTime(180,true);st.hp=60;fainting=false;addSt({hun:Math.max(0,40-st.hun),en:Math.max(0,40-st.en)});if(bill>0)cash(-bill,null,'Hospital bill');
  banner('You fainted','You woke up at UG Hospital'+(bill>0?' · bill '+fmtM(bill):''),1);msg('Mum','The hospital called me! Please eat well and sleep. Your health comes first.')})}
 
 let stT=0,lastSx=null;
@@ -222,7 +225,7 @@ function studentUpdate(dt){const h=dt/60;
   warn('hun',st.hun<20,'You are hungry. Eat at the Night Market, Bush Canteen or Legon Mall.');
   warn('en',st.en<20,'You are tired. Sleep in your room at Commonwealth Hall, or take a nap.');
   warn('hp',st.hp<30,'Your health is low. Eat, rest, or see a doctor at UG Hospital.');
-  if(st.rep>=60&&Math.random()<.35){const p=peds.find(p=>!p.hidden&&!p.bub&&dist(p,player)<110&&p.state!=='fallen');if(p)say(p,pick(['Chale!','How far?','Hello o!','My guy!','Sharp sharp!']),1.4)}}
+  if(st.rep>=60&&Math.random()<.35){const p=peds.find(p=>!p.hidden&&!p.guard&&!p.bub&&dist(p,player)<110&&p.state!=='fallen');if(p)say(p,pick(['Chale!','How far?','Hello o!','My guy!','Sharp sharp!']),1.4)}}
  if(st.wp&&!player.veh&&dist(player,st.wp)<70||st.wp&&player.veh&&dist(player,st.wp)<110){toast('You have arrived at '+st.wp.n);st.wp=null}}
 
 /* ---------- HUD ---------- */
