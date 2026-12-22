@@ -4,7 +4,7 @@
 addEventListener('resize',()=>{resize();if(bigOpen)drawBig()});resize();renderMoney();
 let last=performance.now();
 // a saved game shows Continue (this runs after every script, so ST0 from student.js exists)
-try{if(done.size||(save.st&&typeof ST0!=='undefined'&&save.st.min!==ST0.min)){$('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block'}}catch(e){console.error(e)}
+try{if(done.size||(save.st&&typeof ST0!=='undefined'&&save.st.min!==ST0.min)){$('playB').textContent='Continue ('+fmtM(save.money)+')';$('resetB').style.display='block'}showUndo()}catch(e){console.error(e)}
 let errN3=0,errShown=false;
 function showErr(where,e){console.error(e);if(errShown)return;errShown=true;const b=$('errBox');if(!b)return;
  b.textContent='Something went wrong ('+where+'): '+(e&&e.message?e.message:String(e))+'. The game is trying to carry on. A screenshot of this helps me fix it.';b.style.display='block';setTimeout(()=>{b.style.display='none'},12000)}

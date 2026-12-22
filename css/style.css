@@ -171,7 +171,8 @@ body.photo #top,body.photo #mini,body.photo #mapHint,body.photo #btns,body.photo
 /* stamina and what you're carrying */
 #staBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 44px);width:120px;height:7px;border-radius:5px;background:rgba(0,0,0,.45);display:none;z-index:5;overflow:hidden}
 #staFill{display:block;height:100%;width:100%;background:#facc15;border-radius:5px}
-#holdP{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 176px);z-index:6;background:rgba(14,18,26,.78);color:#fff;font:800 12px/1.2 Nunito,sans-serif;padding:6px 10px;border-radius:12px;cursor:pointer;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sits in the #top column under the mission box, so the two can't overlap */
+#holdP{display:none;align-self:flex-start;pointer-events:auto;background:rgba(14,18,26,.78);color:#fff;font:800 12px/1.2 Nunito,sans-serif;padding:6px 10px;border-radius:12px;cursor:pointer;max-width:46vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.photo #staBar,body.photo #holdP{visibility:hidden}
 
 #errBox{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:none;max-width:min(560px,92vw);background:#7f1d1d;color:#fff;font:600 14px/1.35 system-ui,sans-serif;padding:10px 14px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -202,7 +203,6 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
  #obj{max-width:330px;padding:5px 10px}#obj .x{font-size:14px}#obj .t{font-size:12px}#obj .tm{font-size:15px}
  #mini{width:94px;height:94px;top:calc(env(safe-area-inset-top) + 6px);right:calc(env(safe-area-inset-right) + 8px);border-radius:16px}
  #mapHint{display:none!important}
- #holdP{top:auto;bottom:calc(env(safe-area-inset-bottom) + 10px);left:50%;transform:translateX(-50%);max-width:40vw}
  #btns{grid-template-columns:repeat(2,60px);gap:9px;right:calc(env(safe-area-inset-right) + 12px);bottom:calc(env(safe-area-inset-bottom) + 12px)}
  #btns button{width:60px;height:60px;font-size:12px}
  #joy{width:110px;height:110px;margin:-55px 0 0 -55px}#knob{width:50px;height:50px;margin:-25px 0 0 -25px}
@@ -254,8 +254,8 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
 .welcome p{color:#f4f4e6;font-size:clamp(14px,1.22vw,17px);font-weight:450;max-width:380px;margin:10px 0 26px}
 .welcome button:hover{filter:brightness(1.1);transform:translateY(-1px)}
 .choices{display:flex;gap:7px;margin:18px 0 14px}
-.choices button,#resetB{padding:11px 4px;flex:1;background:#143638db;border:1px solid #ffffff52;border-radius:10px;font-size:13px;font-weight:600}
-#resetB{padding:6px 10px;margin:0 0 8px}
+.choices button,#resetB,#undoB{padding:11px 4px;flex:1;background:#143638db;border:1px solid #ffffff52;border-radius:10px;font-size:13px;font-weight:600}
+#resetB,#undoB{padding:6px 10px;margin:0 0 8px}
 @media(max-width:760px) and (orientation:portrait){
  #title{align-items:flex-end}#title:after{background:linear-gradient(0deg,#0a3031 12%,#0a3031f2 44%,#0a303199 67%,transparent 87%)}
  .welcome{width:88%;margin:auto 6% 0}.welcome h1{font-size:17vw;margin-bottom:20px}.welcome p{margin-bottom:16px}

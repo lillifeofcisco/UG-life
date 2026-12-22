@@ -24,6 +24,8 @@ Since Dec 19 the 3D library comes with the game, so 3D works offline. The flat m
 
 **At the pool:** E dives or jumps in from the edge, changes stroke while you swim, and climbs out at the side. Space goes under and comes back up. Shift swims fast. On phones the buttons change to DIVE IN, DIVE, UP, FAST, STYLE and OUT. See [[Swimming]].
 
+The bag label (what you carry, and phone charge) sits under the mission box. Click it to open the bag.
+
 On phones: a touch joystick, on-screen buttons, full screen and landscape.
 
 ## Related

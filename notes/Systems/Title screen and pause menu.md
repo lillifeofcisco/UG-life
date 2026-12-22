@@ -10,12 +10,12 @@ A painted picture of the campus walk to JQB, "Legon Life" and "Explore Legon", w
 - **First person.**
 - **Top view.**
 
-"Start over (new student)" shows when you have a saved game.
+"Start over (new student)" shows when you have a saved game. It asks first and keeps the old student. "Bring back your last student" then swaps the two. Only one old student is kept.
 
 ## Pause menu
 - Resume, and Return to title.
 - Change your look ([[Characters]]).
-- Graphics: High or Low.
+- Graphics: High or Low. If you never chose, the game times its first seconds of play and picks Low on a slow device.
 - Realistic walk, Relaxed walk, Realistic run, Standing IK ([[Walking and running]]).
 - Quit this mission (during a mission).
 

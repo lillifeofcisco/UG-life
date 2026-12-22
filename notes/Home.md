@@ -46,6 +46,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 Commonwealth Hall rebuilt on a real hill]]
 - [[2026-12-21 Balme Library from your video]]
 - [[2026-12-21 Balme Library placed like the real one]]
+- [[2026-12-22 Six small fixes]]
 
 ## Next
 [[Ideas]]

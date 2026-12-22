@@ -32,12 +32,12 @@
     <div class="st" id="sAc"><span>📚 Academic</span><i><u id="bAc"></u></i><b id="vAc"></b></div>
   </div>
   <div id="obj"><span class="tm" id="objT"></span><div class="t" id="objN"></div><div class="x" id="objX"></div></div>
+  <div id="holdP"></div>
 </div>
 <canvas id="mini" aria-label="Minimap, tap for the full map"></canvas>
 <div id="mapHint">Tap map to open</div>
 <div class="pill" id="speed">0 km/h</div>
 <div id="staBar"><i id="staFill"></i></div>
-<div id="holdP"></div>
 <div class="pill" id="prompt"></div>
 <div class="pill" id="toast"></div>
 <div id="banner"><h2 id="banH"></h2><p id="banP"></p></div>
@@ -67,7 +67,15 @@
  <p>Explore campus, visit student spaces and take on missions at the University of Ghana.</p>
  <div class="choices"><button id="playB">Free roam</button><button id="playFpB">First person</button><button id="playTopB">Top view</button></div>
  <button id="resetB" style="display:none">Start over (new student)</button>
+ <button id="undoB" style="display:none">Bring back your last student</button>
  </div></div>
+<div class="ov" id="resetOv" role="dialog" aria-modal="true" aria-labelledby="resetH"><div class="card"><div class="kente"></div><div class="in">
+  <h3 id="resetH">Start over with a new student?</h3>
+  <p><b id="resetP"></b></p>
+  <p id="resetN"></p>
+  <button class="big" id="resetNo">Keep this student</button>
+  <button class="big red" id="resetYes">Start over</button>
+</div></div></div>
 <div class="ov" id="lookOv"><div class="card"><div class="kente"></div><div class="in">
   <h3>Create your student</h3>
   <div id="lookBox"><canvas id="lookC" width="260" height="420" aria-label="Your student"></canvas><div id="lookRows"></div></div>
