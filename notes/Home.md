@@ -52,6 +52,7 @@ Design notebook for **UGVerse**, the UG Legon campus game.
 - [[2026-12-22 Data hustle and wanted stars]]
 - [[2026-12-22 Fist fights]]
 - [[2026-12-22 The game is now called UGVerse]]
+- [[2026-12-22 Everything merged together]]
 
 ## Next
 [[Ideas]]

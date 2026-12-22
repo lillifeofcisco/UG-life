@@ -209,9 +209,11 @@ function studentChecks(){
   if(gameMin>=l.at+l.lec.late){st.att[l.key]='n';addSt({ac:l.lec.miss});toast('You missed '+l.code+'. Academic '+Math.round(st.ac)+'%')}}
  if(wday()===1&&tod()>=7*60&&st.allow!==d){st.allow=d;cash(100,null,'Allowance from Mum');msg('Mum','I have sent your feeding money for the week, GH₵100. Don\'t spend it all on Indomie.')}
  if(st.hp<=0)faint()}
+// put the player down on the ground somewhere else, whatever height they were at (Legon Hill is high)
+function setDown(x,y){player.x=x;player.y=y;player.z=landH(x,y);player.vz=0;collide(player,8);player.z=landH(player.x,player.y)}
 let fainting=false; // one faint at a time: time passes in hospital, and that checks your health again
 function faint(){if(fainting)return;fainting=true;const bill=Math.min(save.money,40);fade(()=>{if(player.pose)standUp();Swim.leave();player.ins=null;player.act=null;if(player.veh){player.veh.spd=0;player.veh=null}if(mis){toast('Mission dropped');endMis()}
- const h=P.hospital;player.x=h.x;player.y=h.y;collide(player,8);st.hp=60;passTime(180,true);st.hp=60;fainting=false;addSt({hun:Math.max(0,40-st.hun),en:Math.max(0,40-st.en)});if(bill>0)cash(-bill,null,'Hospital bill');
+ const h=P.hospital;setDown(h.x,h.y);st.hp=60;passTime(180,true);st.hp=60;fainting=false;addSt({hun:Math.max(0,40-st.hun),en:Math.max(0,40-st.en)});if(bill>0)cash(-bill,null,'Hospital bill');
  banner('You fainted','You woke up at UG Hospital'+(bill>0?' · bill '+fmtM(bill):''),1);msg('Mum','The hospital called me! Please eat well and sleep. Your health comes first.')})}
 
 let stT=0,lastSx=null;

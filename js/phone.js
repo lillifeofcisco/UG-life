@@ -89,7 +89,7 @@ function vRide(){if(SEC.w)return '<p class="pmuted">No driver will pick you up w
   row('Okada · '+fmtM(o.f),'About '+o.m+' min · fast but bumpy',pbtn('Book','book','okada|'+k))+row('Taxi · '+fmtM(t.f),'About '+t.m+' min · comfortable, +3 energy',pbtn('Book','book','taxi|'+k))}
  return '<p class="pmuted">Where to? Okadas and taxis are waiting at the stops.</p>'+PLACES.filter(k=>dist(player,placePos(k))>300).map(k=>row(esc(placeName(k)),'Okada from '+fmtM(fare(k,'okada').f),pbtn('Choose','rideTo',k))).join('')}
 function book(kind,k){if(SEC.w)return toast('No driver will pick you up while security is chasing you');const r=fare(k,kind);if(!pay(r.f,(kind==='okada'?'Okada':'Taxi')+' to '+shortName(k)))return;closePhone();
- fade(()=>{const p=placePos(k),o={x:p.x,y:p.y};collide(o,8);player.x=o.x;player.y=o.y;cx=o.x;cy=o.y;passTime(r.m);if(kind==='taxi')addSt({en:3});else addSt({hp:-1});if(st.wp&&dist(player,st.wp)<200)st.wp=null;npcTick(0,true);banner('Arrived',shortName(k)+' · '+hm(gameMin))})}
+ fade(()=>{const p=placePos(k),o={x:p.x,y:p.y};collide(o,8);setDown(o.x,o.y);cx=o.x;cy=o.y;passTime(r.m);if(kind==='taxi')addSt({en:3});else addSt({hp:-1});if(st.wp&&dist(player,st.wp)<200)st.wp=null;npcTick(0,true);banner('Arrived',shortName(k)+' · '+hm(gameMin))})}
 
 /* ---------- Camera and photos ---------- */
 function vCamera(){return '<p class="pmuted">Frame your shot on campus, then press the shutter. Photos taken at landmarks get more likes on Legon Feed.</p>'+row('Open the camera','The menus hide while you shoot',pbtn('Open','camOn'))+

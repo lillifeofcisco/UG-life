@@ -130,7 +130,7 @@ function secCaught(g){calmAll();const w=SEC.w,f=SEC_FINE[w];if(player.veh)player
  '#1e3a5f',()=>secPost(g,f,'You kept quiet.'),'Go to the post')}
 function secSettle(g,line){say(g,line,2.6);for(const q of SEC.list)q.wait=2.5}
 function secPost(g,f,why){sfx.lose();secClearAll();fade(()=>{const bill=Math.min(save.money,f),p=P.police;if(player.pose)standUp();Swim.leave();if(player.veh){player.veh.spd=0;player.veh=null}player.act=null;if(mis){toast('Mission dropped');endMis()}
-  player.x=p.x+p.dx*26;player.y=p.y+p.dy*26;collide(player,8);player.a=cam3.yaw=Math.atan2(-p.dy,-p.dx)+.6;cx=player.x;cy=player.y;passTime(60);SEC.min=gameMin;if(bill>0)cash(-bill,null,'Security fine');addSt({rep:-3});guardPlace(SEC.list[0],650,850);npcTick(0,true);
+  setDown(p.x+p.dx*26,p.y+p.dy*26);player.a=cam3.yaw=Math.atan2(-p.dy,-p.dx)+.6;cx=player.x;cy=player.y;passTime(60);SEC.min=gameMin;if(bill>0)cash(-bill,null,'Security fine');addSt({rep:-3});guardPlace(SEC.list[0],650,850);npcTick(0,true);
   banner('Caught!',why+' One hour at the Legon Police Station'+(bill>0?' · fine '+fmtM(bill):''),1)})}
 function guardCard(g){const nm=g.name.replace(' (Security)','');card(nm,SEC.w?'"Stay where you are!"':'"Good day, student. No selling, no fighting, and drive gently. I am watching."',[
  {t:'Greet him politely',d:'+1 reputation, once a day',fn:()=>{if(st.flags.secHi===dayN())return say(g,'Yes, yes. Move along.',1.8);st.flags.secHi=dayN();addSt({rep:1});say(g,'Good. A respectful student.',2)}}],'#1e3a5f')}
