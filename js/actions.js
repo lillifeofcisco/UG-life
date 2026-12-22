@@ -13,7 +13,7 @@ function enterExit(){if(mode!=='play'||busy()||player.ins||player.sw)return;if(p
 function honk(){if(mode!=='play'||photoOn)return;sfx.horn();const o=player.veh||player;say(o,'Peep peep!',0.8);
  const a=player.veh?player.veh.a:player.a,ca=Math.cos(a),sa=Math.sin(a);
  for(const p of peds){if(p.hidden||p.fixed)continue;const dx=p.x-o.x,dy=p.y-o.y,f=dx*ca+dy*sa,l=-dx*sa+dy*ca;if(f>-20&&f<190&&Math.abs(l)<90&&p.state!=='fallen'){p.state='flee';p.t=.6;if(p.rel!==undefined&&!player.veh)p.rel=Math.max(0,p.rel-2);const s=l>=0?1:-1;p.fx=-sa*s;p.fy=ca*s;if(Math.random()<.5&&p.cool<=0){say(p,pick(DODGE),1.3);p.cool=2}}}}
-function tryStart(){if(mode!=='play'||photoOn)return;const m=nearMission();if(!m){const s=nearSpot();if(s)return useSpot(s);const t=talkPed();if(t)talkTo(t.p);return}
+function tryStart(){if(mode!=='play'||photoOn)return;const m=nearMission();if(!m){const b=buyerNear();if(b)return talkTo(b);const s=nearSpot();if(s)return useSpot(s);const t=talkPed();if(t)talkTo(t.p);return}
  if(m.id==='friend'&&rel('esi')<20){toast('Esi isn\'t talking to you right now. Be a better friend first.');return}
  $('misK').style.background=m.col;$('misH').textContent=m.name;$('misP').textContent=m.intro;
  $('misR').textContent='Reward '+fmtM(done.has(m.id)?Math.round(m.reward/2):m.reward)+(done.has(m.id)?' (replay)':'');$('misTm').textContent='Time '+fmtT(m.time);

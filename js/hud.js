@@ -19,6 +19,8 @@ function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.ins?{x:player.ins.do
  if(!mis)MIS.forEach(m=>{const p=pt(m.at.x,m.at.y);mDot(mctx,p.x,p.y,5,done.has(m.id)?'#6b7280':m.col,1)});
  for(const p of peds)if(p.need&&!p.hidden){const q=pt(p.x,p.y);mDot(mctx,q.x,q.y,3.5,'#facc15',0)}
  const tg=guideT();if(tg){const p=pt(tg.x,tg.y);mDot(mctx,p.x,p.y,6.5,guideCol(),1)}
+ buyers().forEach(b=>{const p=pt(b.x,b.y);mDot(mctx,p.x,p.y,3.5,'#22c55e',0)});
+ secMini(mctx,pt,o);
  drawArrow(mctx,h,h,headA(),7)}
 const bigC=$('bigC'),bctx=bigC.getContext('2d');
 const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
@@ -43,10 +45,10 @@ function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);cons
 let lastPrompt='',lastClock='',lastObj='',lastTm='';
 function hud(){const c=clockText();if(c!==lastClock){$('clock').textContent=c;lastClock=c}
  if(mode!=='play'){return}
- studentHud();let pr='';const it=player.veh?null:interactNow(),v=player.veh||player.ins?null:nearVeh(),m=player.ins?null:nearMission(),spt=m||player.ins?null:nearSpot(),tp=m||spt||player.ins?null:talkPed();
+ studentHud();let pr='';const it=player.veh?null:interactNow(),v=player.veh||player.ins?null:nearVeh(),m=player.ins?null:nearMission(),sl=m||player.ins?null:buyerNear(),spt=m||sl||player.ins?null:nearSpot(),tp=sl?{p:sl,label:'Sell data to '+(sl.mem.met?sl.name:'a student')}:m||spt||player.ins?null:talkPed();
  const useV=v&&(!it||dist(player,v)<40);
- if(touchUI){const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':player.sw?'FAST':'RUN';
-  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap TALK: '+tp.label;else if(useV)pr='Tap GET IN for the '+vehName(v);else if(it&&!it.quiet)pr='Tap '+it.b+': '+it.l}
+ if(touchUI){const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':sl?'SELL':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':player.sw?'FAST':'RUN';
+  if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap '+(sl?'SELL':'TALK')+': '+tp.label;else if(useV)pr='Tap GET IN for the '+vehName(v);else if(it&&!it.quiet)pr='Tap '+it.b+': '+it.l}
  else{const a=[];if(useV)a.push('E: get in the '+vehName(v));else if(it&&!it.quiet)a.push('E: '+it.l);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);pr=a.join('  ·  ')}
  if(player.act&&player.act.lbl)pr=player.act.lbl;
  const sb=$('staBar');if(sb){const mx=staminaMax(),r=clamp(st.sta/mx,0,1),show=!player.veh&&r<.99;sb.style.display=show?'block':'none';if(show){$('staFill').style.width=Math.round(r*100)+'%';$('staFill').style.background=r<.25?'#ef4444':'#facc15'}}

@@ -1,5 +1,5 @@
-// The smartphone: a home screen with the time, today's day and your next lecture, and nine
-// apps: Chats, MoMo, UG Map, Courses, Campus Ride, Camera, Legon Feed, Contacts and Jobs.
+// The smartphone: a home screen with the time, today's day and your next lecture, and ten
+// apps: Chats, MoMo, UG Map, Courses, Campus Ride, Camera, Legon Feed, Contacts, Jobs and Hustle.
 // Open it with Q or the phone button. The world pauses while it is open.
 
 /* ---------- helpers ---------- */
@@ -14,7 +14,8 @@ const APPS=[
  ['camera','Camera','#475569','<path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'],
  ['feed','Legon Feed','#db2777','<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
  ['contacts','Contacts','#0f766e','<circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/>'],
- ['jobs','Jobs','#c2410c','<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>']];
+ ['jobs','Jobs','#c2410c','<rect x="3" y="7" width="18" height="12" rx="2"/><path d="M9 7V5h6v2M3 12h18"/>'],
+ ['hustle','Hustle','#0d9488','<path d="M4 20V13M9 20V9M14 20v-9M19 20V4"/>']];
 const APPC={};APPS.forEach(a=>APPC[a[0]]=a);
 let phApp=null,phSub=null,photo=null,photoOn=false;
 const unread=()=>st.chat.filter(c=>!c.r).length;
@@ -36,12 +37,12 @@ function statusBar(){return `<div class="phSb"><b>${hm(gameMin)}</b><span class=
 function homeView(){const l=nextLecture(),last=[...st.chat].reverse().find(c=>!c.r)||st.chat[st.chat.length-1];
  const next=l?`Next lecture · ${esc(BK[l.v].s)} · ${l.at>=dayN()*1440+1440?esc(whenText(l.at)):hm(l.at)}`:'No lectures this week';
  return `<div class="phHomeTop"><div class="phDay">${DAYS[wday()]}</div><div class="phNext">${next}</div></div>
- <div class="phGrid">${APPS.map(([k,n,c,p])=>`<button class="app" data-a="open" data-k="${k}"><span class="ic" style="background:${c}">${SVG(p)}${k==='chats'&&unread()?`<i>${unread()}</i>`:''}</span><span>${n}</span></button>`).join('')}</div>
+ <div class="phGrid">${APPS.map(([k,n,c,p])=>`<button class="app" data-a="open" data-k="${k}"><span class="ic" style="background:${c}">${SVG(p)}${k==='chats'&&unread()?`<i>${unread()}</i>`:k==='hustle'&&orderOpen()?'<i>1</i>':''}</span><span>${n}</span></button>`).join('')}</div>
  ${last?`<button class="phNote" data-a="thread" data-k="${esc(last.f)}"><span class="nAv" style="background:${avCol(last.f)}">${esc(last.f[0])}</span><span><b>${esc(last.f)} · ${gameMin-last.m<3?'Now':esc(ago(last.m))}</b><br>${esc(last.t)}</span></button>`:''}`}
 function ago(m){const d=Math.max(0,gameMin-m);return d<60?Math.round(d)+' min ago':d<1440?Math.round(d/60)+' h ago':Math.round(d/1440)+' d ago'}
 function avCol(f){const k=f.toLowerCase().split(' ')[0];return FRIENDS[k]?FRIENDS[k].c:f.startsWith('Mum')?'#b45309':f.startsWith('Courses')?'#7c3aed':f.startsWith('Nana')?'#0ea5e9':'#475569'}
 function head(t,col){return `<div class="phHead"><button data-a="back" aria-label="Back">‹</button><b>${esc(t)}</b><span class="dotc" style="background:${col}"></span></div>`}
-function appView(){const a=APPC[phApp];const f={chats:vChats,momo:vMomo,map:vMap,courses:vCourses,ride:vRide,camera:vCamera,feed:vFeed,contacts:vContacts,jobs:vJobs,photo:vPhoto}[phApp];
+function appView(){const a=APPC[phApp];const f={chats:vChats,momo:vMomo,map:vMap,courses:vCourses,ride:vRide,camera:vCamera,feed:vFeed,contacts:vContacts,jobs:vJobs,hustle:vHustle,photo:vPhoto}[phApp];
  return head(phApp==='photo'?'Your photo':a[1],a?a[2]:'#475569')+'<div class="phBody">'+f()+'</div>'}
 const row=(main,sub,btn)=>`<div class="prow"><div><b>${main}</b>${sub?`<small>${sub}</small>`:''}</div>${btn||''}</div>`;
 const pbtn=(t,act,k,cls)=>`<button class="pb${cls?' '+cls:''}" data-a="${act}" data-k="${esc(k===undefined?'':k)}">${esc(t)}</button>`;
@@ -82,12 +83,12 @@ function vCourses(){const done2=st.grades.filter(g=>g.l===st.lvl),nc=nextCourse(
 
 /* ---------- Campus Ride ---------- */
 function fare(k,kind){const km=dist(player.veh||player,placePos(k))*UNIT_M/1000;return{f:Math.round((kind==='okada'?5+km*4:10+km*6)*2)/2,m:Math.round((kind==='okada'?3:5)+km*4)}}
-function vRide(){if(mis)return '<p class="pmuted">Campus Ride is off while you are on a mission. Finish it or quit it from the menu first.</p>';
+function vRide(){if(SEC.w)return '<p class="pmuted">No driver will pick you up while security is chasing you. Lose them first.</p>';if(mis)return '<p class="pmuted">Campus Ride is off while you are on a mission. Finish it or quit it from the menu first.</p>';
  if(player.veh)return '<p class="pmuted">You are already in a vehicle. Get out first to book a ride.</p>';
  if(phSub){const k=phSub,o=fare(k,'okada'),t=fare(k,'taxi');return `<div class="pbig"><small>To</small><b style="font-size:22px">${esc(placeName(k))}</b></div>`+
   row('Okada · '+fmtM(o.f),'About '+o.m+' min · fast but bumpy',pbtn('Book','book','okada|'+k))+row('Taxi · '+fmtM(t.f),'About '+t.m+' min · comfortable, +3 energy',pbtn('Book','book','taxi|'+k))}
  return '<p class="pmuted">Where to? Okadas and taxis are waiting at the stops.</p>'+PLACES.filter(k=>dist(player,placePos(k))>300).map(k=>row(esc(placeName(k)),'Okada from '+fmtM(fare(k,'okada').f),pbtn('Choose','rideTo',k))).join('')}
-function book(kind,k){const r=fare(k,kind);if(!pay(r.f,(kind==='okada'?'Okada':'Taxi')+' to '+shortName(k)))return;closePhone();
+function book(kind,k){if(SEC.w)return toast('No driver will pick you up while security is chasing you');const r=fare(k,kind);if(!pay(r.f,(kind==='okada'?'Okada':'Taxi')+' to '+shortName(k)))return;closePhone();
  fade(()=>{const p=placePos(k),o={x:p.x,y:p.y};collide(o,8);player.x=o.x;player.y=o.y;cx=o.x;cy=o.y;passTime(r.m);if(kind==='taxi')addSt({en:3});else addSt({hp:-1});if(st.wp&&dist(player,st.wp)<200)st.wp=null;npcTick(0,true);banner('Arrived',shortName(k)+' · '+hm(gameMin))})}
 
 /* ---------- Camera and photos ---------- */
@@ -177,12 +178,12 @@ spotFns.push(()=>{const j=st.job;if(!j)return null;const J=JOBS[j.k];if(!J.h)ret
 
 /* ---------- clicks ---------- */
 $('phScr').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;audio();
- if(b.classList.contains('off')&&a!=='call'){const J=JOBS[k];if(a==='takeJob'&&J){toast(st.flags['job'+k]===dayN()?'You did that job today. Come back tomorrow':J.need()||'Finish your current job first')}else if(a==='askMum')toast('Mum: "I sent you money already this week!"');return}
+ if(b.classList.contains('off')&&!['call','buyData','hsUp'].includes(a)){const J=JOBS[k];if(a==='takeJob'&&J){toast(st.flags['job'+k]===dayN()?'You did that job today. Come back tomorrow':J.need()||'Finish your current job first')}else if(a==='askMum')toast('Mum: "I sent you money already this week!"');return}
  ({home:()=>{phApp=null;phSub=null;drawPhone()},back:phBack,open:()=>go(k),thread:()=>go('chats',k),call:()=>callContact(k),askMum,clearWp:()=>{st.wp=null;drawPhone()},fullMap:()=>{closePhone();toggleMap()},wp:()=>setWp(k),
-  rideTo:()=>go('ride',k),book:()=>{const[kind,to]=k.split('|');book(kind,to)},camOn:cameraOn,post:postPhoto,like:()=>like(k),preorder,takeJob:()=>takeJob(k),quitJob:()=>{st.job=null;persist();drawPhone();toast('Job cancelled')}}[a]||(()=>{}))()});
+  rideTo:()=>go('ride',k),book:()=>{const[kind,to]=k.split('|');book(kind,to)},camOn:cameraOn,post:postPhoto,like:()=>like(k),preorder,takeJob:()=>takeJob(k),buyData:()=>buyData(+k),hsUp:()=>buyUpgrade(k),takeOrder,quitJob:()=>{st.job=null;persist();drawPhone();toast('Job cancelled')}}[a]||(()=>{}))()});
 $('phoneOv').addEventListener('click',e=>{if(e.target.id==='phoneOv')closePhone()});
 $('phoneB').addEventListener('click',()=>{if(mode==='play')openPhone()});
-$('notif').addEventListener('click',()=>{$('notif').style.display='none';notifT=0;if(mode==='play'){const l=st.chat[st.chat.length-1];openPhone('chats');if(l&&!['Courses'].includes(l.f)){phSub=l.f;drawPhone()}}});
+$('notif').addEventListener('click',()=>{$('notif').style.display='none';notifT=0;if(mode==='play'){if(notifFrom==='Hustle')return openPhone('hustle');const l=st.chat[st.chat.length-1];openPhone('chats');if(l&&!['Courses'].includes(l.f)){phSub=l.f;drawPhone()}}});
 $('shutB').addEventListener('click',e=>{e.stopPropagation();snap()});
 $('shotX').addEventListener('click',e=>{e.stopPropagation();cameraOff()});
 $('callYes').addEventListener('click',()=>{if(callWho)answerCall()});

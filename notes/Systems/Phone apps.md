@@ -15,5 +15,6 @@ Open the phone with Q or the phone button. The world pauses while it's open.
 - **Legon Feed:** post photos and get likes.
 - **Contacts:** call [[Esi]], [[Kojo]] and [[Abena]].
 - **Jobs:** see [[Jobs and money]].
+- **Hustle:** buy and sell data, see [[Data hustle]].
 
 Calls: answer with Y, decline with N.
