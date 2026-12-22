@@ -1,7 +1,14 @@
 // Controls: keyboard, mouse, touch joystick and on-screen buttons.
 
 /* ---------- input ---------- */
-addEventListener('keydown',e=>{if(!e.key)return;const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys[k])press(k);keys[k]=true});
+// A clicked button keeps the browser's focus, and Enter would then press it again. So let go
+// of it after a mouse or touch click, or once you play on with another key. A button reached
+// with Tab keeps focus, and Enter or Space presses only that button.
+addEventListener('click',e=>{const b=e.detail>0&&e.target.closest&&e.target.closest('button');if(b)b.blur()},true);
+function focusedBtn(){const b=document.activeElement;return b&&b.tagName==='BUTTON'?b:null}
+addEventListener('keydown',e=>{if(!e.key)return;const k=e.key.toLowerCase(),fb=focusedBtn();
+ if(fb){if(k==='enter'||k===' ')return;if(mode==='play'&&k!=='tab'&&k!=='shift')fb.blur()}
+ if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys[k])press(k);keys[k]=true});
 addEventListener('keyup',e=>{if(e.key)keys[e.key.toLowerCase()]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.run=false});
 function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();return}
@@ -11,7 +18,7 @@ function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();retur
  if(photoOn){if(k===' '||k==='enter'||k==='f')snap();else if(k==='escape'||k==='q')cameraOff();return}
  if(mode==='play'&&callWho){if(k==='y'){answerCall();return}if(k==='n'){declineCall();return}}
  if(mode==='misCard'){if(k==='enter'||k==='f'){$('goB').click()}else if(k==='escape')$('noB').click();return}
- if(mode==='title'){if(k==='enter')$('playB').click();return}
+ if(mode==='title'){if($('resetOv').classList.contains('show')){if(k==='escape')closeReset();return}if(k==='enter')$('playB').click();return}
  if(mode==='pause'){if(k==='escape'||k==='p')resume();return}
  if(k==='e')useE();else if(k===' '&&!player.veh)tryJump();else if(k==='b')bagCard();else if(k==='f'||k==='enter')tryStart();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='q')openPhone();else if(k==='escape'||k==='p')openPause()}
 // E (or the GET IN button): get in or out, or do whatever is in front of you
@@ -34,6 +41,8 @@ let touchUI=matchMedia('(pointer:coarse)').matches;
 addEventListener('touchstart',()=>{if(!touchUI){touchUI=true;showTouch()}},{passive:true});
 function showTouch(){if(!touchUI||mode!=='play')return;$('btns').style.display='grid';$('joyHint').style.display=joy.on?'none':'flex';$('mapHint').style.display='none'}
 function hold(id,on,off){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();audio();b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}on&&on()});
+ // no follow-up click on touch: it would land on whatever just opened under the finger
+ b.addEventListener('touchstart',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
  const up=()=>{b.classList.remove('on');off&&off()};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up)}
 hold('bEnter',()=>useE());hold('bAct',()=>{if(!busy())tryStart()});hold('bHorn',()=>{if(player.veh)honk();else tryJump()});hold('bRun',()=>{held.run=true},()=>{held.run=false});
 $('menuB').addEventListener('click',()=>{audio();if(mode==='play')openPause()});

@@ -48,6 +48,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 Balme Library placed like the real one]]
 - [[2026-12-22 UG Business School]]
 - [[2026-12-22 Every building in its real place]]
+- [[2026-12-22 Six small fixes]]
 
 ## Next
 [[Ideas]]

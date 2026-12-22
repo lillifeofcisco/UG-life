@@ -10,7 +10,7 @@ function setView(v){view=v;const b=$('viewB');if(b)b.textContent=VNAME[v];look.y
  if(v3!=='ready'){c3.style.display='none';ctx.setTransform(1,0,0,1,0,0);if(v3!=='fail')load3D();return}
  c3.style.display='block';if(v==='tp'&&!player.veh)cam3.yaw=player.a;resize3D()}
 let gfx=(()=>{try{return window.localStorage.getItem('legonlife_gfx')||'high'}catch(e){return 'high'}})();
-let skyMesh=null,skyU=null,stars=null,clouds=[],lampPts=null,lampPools=null,headPts=null,tailPts=null,bushes=null,pedMat=null,vMats=null,TX=null,G3=null,fpsT0=0,fpsN=0,fpsDone=false;
+let skyMesh=null,skyU=null,stars=null,clouds=[],lampPts=null,lampPools=null,headPts=null,tailPts=null,bushes=null,pedMat=null,vMats=null,TX=null,G3=null,fpsLast=0,fpsT=0,fpsGaps=[],fpsDone=(()=>{try{return !!window.localStorage.getItem('legonlife_gfx')}catch(e){return false}})();
 const V3a=[],C3={},envMats=[];
 const LIN=c=>new T.Color(c).convertSRGBToLinear();
 // the clock faces on Balme's tower and the Great Hall: hands follow the game clock
@@ -90,6 +90,14 @@ function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catc
  scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D()}
 function load3D(){if(v3==='loading')return;if(window.THREE){T=window.THREE;ready3D();return}v3='fail';toast("Using the flat map because the local 3D library could not load.")}
 function ready3D(){try{init3D();v3='ready';setView(view)}catch(e){console.error(e);v3='fail';c3.style.display='none';toast("The 3D view couldn't start on this device, so you're on the flat map.")}}
+// Once, on a device with no graphics choice saved: after 2 seconds of play to warm up, time 5
+// seconds of frames and go to Low if the typical one is slower than 22 a second. Pauses, cards
+// and the phone don't count, and the middle value ignores the odd long stall.
+function fpsCheck(now){if(fpsDone)return;if(mode!=='play'){fpsLast=0;return}
+ const gap=fpsLast?now-fpsLast:0;fpsLast=now;if(!gap)return;
+ fpsT+=Math.min(gap,1000);if(fpsT>2000)fpsGaps.push(gap);if(fpsT<7000)return;
+ fpsDone=true;const mid=fpsGaps.sort((a,b)=>a-b)[fpsGaps.length>>1];fpsGaps=[];
+ if(mid>1000/22){setGfx('low');toast('Switched to low graphics so the game runs smoothly. You can change it in the menu.')}}
 function resize3D(){if(!R3)return;R3.setPixelRatio(gfx==='high'?Math.min(window.devicePixelRatio||1,1.6):1);R3.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
 function init3D(){
  R3=new T.WebGLRenderer({canvas:c3,antialias:true,powerPreference:'high-performance'});
@@ -277,7 +285,7 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  weather3D(dtL,cam.position.x,cam.position.z);pool3D();
  hood.visible=!!v&&view==='fp';if(v){const ok=v.kind==='okada',tr=v.kind==='trotro';hoodParts.hb.visible=!ok&&!tr;hoodParts.dash.visible=!ok;hoodParts.bar.visible=hoodParts.tank.visible=ok;
   if(lastHoodCol!==v.color){hoodMat.color.set(v.color).convertSRGBToLinear();lastHoodCol=v.color}}
- if(hi&&!fpsDone&&mode==='play'){const now=Date.now();if(!fpsT0)fpsT0=now;fpsN++;if(now-fpsT0>5000){fpsDone=true;if(fpsN/((now-fpsT0)/1000)<22){setGfx('low');toast('Switched to low graphics so the game runs smoothly. You can change it in the menu.')}}}
+ if(hi)fpsCheck(performance.now());
  gardenLod(cam.position.x,cam.position.z);R3.render(scene,cam)}
 
 // the old first-person overlay became hud3D in view3d-life.js
