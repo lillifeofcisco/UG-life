@@ -4,7 +4,7 @@ tags: [home]
 
 # Home
 
-Design notebook for **Legon Life**, the UG Legon campus game.
+Design notebook for **UGVerse**, the UG Legon campus game.
 
 ## Places: Halls and hostels
 [[African Union Hall]] · [[Akuafo Hall]] · [[Alexander Kwapong Hall]] · [[Bani Hostel]] · [[Commonwealth Hall]] · [[Dr Hilla Limann Hall]] · [[Elizabeth Frances Sey Hall]] · [[Empire Hostel]] · [[Evandy Hostel]] · [[International Students Hostel]] · [[Jean Nelson Aka Hall]] · [[Jubilee Hall]] · [[Legon Hall]] · [[Mensah Sarbah Hall]] · [[Pent Hostel]] · [[Vikings Hostel]] · [[Volta Hall]]
@@ -46,6 +46,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 Commonwealth Hall rebuilt on a real hill]]
 - [[2026-12-21 Balme Library from your video]]
 - [[2026-12-21 Balme Library placed like the real one]]
+- [[2026-12-22 The game is now called UGVerse]]
 
 ## Next
 [[Ideas]]
