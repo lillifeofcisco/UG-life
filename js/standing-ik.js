@@ -1,4 +1,4 @@
-// Legon Life / Stage 3: stationary player on flat ground, kerbs and gentle slopes. Call once per visible frame AFTER
+// UGVerse / Stage 3: stationary player on flat ground, kerbs and gentle slopes. Call once per visible frame AFTER
 // poseRig and grounding. heightAt(x,mapY) returns absolute Three.js Y.
 // Requires the game's upright, unscaled rig (+X forward, +Z right).
 const StandingIK = (() => {

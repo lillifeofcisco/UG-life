@@ -1,4 +1,4 @@
-# Legon Life · University of Ghana
+# UGVerse · University of Ghana
 
 Open `index.html` in a desktop browser, or use the single-file build. Choose Free roam, First person or Top view. Walk around campus, visit student spaces and take on missions. The local copy of Three.js r128 makes the game playable offline; if WebGL cannot initialise, the game switches to its overhead canvas map.
 
@@ -12,7 +12,7 @@ Use WASD, arrow keys or the on-screen joystick to move; drag to look around. Pre
 
 ## Building and testing
 
-Run `node tools/make-single-file.js` (or `npm run build`) from the extracted folder to produce `Legon-Life.html`. No build step is required to play.
+Run `node tools/make-single-file.js` (or `npm run build`) from the extracted folder to produce `UGVerse.html`. No build step is required to play.
 
 Run `npm test` (or `node tests/run.cjs`) to run every test in `tests/`. Nothing needs installing beyond Node 18 or newer. `npm run test:quick` skips the 60-second campus traffic simulation, and `node tests/run.cjs student phone` runs only the files whose names contain those words. Each file also runs on its own, for example `node tests/phone.test.cjs`.
 
@@ -31,7 +31,7 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 
 ## Design notes
 
-`notes/` is the Legon Life design notebook, copied from the UGVerse Obsidian vault. Start at `notes/Home.md`; it links to every place, person, mission and system note, and to the devlog. Before working on a feature, read the notes it touches. When the work is done, add a dated entry under `notes/Devlog/` and link it from `Home.md`. Ideas for what to build next go in `notes/Ideas.md`. The folder opens as-is in Obsidian, and the `[[wiki links]]` resolve by note name.
+`notes/` is the UGVerse design notebook, copied from the UGVerse Obsidian vault. Start at `notes/Home.md`; it links to every place, person, mission and system note, and to the devlog. Before working on a feature, read the notes it touches. When the work is done, add a dated entry under `notes/Devlog/` and link it from `Home.md`. Ideas for what to build next go in `notes/Ideas.md`. The folder opens as-is in Obsidian, and the `[[wiki links]]` resolve by note name.
 
 ## Where things are
 

@@ -108,7 +108,7 @@ function vPhoto(){if(!photo)return '<p class="pmuted">No photo.</p>';const tip=p
  const cd=st.flags.lastPost&&gameMin-st.flags.lastPost<120;
  return `<img class="pimg" src="${photo.url}" alt="Your photo">`+`<p class="pmuted">${tip}</p>`+
  row('Post to Legon Feed',cd?'You posted recently. Likes still count, but no reputation for 2 hours':'Reputation goes up with likes',pbtn('Post','post'))+
- (inFrame()?row('Save to your device','Works when you open the game from its own file, not inside a preview'):row('Save to your device','Downloads the picture',`<a class="pb" download="legon-life-photo.jpg" href="${photo.url}">Save</a>`))+row('Take another',null,pbtn('Retake','camOn'))}
+ (inFrame()?row('Save to your device','Works when you open the game from its own file, not inside a preview'):row('Save to your device','Downloads the picture',`<a class="pb" download="ugverse-photo.jpg" href="${photo.url}">Save</a>`))+row('Take another',null,pbtn('Retake','camOn'))}
 function postPhoto(){if(!photo)return;const cd=st.flags.lastPost&&gameMin-st.flags.lastPost<120,lm=!!photo.k;
  st.feed.push({id:'me'+gameMin,th:photo.th,k:photo.k,m:gameMin,base:Math.round(4+st.rep*.9+(lm?14:0)+R(0,8))});while(st.feed.length>4)st.feed.shift();
  if(!cd){st.flags.lastPost=gameMin;addSt({rep:lm?3:1.5})}

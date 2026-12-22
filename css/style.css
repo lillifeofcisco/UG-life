@@ -1,4 +1,4 @@
-/* Legon Life: all the page styles (menus, buttons, map, HUD) */
+/* UGVerse: all the page styles (menus, buttons, map, HUD) */
 :root{--red:#ce1126;--gold:#fcd116;--green:#006b3f;--ink:#fff;--panel:rgba(14,18,26,.78)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1d2a1a;color:var(--ink);font:600 15px/1.4 Nunito,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}

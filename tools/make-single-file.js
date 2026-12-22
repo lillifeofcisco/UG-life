@@ -6,4 +6,4 @@ const page=read('index.html').replace('<link rel="stylesheet" href="css/style.cs
  const license=file.startsWith('vendor/')?'/*\n'+read('vendor/THREE-LICENSE.txt')+'\n*/\n':'';
  return '<script>\n'+license+read(file).replace(/<\/script/g,'<\\/script')+'\n</script>';
 });
-fs.writeFileSync(path.join(root,'Legon-Life.html'),page);
+fs.writeFileSync(path.join(root,'UGVerse.html'),page);
