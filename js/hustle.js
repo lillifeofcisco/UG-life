@@ -42,7 +42,7 @@ function hustleEarn(p,r0){const h=HS();h.profit+=p;h.dayP+=p;h.best=Math.max(h.b
 let hsT=0;
 function hustleWants(force){const per=Math.floor(gameMin/180);for(const p of peds){if(p.named||p.lect||p.fixed||p.guard)continue;if(p.wantK===per&&!force)continue;p.wantK=per;
   const H=HABIT[p.home];p.want=Math.random()<.42+loyal(p.home)/500?{gb:pick(H&&H.gb||[1,2,2,3,3,5]),later:Math.random()<.22}:null}}
-const wantsData=p=>!!(st&&HS().on&&p.want&&!p.need&&!p.follow&&!p.hold);
+const wantsData=p=>!!(st&&HS().on&&p.want&&!p.need&&!p.fight&&!p.follow&&!p.hold);
 function buyers(){if(!st||!HS().on||player.ins||SEC.w)return[];const o=player.veh||player;return peds.filter(p=>p.want&&!p.hidden&&!p.need&&p.state!=='fallen'&&Math.abs(p.x-o.x)<650&&Math.abs(p.y-o.y)<650&&wantsData(p))}
 function buyerNear(){if(player.veh||player.ins||player.sw||mode!=='play'||!st||!HS().on)return null;const s=nearSpot();if(s&&s.kind==='order')return null;
  let best=null,bd=50;for(const p of buyers()){const d=dist(p,player);if(d<bd){bd=d;best=p}}return best}
@@ -70,8 +70,9 @@ function sellTo(p,amt,loy){const gb=p.want.gb;p.want=null;p.rel=cl(p.rel+4);addL
  toast('Sold '+gb+' GB. Profit today '+fmtM(HS().dayP));afterSale()}
 function sellOn(p,amt){const h=HS(),gb=p.want.gb;p.want=null;h.owe.push({n:p.name,home:p.home,amt,due:gameMin+90+Math.random()*60,ok:Math.random()<clamp((TRUST[p.trait]||.8)+loyal(p.home)/400,0,.97)?1:0});
  addLoyal(p.home,4);rememberPed(p);soldGb(gb,0);say(p,'God bless you! I\'ll send it.',2.2);toast(p.name+' owes you '+fmtM(amt));afterSale()}
-// was anybody watching?
-function afterSale(){if(secWatching())offence(1,'You were seen selling data.')}
+// was anybody watching? The more you sell without being seen, the more likely somebody reports you
+function afterSale(){if(secWatching())return offence(1,'You were seen selling data.');
+ if(Math.random()<Math.min(.6,SEC.heat*.15))offence(1,'Somebody reported you for selling data.',1);else SEC.heat++}
 
 /* ---------- phone orders from halls that know you ---------- */
 const orderOpen=()=>{const o=st&&HS().order;return!!(o&&!o.ok)};

@@ -32,7 +32,7 @@ function footUpdate(dt){const k=kb();let dx=0,dy=0,mag=0;
  pushOffVeh(player,8);const hb=player.ins?inCollide(player,8):collide(player,8);if(hb){const sp=Math.hypot(player.vx,player.vy);if(sp>200&&!player.bonkT){player.bonkT=.8;shake=4;sfx.bump();player.hurtT=.6;say(player,'Ouch!',1);player.vx*=-.25;player.vy*=-.25}}
  if(player.bonkT)player.bonkT=Math.max(0,player.bonkT-dt)}
 
-function pedUpdate(p,dt){if(p.hidden)return;if(p.guard)return guardUpdate(p,dt);if(specialPed(p,dt)){p.cool-=dt;return}p.cool-=dt;if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
+function pedUpdate(p,dt){if(p.hidden)return;if(p.guard)return guardUpdate(p,dt);if(p.fight&&p.state!=='fallen')return fightPed(p,dt);if(specialPed(p,dt)){p.cool-=dt;return}p.cool-=dt;if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
  if(p.state==='fallen'){p.t-=dt;if(p.t<=0){p.state='idle';p.t=1}return}
  if(pedSit(p,dt))return;
  if(p.act&&p.act.d<1e8){p.act.t+=dt;if(p.act.t>=p.act.d)p.act=null}

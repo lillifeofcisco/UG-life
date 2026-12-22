@@ -4,8 +4,9 @@
 // guards come after you. Get out of their sight and the stars blink; stay hidden until the
 // countdown ends and they give up. If a guard reaches you, you pay, plead, or go to the post.
 // Guards see in a cone in front of them, not through buildings, and less far at night.
+// When somebody calls security, the guards know where you are for a few seconds and come to you.
 
-const SEC={w:0,hide:0,seen:false,last:null,list:[],cool:0,min:null,why:''};
+const SEC={w:0,hide:0,seen:false,last:null,list:[],cool:0,min:null,why:'',call:0,heat:0};
 const SEC_MAX=3,SEC_FINE=[0,10,25,50],SEC_RUN=[0,118,126,134],SEC_NAMES=['Mr. Addo','Mr. Tawiah','Madam Naa'];
 const secHideTime=()=>8+4*SEC.w;
 const secHidden=()=>!!player.ins||!!(player.sw&&player.sw.m==='under');
@@ -70,14 +71,16 @@ function guardPlace(g,r0,r1){const o=player.ins?{x:player.ins.door.ox,y:player.i
  if(!alt)return false;g.x=alt.x;g.y=alt.y;g.path=null;g.gx=undefined;g.hidden=false;g.state='idle';g.a=Math.atan2(o.y-g.y,o.x-g.x)+2;return true}
 
 /* ---------- stars ---------- */
-function offence(n,why){if(!st||mode==='title')return;const w0=SEC.w;SEC.w=Math.min(SEC_MAX,SEC.w+n);SEC.hide=secHideTime();SEC.why=why;const o=player.veh||player;SEC.last={x:o.x,y:o.y};
+// called: somebody phoned security, so guards start close and know where to go
+const SEC_CALL=14;
+function offence(n,why,called){if(!st||mode==='title')return;const w0=SEC.w;SEC.w=Math.min(SEC_MAX,SEC.w+n);SEC.hide=secHideTime();SEC.why=why;const o=player.veh||player;SEC.last={x:o.x,y:o.y};if(called)SEC.call=SEC_CALL;SEC.heat=0;
  if(SEC.w>w0){sfx.whistle();toast((SEC.w>1?SEC.w+' stars! ':'Security is after you! ')+why)}
  let near=null,bd=1e9;for(const g of SEC.list){if(g.hidden)continue;const d=dist(g,o);if(d<bd){bd=d;near=g}}
  if(near&&bd<420&&!near.bub)say(near,pick(['Hey! You there!','Stop right there!','Ei! Come here!']),1.8);
  // one more guard for each star
- for(let i=0;i<SEC.w;i++){const g=SEC.list[i];if(g.hidden||dist(g,o)>900)guardPlace(g,430,620);if(g.s==='patrol'){g.s='chase';g.wait=.7}}
+ for(let i=0;i<SEC.w;i++){const g=SEC.list[i];if(g.hidden||dist(g,o)>(called?620:900))guardPlace(g,430,620);if(g.s==='patrol'){g.s='chase';g.wait=called&&dist(g,o)>200?2.5:.7}}
  secHud()}
-function secClearAll(text){const had=SEC.w;SEC.w=0;SEC.hide=0;SEC.seen=false;SEC.last=null;for(const g of SEC.list){g.s='patrol';g.gx=undefined;g.path=null;g.tire=0}secHud();if(had&&text)toast(text)}
+function secClearAll(text){const had=SEC.w;SEC.w=0;SEC.hide=0;SEC.call=0;SEC.seen=false;SEC.last=null;for(const g of SEC.list){g.s='patrol';g.gx=undefined;g.path=null;g.tire=0}secHud();if(had&&text)toast(text)}
 sfx.whistle=()=>{tone(2100,.16,'square',.035,2350);tone(2100,.32,'square',.035,2350,.2)};
 
 /* ---------- each frame ---------- */
@@ -110,13 +113,14 @@ function securityTick(dt){if(!SEC.list.length)return;
   if(SEC.hudW)secHud();return}
  for(let i=0;i<SEC.w;i++){const g=SEC.list[i];if(g.s!=='chase'){g.s='chase';g.wait=.3}if(g.hidden)guardPlace(g,430,620)}
  const was=SEC.seen;SEC.seen=secWatching();
- if(SEC.seen){SEC.last={x:o.x,y:o.y};SEC.hide=secHideTime();if(!was)SEC.list.forEach(g=>{g.path=null;g.atLast=0})}
+ if(SEC.seen){SEC.call=0;SEC.last={x:o.x,y:o.y};SEC.hide=secHideTime();if(!was)SEC.list.forEach(g=>{g.path=null;g.atLast=0})}
+ else if(SEC.call>0&&!secHidden()){SEC.call-=dt;SEC.last={x:o.x,y:o.y};SEC.hide=secHideTime();for(const g of SEC.list)g.atLast=0}
  else{SEC.hide-=dt;if(SEC.hide<=0){secClearAll('You lost security. Sharp!');return}}
  secHud();
  if(mode==='play'&&!busy()&&!photoOn&&!secHidden()&&(!player.veh||Math.abs(player.veh.spd)<45))for(const g of SEC.list)if(!g.hidden&&g.wait<=0&&g.state!=='fallen'&&dist(g,o)<(player.veh?player.veh.len/2+16:24)){secCaught(g);break}}
 
 /* ---------- getting caught ---------- */
-function secCaught(g){const w=SEC.w,f=SEC_FINE[w];if(player.veh)player.veh.spd=0;player.vx=player.vy=0;held.run=false;
+function secCaught(g){calmAll();const w=SEC.w,f=SEC_FINE[w];if(player.veh)player.veh.spd=0;player.vx=player.vy=0;held.run=false;
  if(w>=SEC_MAX)return secPost(g,f,'They were tired of chasing you.');
  const nm=g.name.replace(' (Security)','');
  card('Caught by '+nm,'"'+pick(['So you think you can run from me?','Student, where is your ID card?','Ah, I have got you.'])+'" '+SEC.why,[
@@ -128,13 +132,13 @@ function secSettle(g,line){say(g,line,2.6);for(const q of SEC.list)q.wait=2.5}
 function secPost(g,f,why){sfx.lose();secClearAll();fade(()=>{const bill=Math.min(save.money,f),p=P.police;if(player.pose)standUp();Swim.leave();if(player.veh){player.veh.spd=0;player.veh=null}player.act=null;if(mis){toast('Mission dropped');endMis()}
   player.x=p.x+p.dx*26;player.y=p.y+p.dy*26;collide(player,8);player.a=cam3.yaw=Math.atan2(-p.dy,-p.dx)+.6;cx=player.x;cy=player.y;passTime(60);SEC.min=gameMin;if(bill>0)cash(-bill,null,'Security fine');addSt({rep:-3});guardPlace(SEC.list[0],650,850);npcTick(0,true);
   banner('Caught!',why+' One hour at the Legon Police Station'+(bill>0?' · fine '+fmtM(bill):''),1)})}
-function guardCard(g){const nm=g.name.replace(' (Security)','');card(nm,SEC.w?'"Stay where you are!"':'"Good day, student. No selling on campus, and drive gently. I am watching."',[
+function guardCard(g){const nm=g.name.replace(' (Security)','');card(nm,SEC.w?'"Stay where you are!"':'"Good day, student. No selling, no fighting, and drive gently. I am watching."',[
  {t:'Greet him politely',d:'+1 reputation, once a day',fn:()=>{if(st.flags.secHi===dayN())return say(g,'Yes, yes. Move along.',1.8);st.flags.secHi=dayN();addSt({rep:1});say(g,'Good. A respectful student.',2)}}],'#1e3a5f')}
 
 /* ---------- on the screen ---------- */
-function secHud(){const e=$('wanted');SEC.hudW=SEC.w;const key=SEC.w?SEC.w+(SEC.seen?'s':'h'+Math.ceil(SEC.hide)):'';if(key===SEC.hudK)return;SEC.hudK=key;
- e.classList.toggle('show',!!SEC.w);e.classList.toggle('hiding',!!SEC.w&&!SEC.seen);$('mini').classList.toggle('chased',!!SEC.w);document.body.classList.toggle('wantedOn',!!SEC.w);if(!SEC.w)return;
- $('wStars').innerHTML=[1,2,3].map(i=>'<span'+(i<=SEC.w?' class="on"':'')+'>★</span>').join('');$('wText').textContent=SEC.seen?'Security sees you':'Stay hidden: '+Math.ceil(SEC.hide)}
+function secHud(){const e=$('wanted');SEC.hudW=SEC.w;const key=SEC.w?SEC.w+(SEC.seen?'s':SEC.call>0?'c':'h'+Math.ceil(SEC.hide)):'';if(key===SEC.hudK)return;SEC.hudK=key;
+ e.classList.toggle('show',!!SEC.w);e.classList.toggle('hiding',!!SEC.w&&!SEC.seen&&SEC.call<=0);$('mini').classList.toggle('chased',!!SEC.w);document.body.classList.toggle('wantedOn',!!SEC.w);if(!SEC.w)return;
+ $('wStars').innerHTML=[1,2,3].map(i=>'<span'+(i<=SEC.w?' class="on"':'')+'>★</span>').join('');$('wText').textContent=SEC.seen?'Security sees you':SEC.call>0?'Security is coming':'Stay hidden: '+Math.ceil(SEC.hide)}
 // guards on the minimap, with the cone they can see
 function secMini(g,pt,o){const wd=secRange()*MS;for(const q of SEC.list){if(q.hidden||!SEC.w&&dist(q,o)>620)continue;const p=pt(q.x,q.y),ha=q.s==='patrol'?1.05:1.5;
   g.fillStyle=SEC.w?'rgba(239,68,68,.35)':'rgba(96,165,250,.38)';g.beginPath();g.moveTo(p.x,p.y);g.arc(p.x,p.y,wd,q.a-ha,q.a+ha);g.closePath();g.fill();

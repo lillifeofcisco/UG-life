@@ -74,6 +74,7 @@ function poseArms(dt){const A=fpArms.userData,a=player.act,ph=player.anim?player
  if(mode==='phone'){r=tgt(2.2,-4.6,-9,.95,.1);showHeld(A.held,'phone')}
  else showHeld(A.held,hold?hold.k:null);
  if(player.sw&&player.sw.m!=='wade'&&mode==='play')[r,l]=swimArms();
+ if(player.fist){const b=player.fist===2;r=tgt(b?2.4:4,b?-2.6:-4.6,b?-6.5:-7.5,b?1.1:.7,.2);l=tgt(b?-2.4:-4,b?-2.6:-4.6,b?-6.5:-7.5,b?1.1:.7,-.2)}
  if(a){const u=clamp(a.t/a.d,0,1),k=a.k;
   if(k==='eat'||k==='drink'){const c=(a.t%1.5)/1.5,up=k==='drink'?bump(u):Math.max(0,Math.sin(c*Math.PI));r=tgt(4-up*2.5,-6+up*3.6,-7+up*2.2,.4+up*.7,.15)}
   else if(k==='knock'){const kk=Math.max(0,Math.sin(a.t*16));r=tgt(2.2,-3.2,-10-kk*1.5,1.2,0)}
@@ -81,9 +82,10 @@ function poseArms(dt){const A=fpArms.userData,a=player.act,ph=player.anim?player
   else if(['pay','take','atm','cash','plug','pick'].includes(k)){const e=bump(u);r=tgt(3.6,-5.6+e*1.2,-8-e*3.5,.35+e*.25,.1)}
   else if(k==='read'){r=tgt(3,-5.4,-8.6,.9,.2);l=tgt(-3,-5.4,-8.6,.9,-.2)}
   else if(k==='bagoff'||k==='bagon'){l=tgt(-5,-6+bump(u)*2,-4,.2,-.2)}
+  else if(k==='punch'){const e=Math.min(1,Math.sin(Math.min(1,u*1.25)*Math.PI)*1.5),q=a.side>0?r=tgt(4-e*2.6,-4.6+e*1.6,-8-e*7,.35-e*.2,.1):l=tgt(-4+e*2.6,-4.6+e*1.6,-8-e*7,.35-e*.2,-.1);if(a.side>0)l=tgt(-4,-4.6,-7,.7,-.2);else r=tgt(4,-4.6,-7,.7,.2)}
   else if(k==='wave'){r=tgt(5,-1+Math.sin(a.t*10)*.6,-8,1.3,0)}}
  if(player.pose==='lie'){r.y-=3;l.y-=3}
- const k2=1-Math.exp(-dt*12);for(const[g,t]of[[A.R,r],[A.L,l]]){g.position.x+=(t.x-g.position.x)*k2;g.position.y+=(t.y-g.position.y)*k2;g.position.z+=(t.z-g.position.z)*k2;g.rotation.x+=(t.rx-g.rotation.x)*k2;g.rotation.y+=(t.ry-g.rotation.y)*k2}}
+ const k2=1-Math.exp(-dt*(a&&a.k==='punch'?28:12));for(const[g,t]of[[A.R,r],[A.L,l]]){g.position.x+=(t.x-g.position.x)*k2;g.position.y+=(t.y-g.position.y)*k2;g.position.z+=(t.z-g.position.z)*k2;g.rotation.x+=(t.rx-g.rotation.x)*k2;g.rotation.y+=(t.ry-g.rotation.y)*k2}}
 
 /* ---------- rooms inside buildings ---------- */
 const ROOMH={hall:92,mall:62,shop:50,lib:66};
@@ -239,6 +241,7 @@ function hud3D(){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);if(m
   for(const p of peds)if(!p.hidden&&!p.need&&(p.named||p.lect)&&dist(me,p)<220){const q=proj(p.x,40+landH(p.x,p.y),p.y);if(q)outl(p.name,q.x,q.y,12)}
   // students who want to buy data from you
   for(const p of buyers()){const d=dist(me,p);if(d>420)continue;const q=proj(p.x,landH(p.x,p.y)+45,p.y);if(q){ctx.globalAlpha=clamp(1.4-d/420,.45,1);buyerMark(q.x,q.y,p.want.gb);ctx.globalAlpha=1}}
+  for(const p of peds)if(!p.hidden&&(p.fight||p.guard&&p.fhp!==undefined&&p.fightT>tNow)&&dist(me,p)<300){const q=proj(p.x,landH(p.x,p.y)+40,p.y);if(q)foeBar(p,q.x,q.y)}
   if(!mis)for(const m of MIS)if(dist(me,m.at)<110){const q=proj(m.at.x,60+landH(m.at.x,m.at.y),m.at.y);if(q)outl(m.name+(done.has(m.id)?' (done)':''),q.x,q.y,16)}}
  else{const I=IN[player.ins.t];for(const q0 of I.people)if(q0.name&&dist(me,q0)<160){const q=proj(q0.x,(q0.z||0)+(q0.pose==='sit'?34:42),q0.y);if(q)outl(q0.name,q.x,q.y,12)}}
  let shown=0;for(const p of[...(player.ins?IN[player.ins.t].people:peds),...(player.ins?[]:veh)]){if(!p.bub||p===player.veh||shown>=3)continue;const d=dist(me,p);if(d>320)continue;const q=proj(p.x,(p.z||(player.ins?0:landH(p.x,p.y)))+(p.len?30:48),p.y);if(!q)continue;pill(p.bub.text,q.x,q.y,'rgba(255,255,255,.95)','#111');shown++}

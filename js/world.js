@@ -50,7 +50,7 @@ function update(dt){tNow+=dt;
  if(player.bub){player.bub.t-=dt;if(player.bub.t<=0)player.bub=null}
  for(const n of notes){if(n.t>0){n.t-=dt;if(n.t<=0)placeNote(n);continue}if(Math.hypot(n.x-o.x,n.y-o.y)<26){cash(2,null,'Found money on the ground');n.t=45;n.x=-999}}
  if(mis)misUpdate(dt);
- studentUpdate(dt);npcTick(dt);needTick(dt);callTick(dt);hustleTick(dt);securityTick(dt);
+ studentUpdate(dt);npcTick(dt);needTick(dt);callTick(dt);hustleTick(dt);fightTick(dt);securityTick(dt);
  for(const f of floats){f.t-=dt;f.y-=30*dt}while(floats.length&&floats[0].t<=0)floats.shift();
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.display='none'}
  if(banT>0){banT-=dt;if(banT<=0)$('banner').style.display='none'}}

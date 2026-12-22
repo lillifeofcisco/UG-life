@@ -65,7 +65,7 @@ const hillBy=(x,y,g)=>!onHill(x,y)||hillOpen(x,y)&&hillDist(x,y,g.x,g.y)<320;
 function relocate(p,g){for(let i=0;i<25;i++){const x=g.x+R(-110,110),y=g.y+R(-90,90);if(x>WX+20&&y>20&&x<W-20&&y<H-20&&free(x,y,8)&&!onRoad(x,y)&&hillBy(x,y,g)){p.x=x;p.y=y;p.tx=x;p.ty=y;return}}p.x=g.x;p.y=g.y;p.tx=g.x;p.ty=g.y}
 let rT=0;
 function npcTick(dt,force){rT-=dt;if(rT>0&&!force)return;rT=1.2;acqSync();
- for(const p of peds){if(p.guard||p.follow||p.hold)continue;
+ for(const p of peds){if(p.guard||p.follow||p.hold||p.fight)continue;
   // nobody is left standing where the hill's walls shut them in
   if(force&&!p.hidden&&!p.fixed&&onHill(p.x,p.y)&&hillSnap(p.x,p.y)<0)relocate(p,P[p.home]||P.market);
   const g=routine(p),key=g.k+(g.sleep?'*':'');const far=dist(p,player)>850;
@@ -92,9 +92,10 @@ function specialPed(p,dt){if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
 
 /* ---------- talking ---------- */
 function talkPed(){if(player.veh||mode!=='play')return null;let best=null,bd=46;for(const p of peds){if(p.hidden||p.state==='fallen')continue;const d=dist(p,player);if(d<bd){bd=d;best=p}}
- if(!best)return null;return{p:best,label:best.need?'Help '+(best.mem.met||best.named?best.name:'a student'):'Talk to '+(best.named||best.mem.met||best.lect?best.name:'a student')}}
+ if(!best)return null;return{p:best,label:best.fight?'Say sorry':best.need?'Help '+(best.mem.met||best.named?best.name:'a student'):'Talk to '+(best.named||best.mem.met||best.lect?best.name:'a student')}}
 function talkTo(p,chat){p.a=Math.atan2(player.y-p.y,player.x-p.x);
  if(p.guard)return guardCard(p);
+ if(p.fight)return sorryCard(p);
  if(p.need)return helpCard(p);
  if(!chat&&wantsData(p))return sellCard(p);
  if(VENDORS[p.named])return eatCard(VENDORS[p.named].home);
@@ -103,6 +104,7 @@ function talkTo(p,chat){p.a=Math.atan2(player.y-p.y,player.x-p.x);
  const today=dayN();if(p.mem.day===today&&p.mem.talks>=2){say(p,pick(['We just talked, chale.','I have to go now.','Later!']),1.6);return}
  if(p.mem.day!==today){p.mem.day=today;p.mem.talks=0}p.mem.talks++;
  const T=TRAITS[p.trait];let line;
+ if(p.mem.beat){p.mem.talks--;say(p,pick(['Stay away from me!','You again? I will call security!','I have nothing to say to you.']),2);if(p.rel>=30)p.mem.beat=0;else p.rel=cl(p.rel+3);return}
  if(p.mem.hit&&p.rel<30)line=pick(['You again! You nearly knocked me down the other time.','Hmm. I remember you. Drive carefully.']);
  else if(p.mem.helped)line=pick(['My guy! Thanks again for helping me.','My saviour! I owe you one.']);
  else if(!p.mem.met)line='I\'m '+p.name+'. '+T.intro;

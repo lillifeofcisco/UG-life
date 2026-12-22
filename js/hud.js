@@ -47,9 +47,9 @@ function hud(){const c=clockText();if(c!==lastClock){$('clock').textContent=c;la
  if(mode!=='play'){return}
  studentHud();let pr='';const it=player.veh?null:interactNow(),v=player.veh||player.ins?null:nearVeh(),m=player.ins?null:nearMission(),sl=m||player.ins?null:buyerNear(),spt=m||sl||player.ins?null:nearSpot(),tp=sl?{p:sl,label:'Sell data to '+(sl.mem.met?sl.name:'a student')}:m||spt||player.ins?null:talkPed();
  const useV=v&&(!it||dist(player,v)<40);
- if(touchUI){const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':sl?'SELL':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':player.sw?'FAST':'RUN';
+ if(touchUI){fightBtns();const b=$('bEnter');b.textContent=player.veh?'GET OUT':useV?'GET IN':it?it.b:'USE';b.style.visibility=(player.veh||v||it)?'visible':'hidden';$('bAct').style.visibility=m||spt||tp?'visible':'hidden';$('bAct').textContent=m?'START':sl?'SELL':spt?'USE':'TALK';$('bRun').textContent=player.veh?'BRAKE':player.sw?'FAST':'RUN';
   if(m)pr='Tap START: '+m.name;else if(spt)pr='Tap USE: '+spt.label;else if(tp)pr='Tap '+(sl?'SELL':'TALK')+': '+tp.label;else if(useV)pr='Tap GET IN for the '+vehName(v);else if(it&&!it.quiet)pr='Tap '+it.b+': '+it.l}
- else{const a=[];if(useV)a.push('E: get in the '+vehName(v));else if(it&&!it.quiet)a.push('E: '+it.l);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);pr=a.join('  ·  ')}
+ else{const a=[];if(useV)a.push('E: get in the '+vehName(v));else if(it&&!it.quiet)a.push('E: '+it.l);if(player.veh)a.push('E: get out');if(m)a.push('F: start '+m.name);else if(spt)a.push('F: '+spt.label);else if(tp)a.push('F: '+tp.label);if(FT.on)a.push('R: punch · hold C: block');else if(tp&&canFight())a.push('R: punch');pr=a.join('  ·  ')}
  if(player.act&&player.act.lbl)pr=player.act.lbl;
  const sb=$('staBar');if(sb){const mx=staminaMax(),r=clamp(st.sta/mx,0,1),show=!player.veh&&r<.99;sb.style.display=show?'block':'none';if(show){$('staFill').style.width=Math.round(r*100)+'%';$('staFill').style.background=r<.25?'#ef4444':'#facc15'}}
  if(pr!==lastPrompt){$('prompt').textContent=pr;$('prompt').style.display=pr?'block':'none';lastPrompt=pr}
