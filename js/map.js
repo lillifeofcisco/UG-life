@@ -37,6 +37,8 @@ const ROADS=[
  {n:'Great Hall Drive',k:'st',quiet:1,p:[ring[13],hillPt(-900,-262),hillPt(-1300,-262)]},
  // Volta Road carries on past Ebenezer Laing Road and bends in front of the New N Block
  {n:'N Block Road',k:'st',p:[[530,285],[530,214],[552,188],[722,180]]},
+ // to the gate of the UGBS Graduate Campus and on to the edge of the map. Quiet: no through traffic
+ {n:'IPS Road',k:'st',quiet:1,p:[[1309.7,-236],[1560,-236]]},
  // south to the Diaspora halls, then west along their front
  {n:'Jubilee Drive',k:'st',p:[[810,1330],[838,1432]]},
  {n:'Jubilee Link',k:'st',p:[[838,1432],[616,1432],[380,1432]]},
@@ -68,6 +70,9 @@ const BD=[
  ['econ','Department of Economics','Economics',601.5,526,19,48,'#e0a458','dept',38],
  ['ugcs','UG Computing Systems','UGCS',792,500,44,30,'#9fb8c8','dept',35],
  ['nblock','New N Block','New N Block',617,150,70,34,'#c9b28f','dept',50],
+ // the Business School: the older block west of the Balme quadrangle, and the graduate campus over the N4
+ ['ugbs','University of Ghana Business School','UG Business School',565,331,47,70,'#dfe3ea','dept',50],
+ ['ugbsgrad','UGBS Graduate Campus','UGBS Graduate Campus',1380,-144,110,160,'#e8e6e2','dept',70],
  ['psych','Department of Psychology','Psychology',690,226,40,22,'#a3c4a8','dept',35],
  ['polsci','Department of Political Science','Political Science',715,253,44,16,'#c8a2c8','dept',35],
  ['isser','ISSER','ISSER',877,205,50,30,'#b7a48a','dept',40],
@@ -166,9 +171,9 @@ function surfaceTrim(x,y){
  return 0
 }
 
-// doors: P is where you stand in front of each building's entrance, dx,dy points away from the wall
+// doors: P is where you stand in front of each building's entrance (m.stand is how far back from the front of the plot it is), dx,dy points away from the wall
 const P={};
-B.forEach(b=>{const m=blueprint(b),f=m.frame,q=f.at(m.ex,16);P[b.k]={x:q[0],y:q[1],n:b.n,dx:f.dx,dy:f.dy}});
+B.forEach(b=>{const m=blueprint(b),f=m.frame,q=f.at(m.ex,(m.stand||0)+16);P[b.k]={x:q[0],y:q[1],n:b.n,dx:f.dx,dy:f.dy}});
 P.market={...mp(758,1225),n:'Night Market'};
 P.stadium={...mp(1185,1425),n:'Legon Sports Stadium'};
 P.gate={...mp(1150,573),n:'Main Gate'};
@@ -202,6 +207,7 @@ const trees=[];
 for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+52,y=GATE.z+s*o;if(!onRoad(x,y,14))trees.push({cx:x,cy:y,r:10,s:18,palm:true,h:.55+(o>GATE.half+40?.2:0)})}
 for(const t of HTREES)trees.push({cx:t.x,cy:t.y,r:t.palm?5:8,s:t.s,palm:!!t.palm,h:t.h,hill:1,own:t.own});
 for(const[x,z,s,h,palm]of BGROUND.trees){const q=BGROUND.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:!!palm,h,tall:palm?0:16})}
+for(const b of B){const m=blueprint(b);for(const[x,z,s,h]of m.trees||[]){const q=m.frame.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:false,h,tall:0})}}
 {const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60},...HZ.map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0,h:z.y1-z.y0}))];
  for(let i=0;i<40000&&trees.length<1500+HTREES.length;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;

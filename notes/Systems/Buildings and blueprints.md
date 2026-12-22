@@ -13,8 +13,8 @@ Every building is drawn once, as a blueprint in `js/blueprints.js`. The 3D view,
 ## Drawn from cisco's video
 [[Commonwealth Hall]] was drawn again on Dec 21 from stills of a drone video, together with the [[University Registry]] and [[Great Hall]] behind it. A video like that shows how the parts of a place fit together, which photos of one front don't. They stand on [[Legon Hill]], where a drawing can put each block at its own height.
 
-## Drawn from photos (20)
-[[Great Hall]] · [[Commonwealth Hall]] · [[Volta Hall]] · [[Balme Library]] · [[Department of Economics]] · [[New N Block]] · [[School of Law]] · [[Department of Geography]] · [[JQB (Jones-Quartey Building)]] · [[Pent Hostel]] · [[African Union Hall]] · [[Evandy Hostel]] · [[Bani Hostel]] · [[Legon Hall]] · [[Akuafo Hall]] · [[Dr Hilla Limann Hall]] · [[Alexander Kwapong Hall]] · [[Elizabeth Frances Sey Hall]] · [[Jean Nelson Aka Hall]] · [[Institute of African Studies]]
+## Drawn from photos (22)
+[[Great Hall]] · [[Commonwealth Hall]] · [[Volta Hall]] · [[Balme Library]] · [[Department of Economics]] · [[New N Block]] · [[University of Ghana Business School]] · [[UGBS Graduate Campus]] · [[School of Law]] · [[Department of Geography]] · [[JQB (Jones-Quartey Building)]] · [[Pent Hostel]] · [[African Union Hall]] · [[Evandy Hostel]] · [[Bani Hostel]] · [[Legon Hall]] · [[Akuafo Hall]] · [[Dr Hilla Limann Hall]] · [[Alexander Kwapong Hall]] · [[Elizabeth Frances Sey Hall]] · [[Jean Nelson Aka Hall]] · [[Institute of African Studies]]
 
 ## Outline from maps, front is a guess (21)
 [[University Registry]] · [[School of Pharmacy]] · [[School of Nursing and Midwifery]] · [[CEDI Conference Hall]] · [[University of Ghana Bookshop]] · [[UG Computing Systems]] · [[Department of Psychology]] · [[Department of Political Science]] · [[ISSER]] · [[Department of Computer Science]] · [[Department of Mathematics]] · [[Department of Statistics]] · [[Legon Centre for International Affairs]] · [[Empire Hostel]] · [[Mensah Sarbah Hall]] · [[Vikings Hostel]] · [[University Basic School]] · [[Ecobank Legon]] · [[Jubilee Hall]] · [[International Students Hostel]] · [[Bush Canteen]]

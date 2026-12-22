@@ -83,7 +83,7 @@ const EAT={
 spot('market','eat','Eat at the Night Market',P.market,{r:95});
 spot('bush','eat','Eat at Bush Canteen',P.bush);
 HALLS.forEach(k=>spot(k,'sleep',k==='commonwealth'?'Sleep in your room':'Rest at '+BK[k].s,P[k]));
-['balme','nblock','econ','stats','jqb','maths'].forEach(k=>spot(k,'study',(k==='balme'?'Study at ':'Study at ')+BK[k].s,P[k],{exam:['jqb','nblock'].includes(k)}));
+['balme','nblock','ugbs','ugbsgrad','econ','stats','jqb','maths'].forEach(k=>spot(k,'study',(k==='balme'?'Study at ':'Study at ')+BK[k].s,P[k],{exam:['jqb','nblock'].includes(k)}));
 spot('greatHall','exam','Write an exam at the Great Hall',P.greatHall);
 spot('stadium','gym','Exercise at the stadium',P.stadium,{r:110});
 spot('oval','gym','Exercise at the Athletic Oval',P.oval,{r:100});

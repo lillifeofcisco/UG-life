@@ -10,7 +10,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 [[African Union Hall]] · [[Akuafo Hall]] · [[Alexander Kwapong Hall]] · [[Bani Hostel]] · [[Commonwealth Hall]] · [[Dr Hilla Limann Hall]] · [[Elizabeth Frances Sey Hall]] · [[Empire Hostel]] · [[Evandy Hostel]] · [[International Students Hostel]] · [[Jean Nelson Aka Hall]] · [[Jubilee Hall]] · [[Legon Hall]] · [[Mensah Sarbah Hall]] · [[Pent Hostel]] · [[Vikings Hostel]] · [[Volta Hall]]
 
 ## Places: Academic
-[[Balme Library]] · [[CEDI Conference Hall]] · [[College of Humanities]] · [[Department of Computer Science]] · [[Department of Economics]] · [[Department of Geography]] · [[Department of Home Science]] · [[Department of Mathematics]] · [[Department of Political Science]] · [[Department of Psychology]] · [[Department of Statistics]] · [[Faculty of Agriculture]] · [[Great Hall]] · [[ISSER]] · [[Institute of African Studies]] · [[JQB (Jones-Quartey Building)]] · [[Language Centre]] · [[Legon Centre for International Affairs]] · [[New N Block]] · [[School of Law]] · [[School of Nursing and Midwifery]] · [[School of Pharmacy]] · [[UG Computing Systems]] · [[University Guest Centre]] · [[University Registry]] · [[University of Ghana Bookshop]]
+[[Balme Library]] · [[CEDI Conference Hall]] · [[College of Humanities]] · [[Department of Computer Science]] · [[Department of Economics]] · [[Department of Geography]] · [[Department of Home Science]] · [[Department of Mathematics]] · [[Department of Political Science]] · [[Department of Psychology]] · [[Department of Statistics]] · [[Faculty of Agriculture]] · [[Great Hall]] · [[ISSER]] · [[Institute of African Studies]] · [[JQB (Jones-Quartey Building)]] · [[Language Centre]] · [[Legon Centre for International Affairs]] · [[New N Block]] · [[School of Law]] · [[School of Nursing and Midwifery]] · [[School of Pharmacy]] · [[UG Computing Systems]] · [[UGBS Graduate Campus]] · [[University Guest Centre]] · [[University Registry]] · [[University of Ghana Business School]] · [[University of Ghana Bookshop]]
 
 ## Places: Food, sport and services
 [[Athletic Oval]] · [[Basketball court]] · [[Bush Canteen]] · [[Ecobank Legon]] · [[Fuel station]] · [[Legon City Mall]] · [[Legon Mosque]] · [[Legon Police Station]] · [[Legon Sports Stadium]] · [[Main Gate]] · [[Night Market]] · [[Rugby Stadium]] · [[Students Medical Examination Centre]] · [[Swimming pool]] · [[Tennis Club]] · [[University Basic School]] · [[University Hospital]]
@@ -46,6 +46,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-21 Commonwealth Hall rebuilt on a real hill]]
 - [[2026-12-21 Balme Library from your video]]
 - [[2026-12-21 Balme Library placed like the real one]]
+- [[2026-12-22 UG Business School]]
 
 ## Next
 [[Ideas]]

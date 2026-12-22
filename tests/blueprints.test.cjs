@@ -31,7 +31,7 @@ ok('nothing stands on a road or inside another building',()=>{
  assert.deepEqual(bad,[]);
 });
 ok('every front door has clear ground, and walls stop you beside it',()=>{
- const bad=g.val(`(()=>{const o=[];for(const b of B){const m=blueprint(b),p=P[b.k],d=m.frame.at(m.ex,0);
+ const bad=g.val(`(()=>{const o=[];for(const b of B){const m=blueprint(b),p=P[b.k],d=m.frame.at(m.ex,m.stand||0);
   if(!free(p.x,p.y,8))o.push(b.k+' door is blocked');if(Math.hypot(p.x-d[0],p.y-d[1])>50)o.push(b.k+' door point is '+Math.round(Math.hypot(p.x-d[0],p.y-d[1]))+' from its door');
   if(DOORS[b.k]){const q=DOORS[b.k];const w=m.frame.at(m.ex,m.doorIn||0);if(Math.hypot(q.x-w[0],q.y-w[1])>2)o.push(b.k+' swinging door is not in the doorway')}
   if(!m.solid){const c=m.frame.at(0,-m.frame.D/2);if(free(c[0],c[1],4))o.push('you can walk through '+b.k)}}return o})()`);
@@ -67,6 +67,19 @@ ok('the Diaspora halls work like the other halls, and the New N Block has its na
   assert.ok(g.run(`PLACES.includes('${k}')`),k+' is in the phone');assert.ok(g.run(`!!DOORS['${k}']`),k+' has a door that opens')}
  assert.equal(g.run('BK.nblock.s'),'New N Block');assert.ok(g.run(`PLACES.includes('nblock')`),'it is in the phone');
  assert.ok(g.run(`SPOTS.some(s=>s.k==='nblock'&&s.kind==='study'&&s.x===P.nblock.x&&s.y===P.nblock.y)`),'you can study and sit exams at its door');
+});
+ok('the Business School: the older block by the Balme quadrangle, the graduate campus over the N4',()=>{
+ const r=g.val(`['ugbs','ugbsgrad','balme'].map(k=>({x:BK[k].x,y:BK[k].y,w:BK[k].w,h:BK[k].h,top:blueprint(BK[k]).top}))`),[u,q,b]=r,f=g.val('FOUNT');
+ assert.ok(u.x+u.w<f.x&&u.y<f.y&&u.y+u.h>f.y&&u.y+u.h<b.y,'west of the fountain, on the library side of the road');
+ assert.ok(q.x>g.run('mx(1307)')&&q.y+q.h<g.run('my(0)'),'east of the N4, to the north');assert.ok(q.top>u.top,'the graduate building is the taller one');
+ for(const k of['ugbs','ugbsgrad']){assert.ok(g.run(`PLACES.includes('${k}')`),k+' is in the phone');assert.ok(g.run(`SPOTS.some(s=>s.k==='${k}'&&s.kind==='study')`),'you can study at '+k)}
+});
+ok('you and a car can go in by the UGBS gate, but not through the wall or the building',()=>{
+ const at=(x,z,r)=>g.run(`(()=>{const c=blueprint(BK.ugbsgrad).frame.at(${x},${z});return free(c[0],c[1],${r})})()`);
+ for(let z=20;z>=-320;z-=5)assert.ok(at(-90,z,16),'the drive is clear at '+z);
+ assert.equal(at(100,-12,4),false,'the front wall is solid');assert.equal(at(218,-200,4),false,'so is the side wall');
+ for(const[x,z]of[[0,-460],[160,-420],[-160,-420],[0,-560]])assert.equal(at(x,z,4),false,'the building is solid at '+x+','+z);
+ assert.ok(g.run(`(()=>{const c=blueprint(BK.ugbsgrad).frame.at(0,-622);return __walk(c[0],c[1])})()`),'you can walk round the back');
 });
 ok('an old save still loads on the bigger map',()=>{
  const o=loadGame({save:{money:321,done:[],st:{min:600}}});assert.equal(o.run('save.money'),321);

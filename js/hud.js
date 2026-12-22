@@ -21,13 +21,13 @@ function drawMini(){const S2=mini.width/dpr,h=S2/2,o=player.ins?{x:player.ins.do
  const tg=guideT();if(tg){const p=pt(tg.x,tg.y);mDot(mctx,p.x,p.y,6.5,guideCol(),1)}
  drawArrow(mctx,h,h,headA(),7)}
 const bigC=$('bigC'),bctx=bigC.getContext('2d');
-const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
+const MAPLBL=['commonwealth','greatHall','registry','volta','balme','jqb','legon','akuafo','sarbah','jubilee','ish','nblock','ugbs','ugbsgrad','stats','law','econ','pent','evandy','bani','au','mall','hospital','police','bush','ias','basic','mosque'];
 const DIASPORA=['aka','sey','kwapong','limann'];
 function toggleMap(){bigOpen=!bigOpen;$('bigmap').classList.toggle('show',bigOpen);$('mapX').style.display=bigOpen?'block':'none';if(bigOpen)drawBig()}
 function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);const w=mapC.width*s,h=mapC.height*s;bigC.width=w*dpr;bigC.height=h*dpr;bigC.style.width=w+'px';bigC.style.height=h+'px';
  const g=bctx;g.setTransform(dpr,0,0,dpr,0,0);g.imageSmoothingEnabled=true;g.drawImage(mapC,0,0,w,h);const k=MS*s;
  g.font=`900 ${clamp(9*s/1.2,8,13)}px Nunito,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
- const lb=(t,x,y)=>{g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)};
+ const lb=(t,x,y)=>{const e=g.measureText(t).width/2+4;x=clamp(x,e,w-e);/* names near the edge stay on the map */g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.strokeText(t,x,y);g.fillStyle='#fff';g.fillText(t,x,y)};
  for(const key of MAPLBL){const b=BK[key];lb(b.s,(b.x+b.w/2-WX)*k,(b.y+b.h/2)*k)}
  // the Diaspora halls stand close together, so their short names take turns high and low
  DIASPORA.forEach((key,i)=>{const b=BK[key];lb(b.s.replace(' Hall',''),(b.x+b.w/2-WX)*k,(b.y+b.h*(i%2?.8:.2))*k)});{const a=BK[DIASPORA[0]],b=BK[DIASPORA[3]];lb('Diaspora Halls',((a.x+b.x+b.w)/2-WX)*k,(b.y+b.h)*k+9)}

@@ -10,6 +10,8 @@ The ring road (Legon Hill) is now an oval round [[Commonwealth Hall]] and the [[
 
 Walking from [[Commonwealth Hall]] to [[JQB (Jones-Quartey Building)]] takes about a minute of real time, because the hall now stands at the top of the hill. From the foot of the hill it is about half a minute. Since Dec 19 a paved walkway with zebra crossings runs between them: see [[Campus walkway]].
 
+Since Dec 22 IPS Road runs east from the N4 to the gate of the [[UGBS Graduate Campus]]. Traffic doesn't use it, but you can drive it.
+
 Roads now have a darker, flatter asphalt look, so they don't shine too brightly.
 
 ## Related

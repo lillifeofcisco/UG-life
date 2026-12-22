@@ -16,7 +16,7 @@ const TRAITS={
  sporty:{d:'Sporty',hi:['Training at the stadium later?','Inter-hall match on Saturday!','Did you run today?'],intro:'I play for my hall team. Come and watch on Saturday at the stadium.'}};
 const TKEYS=Object.keys(TRAITS);
 const PHALLS=['commonwealth','volta','legon','akuafo','sarbah','jubilee','ish','pent','au','evandy','bani','limann','kwapong','sey','aka'];
-const PDEPTS=['jqb','nblock','econ','stats','maths','compsci','law','psych','polsci','geog','humanities','ugcs','nursing','pharmacy'];
+const PDEPTS=['jqb','nblock','ugbs','econ','stats','maths','compsci','law','psych','polsci','geog','humanities','ugcs','nursing','pharmacy'];
 const PFOOD=['market','bush','market','bush','mall'];
 const pidx=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -126,7 +126,7 @@ let needT=60;
 function needTick(dt){needT-=dt;if(needT>0)return;needT=R(90,160);const t=tod()/60;if(t<8||t>21||mis||peds.some(p=>p.need))return;
  const c=peds.filter(p=>!p.hidden&&!p.named&&!p.lect&&dist(p,player)>200&&dist(p,player)<1600);if(!c.length)return;const p=pick(c);
  const r=Math.random();
- if(r<.4){const dk=pick(['econ','stats','law','compsci','psych','geog','jqb','nblock'].filter(k=>dist(P[k],p)>1000))||'jqb';p.need={type:'lost',dest:dk,cry:'Please, where is '+BK[dk].s+'?'}}
+ if(r<.4){const dk=pick(['econ','stats','law','compsci','psych','geog','jqb','nblock','ugbs'].filter(k=>dist(P[k],p)>1000))||'jqb';p.need={type:'lost',dest:dk,cry:'Please, where is '+BK[dk].s+'?'}}
  else if(r<.8){const [item,pl]=pick(FETCH);p.need={type:'fetch',item,pl,cry:'Ei, I left my '+item+'! Can you help?'}}
  else p.need={type:'cash',cry:'Please, I\'m short of trotro fare...'};
  p.hold=true;p.needT=gameMin+240;say(p,p.need.cry,2.5)}

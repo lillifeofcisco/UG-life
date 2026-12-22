@@ -36,6 +36,11 @@ const FACADES={
   g.fillStyle='#7d5236';g.fillRect(20,38,30,82);g.fillStyle='#5d7078';g.fillRect(66,42,42,36);glow(66,42,42,36);g.fillStyle='#fbf8f0';g.fillRect(0,0,128,12);g.fillRect(0,0,9,128);g.fillStyle='#fdfbf5';g.fillRect(0,84,128,3);g.fillRect(0,122,128,6);for(let x=14;x<128;x+=10)g.fillRect(x,86,3,38)},
  // JQB: a blank panel with a band of upright fins above it
  fins(g,glow){g.fillStyle='#e9e4d8';g.fillRect(4,72,120,50);g.fillStyle='rgba(0,0,0,.08)';g.fillRect(4,70,120,3);g.fillStyle='#39434a';g.fillRect(6,12,116,56);glow(6,12,116,56);g.fillStyle='#fbf8f0';for(let x=6;x<122;x+=13){g.fillRect(x,10,6,60);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x+6,12,3,56);g.fillStyle='#fbf8f0'}g.fillRect(0,6,128,6);g.fillRect(0,66,128,5)},
+ // UGBS graduate building: a wide dark window in a white panel, grey bands at the floors and grey piers
+ biz(g,glow,i){g.fillStyle='#a9adae';g.fillRect(0,110,128,18);if(i%2===0)g.fillRect(0,0,9,128);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(0,108,128,2);g.fillStyle='#5b5f61';g.fillRect(24,26,86,48);g.fillStyle='#262a2d';for(const x of[27,55,83])g.fillRect(x,29,24,42);
+  g.fillStyle='rgba(150,165,172,.28)';g.beginPath();g.moveTo(27,29);g.lineTo(70,29);g.lineTo(40,71);g.lineTo(27,71);g.fill();glow(27,29,80,42);g.fillStyle='rgba(0,0,0,.12)';g.fillRect(24,74,86,3)},
+ // its entrance front: bronze glass in a grid of small panes
+ bronze(g,glow,i){const s=g.createLinearGradient(0,0,128,128);s.addColorStop(0,'#5c5146');s.addColorStop(.5,'#3a332d');s.addColorStop(1,'#4c4339');g.fillStyle=s;g.fillRect(0,0,128,128);if(i%3===0){g.fillStyle='rgba(214,190,150,.18)';g.fillRect(4,66,120,40)}glow(6,8,116,112);g.fillStyle='#211d1a';for(const x of[0,30,62,94,124])g.fillRect(x,0,4,128);for(const y of[0,42,84,124])g.fillRect(0,y,128,4)},
  // glazed fronts
  glass(g,glow){const s=g.createLinearGradient(0,0,128,128);s.addColorStop(0,'#86adc0');s.addColorStop(.5,'#3f6478');s.addColorStop(1,'#2b4656');g.fillStyle=s;g.fillRect(0,0,128,128);g.fillStyle='rgba(255,255,255,.14)';g.beginPath();g.moveTo(14,0);g.lineTo(54,0);g.lineTo(16,128);g.lineTo(0,128);g.lineTo(0,46);g.fill();glow(6,8,116,112);g.fillStyle='#eef1f2';g.fillRect(0,0,5,128);g.fillRect(62,0,4,128);g.fillRect(0,0,128,5);g.fillRect(0,86,128,3)},
  // a shop front
@@ -73,7 +78,7 @@ function buildBuildings3D(){
     const f=new T.Mesh(new T.CylinderGeometry(e.r,e.r,.8,24),new T.MeshBasicMaterial({color:LIN('#fbf7ea')}));f.rotation.x=Math.PI/2;g.add(f);
     for(const[l,k,z]of[[e.r*.82,'m',.9],[e.r*.56,'h',.7]]){const pv=new T.Group();pv.position.z=z;const h=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:0x111111}));h.scale.set(.9,l,.5);h.position.y=l/2;pv.add(h);g.add(pv);clockHands.push({pv,k,ax:'z',sg:-1})}scene.add(g)}
    else if(e.t==='cross'){const g=new T.Group();for(const[x,y]of[[14,4],[4,14]]){const c=new T.Mesh(G3.box,new T.MeshBasicMaterial({color:LIN('#d63031')}));c.scale.set(x,y,4);g.add(c)}g.position.set(w[0],e.y+z0,w[1]);g.userData.spin=1;scene.add(g);V3a.push(g)}}
-  const s=textSprite(b.s,b.w>150?1:.8),q=m.frame.at(0,-Math.min(m.frame.D/2,14));s.position.set(q[0],z0+(m.labelY||m.top)+18,q[1]);scene.add(s);labelS.push(s)}
+  const s=textSprite(b.s,b.w>150?1:.8),q=m.frame.at(0,m.labelZ||-Math.min(m.frame.D/2,14));s.position.set(q[0],z0+(m.labelY||m.top)+18,q[1]);scene.add(s);labelS.push(s)}
  for(const f of BGROUND.m.F)add(f,BGROUND.fr); // the steps, car parks and garden in front of Balme
  for(const k in buf){const q=buf[k],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(q.u,2));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));
   const o=new T.Mesh(g,mats[k]);o.castShadow=o.receiveShadow=true;o.name='buildings-'+k;scene.add(o)}
