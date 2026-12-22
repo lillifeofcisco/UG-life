@@ -10,7 +10,7 @@ addEventListener('keydown',e=>{if(!e.key)return;const k=e.key.toLowerCase(),fb=f
  if(fb){if(k==='enter'||k===' ')return;if(mode==='play'&&k!=='tab'&&k!=='shift')fb.blur()}
  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(!keys[k])press(k);keys[k]=true});
 addEventListener('keyup',e=>{if(e.key)keys[e.key.toLowerCase()]=false});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.run=false});
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;held.run=held.block=false});
 function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();return}
  if(mode==='look'){if(k==='escape'||k==='enter')lookDone();return}
  if(mode==='actCard'){if(/^[1-9]$/.test(k))pickOpt(+k-1);else if(k==='escape')closeCard();return}
@@ -20,7 +20,7 @@ function press(k){audio();if(bigOpen){if(k==='m'||k==='escape')toggleMap();retur
  if(mode==='misCard'){if(k==='enter'||k==='f'){$('goB').click()}else if(k==='escape')$('noB').click();return}
  if(mode==='title'){if($('resetOv').classList.contains('show')){if(k==='escape')closeReset();return}if(k==='enter')$('playB').click();return}
  if(mode==='pause'){if(k==='escape'||k==='p')resume();return}
- if(k==='e')useE();else if(k===' '&&!player.veh)tryJump();else if(k==='b')bagCard();else if(k==='f'||k==='enter')tryStart();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='q')openPhone();else if(k==='escape'||k==='p')openPause()}
+ if(k==='e')useE();else if(k===' '&&!player.veh)tryJump();else if(k==='b')bagCard();else if(k==='f'||k==='enter')tryStart();else if(k==='r')punch();else if(k==='h')honk();else if(k==='m')toggleMap();else if(k==='v')toggleView();else if(k==='q')openPhone();else if(k==='escape'||k==='p')openPause()}
 // E (or the GET IN button): get in or out, or do whatever is in front of you
 function useE(){if(mode!=='play'||busy())return;if(player.veh)return enterExit();const a=interactNow(),nv=player.ins?null:nearVeh();if(a&&!(nv&&dist(nv,player)<40))return a.fn();if(player.pose)return standUp();enterExit()}
 const v3on=()=>v3==='ready';

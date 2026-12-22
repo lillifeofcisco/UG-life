@@ -31,7 +31,7 @@ NPCK.forEach((k,i)=>{
 {const pl=Object.values(P);for(let i=0;i<70;i++){let x,y,ok=false;for(let k=0;k<30&&!ok;k++){const p=pl[i%pl.length];x=p.x+R(-320,320);y=p.y+R(-260,260);ok=x>WX+20&&y>20&&x<W-20&&y<H-20&&free(x,y,9)&&!onRoad(x,y)}
  if(ok)peds.push({x,y,a:R(0,6.28),spd:R(38,62),c:pick(SHIRTS),sk:pick(SKINS),state:'idle',t:R(0,3),tx:x,ty:y,bub:null,step:R(0,6),cool:0,st:0,pant:pick(['#1f2a44','#2c3e50','#5d4037','#111'])})}}
 for(let i=0;i<22;i++){const n={x:0,y:0,t:0};placeNote(n);notes.push(n)}
-spawnPeople();npcTick(0,true);
+spawnPeople();spawnGuards();npcTick(0,true);
 
 // keep a body's skeleton moving: expression, then the pose for this frame
 function animate(o,dt,mood){if(!o.look){if(o===player)playerLook();else ensureLook(o)}const D=o._dims||(o._dims=dimsOf(o.look));o.expr=mood;animBody(o,dt);o.anim.hipY=D.hipY}
@@ -50,7 +50,7 @@ function update(dt){tNow+=dt;
  if(player.bub){player.bub.t-=dt;if(player.bub.t<=0)player.bub=null}
  for(const n of notes){if(n.t>0){n.t-=dt;if(n.t<=0)placeNote(n);continue}if(Math.hypot(n.x-o.x,n.y-o.y)<26){cash(2,null,'Found money on the ground');n.t=45;n.x=-999}}
  if(mis)misUpdate(dt);
- studentUpdate(dt);npcTick(dt);needTick(dt);callTick(dt);
+ studentUpdate(dt);npcTick(dt);needTick(dt);callTick(dt);hustleTick(dt);fightTick(dt);securityTick(dt);
  for(const f of floats){f.t-=dt;f.y-=30*dt}while(floats.length&&floats[0].t<=0)floats.shift();
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.display='none'}
  if(banT>0){banT-=dt;if(banT<=0)$('banner').style.display='none'}}

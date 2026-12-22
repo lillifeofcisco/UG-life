@@ -157,6 +157,8 @@ function render(){
  for(const v of veh)if(!v.npc&&v.pax&&v.kind!=='okada'&&vis(v.x,v.y,60)){ctx.fillStyle='rgba(0,0,0,.7)';rr(v.x-16,v.y-v.wid-20,32,16,8);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 11px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(v.pax+' pax',v.x,v.y-v.wid-12)}
  for(const p of peds)if(!p.hidden&&p.bub&&vis(p.x,p.y,80))drawBubble(p);
  for(const p of peds){if(p.hidden||!vis(p.x,p.y,40))continue;if(p.need){const b=Math.abs(Math.sin(tNow*5))*5;ctx.fillStyle='#facc15';ctx.beginPath();ctx.arc(p.x,p.y-30-b,10,0,7);ctx.fill();label('?',p.x,p.y-29-b,15)}else if((p.named||p.lect)&&dist(p,o)<260)label(p.name,p.x,p.y-24,12);else if(p.mem&&p.mem.met&&dist(p,o)<140)label(p.name,p.x,p.y-24,11)}
+ for(const p of peds)if(p.fight&&!p.hidden&&vis(p.x,p.y,40))foeBar(p,p.x,p.y-22);
+ for(const p of buyers())if(vis(p.x,p.y,40)&&!p.bub)buyerMark(p.x,p.y-30,p.want.gb);
  for(const v of veh)if(v.bub&&vis(v.x,v.y,80))drawBubble(v);
  if(player.bub)drawBubble(player.veh?{x:player.x,y:player.y,bub:player.bub}:player);
  if(!mis)for(const m of MIS)if(dist(o,m.at)<160)label(m.name+(done.has(m.id)?' (done)':''),m.at.x,m.at.y-36,14);

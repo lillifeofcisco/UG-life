@@ -16,6 +16,8 @@ Since Dec 19 the 3D library comes with the game, so 3D works offline. The flat m
 | E | Get in or out, or use what's in front of you |
 | Space | Jump (brake when driving) |
 | F or Enter | Start a mission or talk |
+| R | Punch (a mouse click also punches during a fight) |
+| Hold C | Block |
 | B | Bag |
 | H | Horn |
 | M | Full map |
@@ -26,7 +28,7 @@ Since Dec 19 the 3D library comes with the game, so 3D works offline. The flat m
 
 The bag label (what you carry, and phone charge) sits under the mission box. Click it to open the bag.
 
-On phones: a touch joystick, on-screen buttons, full screen and landscape.
+On phones: a touch joystick, on-screen buttons (PUNCH shows when somebody is close, BLOCK during a fight, see [[Fist fights]]), full screen and landscape.
 
 ## Related
 [[Characters]]

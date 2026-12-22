@@ -22,7 +22,7 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 [[8 o'clock lecture]] · [[Night market run]] · [[Pick up Esi]] · [[Trotro mate]] · [[Stats exam dash]] · [[SRC campaign posters]] · [[Esi's birthday surprise]] · [[Kojo's lost ID card]] · [[Favours and small jobs]]
 
 ## Systems
-[[Student stats]] · [[Lectures and timetable]] · [[Phone apps]] · [[Jobs and money]] · [[Food and vendors]] · [[Weekly events]] · [[Help requests]] · [[Vehicles]] · [[Cameras and controls]] · [[Characters]] · [[Physics and weather]] · [[Inside buildings]] · [[Walking and running]] · [[Swimming]] · [[Campus walkway]] · [[Title screen and pause menu]] · [[Roads]] · [[Real map positions]] · [[Legon Hill]] · [[Buildings and blueprints]]
+[[Student stats]] · [[Lectures and timetable]] · [[Phone apps]] · [[Jobs and money]] · [[Data hustle]] · [[Campus security]] · [[Fist fights]] · [[Food and vendors]] · [[Weekly events]] · [[Help requests]] · [[Vehicles]] · [[Cameras and controls]] · [[Characters]] · [[Physics and weather]] · [[Inside buildings]] · [[Walking and running]] · [[Swimming]] · [[Campus walkway]] · [[Title screen and pause menu]] · [[Roads]] · [[Real map positions]] · [[Legon Hill]] · [[Buildings and blueprints]]
 
 ## Devlog
 - [[2026-12-15 v1 First playable]]
@@ -49,6 +49,8 @@ Design notebook for **Legon Life**, the UG Legon campus game.
 - [[2026-12-22 UG Business School]]
 - [[2026-12-22 Every building in its real place]]
 - [[2026-12-22 Six small fixes]]
+- [[2026-12-22 Data hustle and wanted stars]]
+- [[2026-12-22 Fist fights]]
 
 ## Next
 [[Ideas]]

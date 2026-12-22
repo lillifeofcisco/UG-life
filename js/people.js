@@ -32,13 +32,13 @@ function footUpdate(dt){const k=kb();let dx=0,dy=0,mag=0;
  pushOffVeh(player,8);const hb=player.ins?inCollide(player,8):collide(player,8);if(hb){const sp=Math.hypot(player.vx,player.vy);if(sp>200&&!player.bonkT){player.bonkT=.8;shake=4;sfx.bump();player.hurtT=.6;say(player,'Ouch!',1);player.vx*=-.25;player.vy*=-.25}}
  if(player.bonkT)player.bonkT=Math.max(0,player.bonkT-dt)}
 
-function pedUpdate(p,dt){if(p.hidden)return;if(specialPed(p,dt)){p.cool-=dt;return}p.cool-=dt;if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
+function pedUpdate(p,dt){if(p.hidden)return;if(p.guard)return guardUpdate(p,dt);if(p.fight&&p.state!=='fallen')return fightPed(p,dt);if(specialPed(p,dt)){p.cool-=dt;return}p.cool-=dt;if(p.bub){p.bub.t-=dt;if(p.bub.t<=0)p.bub=null}
  if(p.state==='fallen'){p.t-=dt;if(p.t<=0){p.state='idle';p.t=1}return}
  if(pedSit(p,dt))return;
  if(p.act&&p.act.d<1e8){p.act.t+=dt;if(p.act.t>=p.act.d)p.act=null}
  const pv=player.veh;
  if(pv&&Math.abs(pv.spd)>55){const dx=p.x-pv.x,dy=p.y-pv.y,d=Math.hypot(dx,dy);
-  if(d<pv.len*.42+7){if(p.cool<=0){p.state='fallen';p.t=2.2;say(p,pick(['Ah! My jollof!','Ei! My phone!','Ow, chale!','My slides!']),2);cash(-5,'You paid '+fmtM(5)+' to say sorry'+(p.name&&p.mem&&p.mem.met?' to '+p.name:''),'Sorry money');if(p.mem){p.mem.hit=(p.mem.hit||0)+1;p.rel=Math.max(0,(p.rel||30)-15)}addSt({rep:-4,hp:0});p.cool=5;shake=5}else{p.x+=dx/d*12;p.y+=dy/d*12}return}
+  if(d<pv.len*.42+7){if(p.cool<=0){p.state='fallen';p.t=2.2;say(p,pick(['Ah! My jollof!','Ei! My phone!','Ow, chale!','My slides!']),2);cash(-5,'You paid '+fmtM(5)+' to say sorry'+(p.name&&p.mem&&p.mem.met?' to '+p.name:''),'Sorry money');if(p.mem){p.mem.hit=(p.mem.hit||0)+1;p.rel=Math.max(0,(p.rel||30)-15)}addSt({rep:-4,hp:0});p.cool=5;shake=5;offence(1,'You knocked somebody down.')}else{p.x+=dx/d*12;p.y+=dy/d*12}return}
   const s=Math.sign(pv.spd),ca=Math.cos(pv.a)*s,sa=Math.sin(pv.a)*s,f=dx*ca+dy*sa,l=-dx*sa+dy*ca;
   if(f>0&&f<150&&Math.abs(l)<42&&p.state!=='flee'){p.state='flee';p.t=.7;const sd=l>=0?1:-1;p.fx=-sa*sd;p.fy=ca*sd;if(p.cool<=0&&Math.random()<.6){say(p,pick(DODGE),1.4);p.cool=2.5}}}
  if(p.state==='flee'){p.t-=dt;p.x+=p.fx*170*dt;p.y+=p.fy*170*dt;p.a=Math.atan2(p.fy,p.fx);p.step+=dt*16;collide(p,7);if(p.t<=0){p.state='idle';p.t=R(.4,1.4)}return}

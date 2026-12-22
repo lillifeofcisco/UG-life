@@ -2,7 +2,7 @@
 
 Open `index.html` in a desktop browser, or use the single-file build. Choose Free roam, First person or Top view. Walk around campus, visit student spaces and take on missions. The local copy of Three.js r128 makes the game playable offline; if WebGL cannot initialise, the game switches to its overhead canvas map.
 
-Use WASD, arrow keys or the on-screen joystick to move; drag to look around. Press E to interact, F to start missions or talk, B for the bag, Shift to run, Space to jump or brake (at the pool: E dives in, Space goes under and back up, E changes stroke or climbs out), V to change camera, M for the full map, Q for the phone and P to pause.
+Use WASD, arrow keys or the on-screen joystick to move; drag to look around. Press E to interact, F to start missions or talk, R to punch and C to block (students fight back and security comes), B for the bag, Shift to run, Space to jump or brake (at the pool: E dives in, Space goes under and back up, E changes stroke or climbs out), V to change camera, M for the full map, Q for the phone and P to pause.
 
 ## New and updated systems
 
@@ -17,6 +17,8 @@ Run `node tools/make-single-file.js` (or `npm run build`) from the extracted fol
 Run `npm test` (or `node tests/run.cjs`) to run every test in `tests/`. Nothing needs installing beyond Node 18 or newer. `npm run test:quick` skips the 60-second campus traffic simulation, and `node tests/run.cjs student phone` runs only the files whose names contain those words. Each file also runs on its own, for example `node tests/phone.test.cjs`.
 
 - Game logic: `student.test.cjs` (stats, saves, lectures, exams), `phone.test.cjs` (phone apps, rides, feed, calls, jobs), `interact.test.cjs` (doors, stairs, seats, bag, food, tills, ATM, charging) and `actions.test.cjs` (vehicles and missions). They load the real game files into Node through `tests/lib/game-vm.cjs`, which stands in for the page, so no browser is needed.
+- Fights: `fight.test.cjs` checks punching, blocking, who fights back or runs, losing, hitting guards and that a fight always starts a chase.
+- Hustle and security: `hustle.test.cjs` checks sales, credit, orders and upgrades, what guards can see, the stars, hiding and getting caught.
 - Traffic: `traffic.test.cjs` for isolated checks and `campus.test.cjs` for a campus-wide simulation (three seeds, 60 seconds each; it fails if any driver is stuck for 20 seconds).
 - Walking and IK: `standing-ik.cjs`, `terrain-ik.cjs`, `walking-ik.cjs`, `stair-ik.cjs`, `running-ik.cjs`, `relaxed-walk.cjs` and `grounding.test.cjs`.
 - Bug fixes and polish: `phase1-bugs.test.cjs` (Phase 1 regressions) and `phase4-visuals.test.cjs` (clocks, kiosk phone, pause menu, puddles).
@@ -54,7 +56,10 @@ New test files are picked up automatically: put a `.cjs` file in `tests/` (share
 | `js/actions.js` | Getting in and out, the horn, running missions, pause and title screens |
 | `js/student.js` | Health, hunger, energy, academic performance, MoMo, GPA, reputation and level; eating, sleeping, studying, exams, lectures and exercise |
 | `js/npc.js` | People with names, personalities, routines and memories; friends who call; vendors who haggle; lecturers; help requests and unlockable missions |
-| `js/phone.js` | The smartphone and its nine apps |
+| `js/phone.js` | The smartphone and its ten apps |
+| `js/hustle.js` | Selling mobile data: stock, buyers, prices, credit, phone orders, hall loyalty and the Hustle app |
+| `js/security.js` | Campus security: the wanted stars, what guards can see, how they chase you, hiding and getting caught |
+| `js/fight.js` | Fist fights: punching, blocking, students who fight back or run, and losing |
 | `js/interact.js` | Things you do with your hands that take a moment: doors and going inside, stairs, benches and chairs, shops and tills, eating and drinking, the ATM, your bag, charging your phone, knocking on friends' doors, and the rooms inside the halls, the mall, the bookshop and Balme |
 | `js/pool.js` | The swimming pool's rules: the moving water, wading, diving, swimming, holding your breath and climbing out, and every stroke as body movements |
 | `js/world.js` | Spawning traffic and people, and the per-frame update |

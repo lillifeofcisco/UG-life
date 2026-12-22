@@ -9,6 +9,8 @@ tags: [system]
 - **Bank card:** use the ATM at [[Ecobank Legon]] or inside [[Legon City Mall]].
 - **Mission rewards:** see the mission notes.
 
+- **Data hustle:** no daily limit, see [[Data hustle]].
+
 ## Jobs (one of each a day)
 - Typing assistant at [[UG Computing Systems]]: 1 hour, GH₵20.
 - Statistics tutor at [[Balme Library]]: 2 hours, GH₵60. Needs GPA 3.00 and academic 60%.

@@ -27,6 +27,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #btns button.on{background:rgba(252,209,22,.9);color:#111;border-color:#fff}
 #bEnter{background:rgba(0,107,63,.85)!important}
 #bAct{background:rgba(206,17,38,.9)!important;visibility:hidden}
+#bHit,#bBlock{visibility:hidden}#bHit{background:rgba(194,65,12,.9)!important}#bBlock{background:rgba(30,58,138,.9)!important}
+#bBlock.on{background:rgba(252,209,22,.9)!important}
 #joy{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.45);display:none;z-index:6;pointer-events:none}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 3px 10px rgba(0,0,0,.35)}
 #joyHint{position:fixed;left:calc(env(safe-area-inset-left) + 30px);bottom:calc(env(safe-area-inset-bottom) + 30px);width:110px;height:110px;border-radius:50%;border:3px dashed rgba(255,255,255,.4);display:none;z-index:4;pointer-events:none;font-size:12px;font-weight:800;text-align:center;align-items:center;justify-content:center;padding:14px;text-shadow:0 1px 3px #000}
@@ -265,3 +267,21 @@ body.photo #staBar,body.photo #holdP{visibility:hidden}
  .welcome p{font-size:12px;margin:6px 0 8px}
  .choices{margin:11px 0 5px}.choices button{padding:8px 1px;font-size:11px}.eyebrow{font-size:9px}
 }
+
+/* wanted stars, under the minimap */
+#wanted{position:fixed;top:calc(env(safe-area-inset-top) + 152px);right:calc(env(safe-area-inset-right) + 10px);min-width:136px;display:none;flex-direction:column;align-items:center;z-index:5;pointer-events:none;background:var(--panel);border-radius:14px;padding:3px 10px 6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#wanted.show{display:flex}
+#wStars{display:flex;gap:4px;font-size:30px;line-height:1}
+#wStars span{color:rgba(255,255,255,.22)}
+#wStars .on{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.6)}
+#wText{font-size:12px;font-weight:900;color:#fca5a5}
+#wanted.hiding .on{animation:wBlink .7s steps(2,jump-none) infinite}
+#wanted.hiding #wText{color:#fcd116}
+@keyframes wBlink{to{opacity:.25}}
+#mini.chased{border-color:#ef4444;animation:wEdge .9s steps(2,jump-none) infinite}
+@keyframes wEdge{to{border-color:#3b82f6}}
+body.wantedOn #mapHint{display:none!important}
+body.photo #wanted{visibility:hidden}
+@media(max-width:520px){#wanted{top:calc(env(safe-area-inset-top) + 128px);min-width:112px}}
+@media (orientation:landscape) and (max-height:520px){#wanted{top:calc(env(safe-area-inset-top) + 106px);right:calc(env(safe-area-inset-right) + 8px);min-width:94px;padding:2px 7px 4px}#wStars{font-size:22px}#wText{font-size:10.5px}}
+@media(prefers-reduced-motion:reduce){#wanted.hiding .on,#mini.chased{animation:none}}
