@@ -55,6 +55,7 @@ Design notebook for **UGVerse**, the UG Legon campus game.
 - [[2026-12-22 Everything merged together]]
 - [[2026-12-22 The campus from 138 videos]]
 - [[2026-12-22 Faster on phones]]
+- [[2026-12-22 Hunger and energy last longer]]
 
 ## Next
 [[Ideas]]
