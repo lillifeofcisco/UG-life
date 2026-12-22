@@ -16,4 +16,4 @@ The game was slow on an iPhone 13. The new campus map was not the main reason: t
 - Only what you can see is drawn, and phones start on a new Medium setting. See [[Graphics and speed]].
 - The 3D shaders are prepared while the title screen shows, to avoid hitches when something first comes into view. Loading takes a little longer because of this.
 
-Not yet timed on a real phone. Tests: `tests/lighter-3d.test.cjs` is new. Saves still load.
+Tried on an iPhone 13 the same day: okay for now. No frame rate was measured on it. Tests: `tests/lighter-3d.test.cjs` is new. Saves still load.
