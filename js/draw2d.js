@@ -34,8 +34,8 @@ function drawGround(x0,y0,x1,y1){
  roads.forEach((r,i)=>{ctx.strokeStyle='#b9b1a1';ctx.lineWidth=r.w+16;ctx.stroke(roadPaths[i])});
  roads.forEach((r,i)=>{ctx.strokeStyle='#3b3d43';ctx.lineWidth=r.w;ctx.stroke(roadPaths[i])});
  ctx.setLineDash([28,28]);ctx.lineCap='butt';
- roads.forEach((r,i)=>{if(r.k==='st')return;ctx.strokeStyle=r.k==='hw'?'#f2f2f2':'#e9c43a';ctx.lineWidth=r.k==='hw'?5:4;ctx.stroke(roadPaths[i])});
- ctx.setLineDash([]);ctx.lineCap='butt'}
+ roads.forEach((r,i)=>{if(r.k==='st'||MED[r.k])return;ctx.strokeStyle=r.k==='hw'?'#f2f2f2':'#e9c43a';ctx.lineWidth=r.k==='hw'?5:4;ctx.stroke(roadPaths[i])});
+ ctx.setLineDash([]);drawRoadArt2D(ctx)}
 // a building from above: the roofs, courtyards and porches of its blueprint, lowest first
 function planOf(b){if(b.plan)return b.plan;const m=b.m||blueprint(b),fr=m.frame,L=[];
  for(const f of m.F){const A=f.p[0],B2=f.p[1],C=f.p[2],ux=B2[0]-A[0],uy=B2[1]-A[1],uz=B2[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;if(ny/l<.12)continue;
@@ -85,7 +85,7 @@ function marker(x,y,col,letter,pul){const r=18+Math.sin(tNow*4)*3*pul;ctx.fillSt
 function drawGate(){const g=GATE,x0=g.x-g.D/2-7,z0=g.z-g.half-g.WL-7,w=g.D+14,h=2*(g.half+g.WL)+14;ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(x0+8,z0+10,w,h);
  ctx.fillStyle='#f3efe6';ctx.fillRect(g.x-g.D/2,z0+7,g.D,h-14);ctx.fillStyle='#b5553a';ctx.fillRect(x0,z0,w,g.WL+12);ctx.fillRect(x0,z0+h-g.WL-12,w,g.WL+12);
  ctx.fillStyle='#c4613f';ctx.fillRect(x0-4,g.z-g.half-10,w+8,2*g.half+20);ctx.strokeStyle='#8f3c26';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(g.x,z0+16);ctx.lineTo(g.x,z0+h-16);ctx.stroke();
- ctx.save();ctx.translate(g.x,g.z);ctx.rotate(-Math.PI/2);label('MAIN GATE',0,0,12);ctx.restore()}
+ ctx.save();ctx.translate(g.x,g.z);ctx.rotate(-Math.PI/2);label('SOUTH GATE',0,0,12);ctx.restore()}
 function drawShelter(s){ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(s.x+4,s.y+5,s.w,s.h);ctx.fillStyle='#2e86c1';ctx.fillRect(s.x,s.y,s.w,s.h);ctx.fillStyle='#fff';ctx.font='900 9px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('BUS',s.x+s.w/2,s.y+s.h/2)}
 function drawNote(n){if(n.t>0)return;const b=Math.sin(tNow*3+n.x)*2;ctx.fillStyle='rgba(252,209,22,.3)';ellipse(n.x,n.y,16,16);ctx.fillStyle='#2e8b57';ctx.save();ctx.translate(n.x,n.y+b);ctx.rotate(.3);ctx.fillRect(-10,-6,20,12);ctx.fillStyle='#fcd116';ctx.font='900 10px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('₵',0,1);ctx.restore()}
 function drawFountain(){const{x,y,r}=FOUNT;ctx.fillStyle='#1d6fa5';ellipse(x,y,r,r);ctx.fillStyle='#bcd';ellipse(x,y,r-5,r-5);ctx.fillStyle='#4fb3e0';ellipse(x,y,r-8,r-8);ctx.fillStyle='#fff';const s=3+Math.sin(tNow*6)*1.2;ellipse(x,y,s,s)}
@@ -153,6 +153,8 @@ function render(){
  if(!player.veh)player.sw&&player.sw.m!=='wade'&&player.sw.m!=='climb'?drawSwimmer2D(player):drawPerson(player,1);
  trees.forEach(t=>{if(vis(t.cx,t.cy,40))drawTree(t)});
  if(vis(GATE.x,GATE.z,GATE.half+GATE.WL+40))drawGate();
+ if(vis(MAINGATE.x,MAINGATE.z,200))label('MAIN GATE',MAINGATE.x,MAINGATE.z,12);if(vis(WESTGATE.x,WESTGATE.z,200))label('WEST GATE',WESTGATE.x,WESTGATE.z,12);
+ for(const c of ROUND)if(c.n&&vis(c.x,c.y,c.o))label(c.n,c.x,c.y+c.i*.5,12);
  const dk=darkness();if(dk>.01)drawNight(dk);
  for(const v of veh)if(!v.npc&&v.pax&&v.kind!=='okada'&&vis(v.x,v.y,60)){ctx.fillStyle='rgba(0,0,0,.7)';rr(v.x-16,v.y-v.wid-20,32,16,8);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 11px Nunito,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(v.pax+' pax',v.x,v.y-v.wid-12)}
  for(const p of peds)if(!p.hidden&&p.bub&&vis(p.x,p.y,80))drawBubble(p);

@@ -12,33 +12,40 @@ const GEO_E=[[-1100,-55.4],[-93,623.3],[86,820],[1400,1705.6]],GEO_N=[[-2000,185
 const geo=(E,N,dx=0,dy=0)=>[+(geoLine(E,GEO_E)+dx).toFixed(1),+(geoLine(N,GEO_N)+dy).toFixed(1)];
 
 /* ---------- roads (traced from the real campus) ---------- */
-const RWD={hw:104,main:76,st:60};
+// dual: two carriageways with a planted strip between them. gate: the same, wide enough to go round the gatehouse
+const RWD={hw:104,main:76,st:60,dual:100,gate:190},MED={dual:7,gate:30};
 // the Legon Hill ring road goes right round Commonwealth Hall and its gardens: a long oval with squared-off ends
 const RING={x:85,y:580,rx:305,ry:200,n:24};
 const ring=[];for(let i=0;i<RING.n;i++){const a=i/RING.n*Math.PI*2,q=v=>Math.sign(v)*Math.pow(Math.abs(v),1/1.3);ring.push([+(RING.x+RING.rx*q(Math.cos(a))).toFixed(1),+(RING.y+RING.ry*q(Math.sin(a))).toFixed(1)])}
 // a road given in the hill's own units (see hill.js): x along the line up the hill, u to the side of it
 const hillPt=(x,u)=>[x/K-OX,(HY+u)/K-OY];
+// the small turning circle between Legon Hall and Akuafo Hall
+const TURN=geo(6,-222);
 const ROADS=[
  {n:'N4 Legon Road',k:'hw',p:[geo(1034,1403),geo(983,1215),geo(978,1193),geo(923,914),geo(860,700),geo(806,579),geo(715,229),geo(750,-105),geo(829,-386),geo(906,-740),geo(963,-1029),geo(997,-1204),geo(1049,-1507),geo(1116,-2010)]},
- {n:'J. B. Danquah Avenue',k:'main',p:[ring[0],geo(-231,-105),geo(-93,-105),geo(-3.5,-105),geo(86,-105),geo(225,-105),geo(499,-105),geo(621,-105),geo(750,-105)]},
+ {n:'J. B. Danquah Avenue',k:'main',p:[ring[0],geo(-370,-105)]},
+ {n:'J. B. Danquah Avenue',k:'dual',p:[geo(-370,-105),geo(-231,-105),geo(-93,-105),geo(-3.5,-105),geo(86,-105),geo(225,-105),geo(499,-105),geo(621,-105)]},
+ {n:'J. B. Danquah Avenue',k:'gate',p:[geo(621,-105),geo(750,-105)]},
  {n:'Legon Hill',k:'st',p:[...ring,ring[0]]},
- {n:'J.K.M. Hodasi Road',k:'st',p:[ring[21],geo(-404,52),geo(-389,98),geo(-363,136),geo(-327,168),geo(-263,184),geo(-231,184),geo(-93,184),geo(86,184),geo(225,184),geo(499,184)]},
+ {n:'J.K.M. Hodasi Road',k:'st',p:[ring[21],geo(-404,52),geo(-389,98),geo(-363,136),geo(-327,168),geo(-263,184),geo(-231,184),geo(-93,184),geo(-3.5,184),geo(86,184),geo(225,184),geo(499,184)]},
  {n:'Volta Road',k:'st',p:[geo(-231,322),geo(-231,184),geo(-231,-105)]},
- {n:'Legon Road',k:'st',p:[geo(-231,-105),geo(-231,-542),geo(-231,-871),[480,1160],[330,1260],[240,1300]]},
+ {n:'Legon Road',k:'st',p:[geo(-231,-105),geo(-231,-378),geo(-231,-542),geo(-231,-871),[480,1160],[400,1268],geo(-531,-1275)]},
+ // round Ephraim Amu Circle and out to the West Gate
+ {n:'Legon Road',k:'st',p:[geo(-531,-1275),geo(-774,-1200),geo(-917,-1174),geo(-1067,-1125),geo(-1159,-1098),geo(-1330,-1098)]},
  {n:'W. E. B. Du Bois Road',k:'st',p:[geo(-93,184),geo(-93,-105)]},
  {n:"Cruise O'Brien Road",k:'st',p:[geo(86,184),geo(86,-105)]},
  {n:'Botanical Gardens Road',k:'st',p:[geo(-1,876),geo(2,594),geo(62,457),geo(124,322)]},
  {n:'Nsia Road',k:'st',p:[geo(225,322),geo(225,184),geo(225,-105)]},
  {n:'Akuafo Road',k:'st',p:[geo(225,-105),geo(225,-376),geo(225,-542),geo(225,-685),geo(225,-791),geo(330,-1119),geo(367,-1223),geo(388,-1286)]},
- {n:'Ebenezer Laing Road',k:'st',p:[geo(-231,322),geo(124,322),geo(225,322)]},
- {n:'Annie Jiagge Road',k:'st',p:[geo(491,1403),geo(491,1193),geo(481,962),geo(487,579),geo(499,455),geo(499,184),geo(499,-105)]},
+ {n:'Ebenezer Laing Road',k:'st',p:[geo(-231,322),geo(-3.5,322),geo(124,322),geo(225,322)]},
+ {n:'Annie Jiagge Road',k:'st',p:[geo(491,1403),geo(491,1193),geo(481,962),geo(487,579),geo(498,417),geo(499,184),geo(499,-105)]},
  {n:'E. A. Boateng Road',k:'st',p:[geo(499,-105),geo(498,-270),geo(478,-335),geo(420,-370),geo(225,-376),geo(110,-376),geo(110,-542)]},
  {n:'Pentagon link',k:'st',p:[geo(487,579),geo(806,579)]},
  {n:'Evandy link',k:'st',p:[geo(491,1193),geo(978,1193)]},
  {n:'Farm road',k:'st',p:[[-20,-119],geo(-1,876),geo(150,876)]},
  {n:'Osu Road',k:'st',p:[geo(621,88),geo(621,-105)]},
  {n:'La Road',k:'st',p:[geo(621,-105),geo(616,-303),geo(548,-402),geo(448,-504),geo(321,-627),geo(225,-685)]},
- {n:'Mensah Sarbah Crescent',k:'st',p:[geo(-231,-542),geo(110,-542),geo(225,-542)]},
+ {n:'Mensah Sarbah Crescent',k:'st',p:[geo(-231,-542),geo(-113,-542),geo(110,-542),geo(225,-542)]},
  {n:'Mensah Sarbah Crescent',k:'st',p:[geo(-84,-702),geo(119,-702),geo(225,-685)]},
  {n:'Valco Link',k:'st',p:[geo(-84,-702),geo(-84,-871)]},
  {n:'La Road',k:'st',p:[geo(-231,-871),geo(-84,-871),geo(119,-871),geo(170,-862),geo(225,-791)]},
@@ -54,16 +61,46 @@ const ROADS=[
  // to the gate of the UGBS Graduate Campus and on to the edge of the map. Quiet: no through traffic
  {n:'IPS Road',k:'st',quiet:1,p:[geo(923,908),geo(1400,908)]},
  // west along the front of the Diaspora halls
- {n:'Jubilee Link',k:'st',p:[geo(290,-1416),geo(156,-1509),geo(-151,-1681),geo(-264,-1748)]},
+ {n:'Jubilee Link',k:'st',p:[geo(290,-1416),geo(196,-1481),geo(156,-1509),geo(-90,-1647),geo(-151,-1681),geo(-264,-1748)]},
+ // the streets between each pair of Diaspora halls, where their front doors are. Quiet: they stop at the last car park
+ {n:'Diaspora Street East',k:'st',quiet:1,p:[geo(196,-1481),geo(196,-1735)]},
+ {n:'Diaspora Street West',k:'st',quiet:1,p:[geo(-90,-1647),geo(-90,-1905)]},
+ // south from the Balme circle to a small turning circle, then west and down the west side of the Athletic Oval
+ {n:'Oval Road',k:'dual',p:[geo(-3.5,-105),TURN]},
+ {n:'Oval Road',k:'st',p:[TURN,[681,672],[681,716],[640,733],[611,747],geo(-105,-378),geo(-106,-482),geo(-113,-542)]},
+ {n:'Oval Link',k:'st',p:[geo(-231,-378),geo(-105,-378)]},
+ // from the quadrangle fountain north to Ebenezer Laing Road
+ {n:'N Block Avenue',k:'dual',p:[geo(-3.5,190),geo(-3.5,322)]},
+ {n:'N Block Avenue',k:'st',p:[geo(-3.5,184),geo(-3.5,190)]},
+ // behind Law, Computer Science and ISSER
+ {n:'ISSER Road',k:'st',p:[geo(498,417),geo(485,366),geo(409,368),geo(322,368),geo(240,366),geo(225,322)]},
+ // the loop inside Pent. Quiet: residents only
+ {n:'Pent Loop',k:'st',quiet:1,p:[geo(557,579),geo(609,605),geo(609,692)]},
+ // south-east from Jubilee Circle, past the swimming pool. Quiet: we have only seen the first stretch of it
+ {n:'Akilagpa Sawyerr Road',k:'st',quiet:1,p:[geo(388,-1286),[1027,1412],[1030,1474],[1062,1508],geo(560,-1560),geo(700,-1690),geo(826,-1775)]},
 ];
 const roads=ROADS.map(r=>({n:r.n,k:r.k,quiet:!!r.quiet,w:RWD[r.k],pts:r.p.map(([x,y])=>mp(x,y)),loop:r.n==='Legon Hill'}));
+// Roundabouts. at: map px, the same point the roads meet at. i: the island, r: the line traffic drives, o: the outer kerb (game units).
+// Traffic goes round to the right (anticlockwise from above): see trafficRing in vehicles.js
+const ROUND=[
+ {k:'volta',n:'',at:geo(-231,-105),i:18},{k:'balme',n:'Balme Circle',at:geo(-3.5,-105),i:30,statue:1},{k:'akuafo',n:'',at:geo(225,-105),i:18},{k:'jiagge',n:'',at:geo(499,-105),i:18},
+ {k:'abass',n:'Mekki Abass Circle',at:geo(621,-105),i:26},{k:'n4',n:'',at:geo(750,-105),i:46},{k:'turn',n:'',at:TURN,i:18},
+ {k:'jubilee',n:'Jubilee Circle',at:geo(388,-1286),i:58,mast:1},{k:'amu',n:'Ephraim Amu Circle',at:geo(-531,-1275),i:96},
+].map(o=>({...o,...mp(...o.at),r:o.i+23,o:o.i+46}));
 const segs=[];roads.forEach(r=>{for(let i=0;i<r.pts.length-1;i++)segs.push({a:r.pts[i],b:r.pts[i+1],w:r.w,r})});
+// the planted strips down the middle of the dual roads, cut wherever another road joins
+const MEDIANS=[];
+{const joins=(p,s)=>segs.some(q=>q!==s&&q.r!==s.r&&segDist(p.x,p.y,q)<q.w/2-1);
+ for(const s of segs){const h=MED[s.r.k];if(!h)continue;const l=Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y),gap=p=>{const c=ROUND.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<3);return c?c.o+h:joins(p,s)?46:0},a=gap(s.a),b=l-gap(s.b);
+  if(b-a>20)MEDIANS.push({a:{x:s.a.x+(s.b.x-s.a.x)*a/l,y:s.a.y+(s.b.y-s.a.y)*a/l},b:{x:s.a.x+(s.b.x-s.a.x)*b/l,y:s.a.y+(s.b.y-s.a.y)*b/l},h,w:2*h})}}
+// on a planted strip or the island of a roundabout: kerbed ground with road all round it
+const onIsland=(x,y)=>ROUND.some(c=>Math.hypot(c.x-x,c.y-y)<c.i)||MEDIANS.some(m=>segDist(x,y,m)<m.h);
 const SG=200,sgrid=new Map();
-segs.forEach(s=>{const e=s.w/2+64,x0=Math.min(s.a.x,s.b.x)-e,x1=Math.max(s.a.x,s.b.x)+e,y0=Math.min(s.a.y,s.b.y)-e,y1=Math.max(s.a.y,s.b.y)+e;
+[...segs,...ROUND.map(c=>({a:c,b:c,w:2*c.o}))].forEach(s=>{const e=s.w/2+64,x0=Math.min(s.a.x,s.b.x)-e,x1=Math.max(s.a.x,s.b.x)+e,y0=Math.min(s.a.y,s.b.y)-e,y1=Math.max(s.a.y,s.b.y)+e;
  for(let gx=Math.floor(x0/SG);gx<=Math.floor(x1/SG);gx++)for(let gy=Math.floor(y0/SG);gy<=Math.floor(y1/SG);gy++){const k=gx*1000+gy;if(!sgrid.has(k))sgrid.set(k,[]);sgrid.get(k).push(s)}});
 function segDist(px,py,s){const ax=s.a.x,ay=s.a.y,dx=s.b.x-ax,dy=s.b.y-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);return Math.hypot(px-ax-dx*t,py-ay-dy*t)}
 function nearestRoad(px,py){let best=null,bd=1e9;for(const s of segs){const ax=s.a.x,ay=s.a.y,dx=s.b.x-ax,dy=s.b.y-ay,l=dx*dx+dy*dy;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=clamp(t,0,1);const qx=ax+dx*t,qy=ay+dy*t,d=Math.hypot(px-qx,py-qy)-s.w/2;if(d<bd){bd=d;best={x:qx,y:qy,s,d}}}return best}
-const onRoad=(x,y,pad=0)=>{if(x<WX||y<0)return false;const L=sgrid.get(Math.floor(x/SG)*1000+Math.floor(y/SG));if(!L)return false;for(const s of L)if(segDist(x,y,s)<s.w/2+pad)return true;return false};
+const onRoad=(x,y,pad=0)=>{if(x<WX||y<0)return false;const L=sgrid.get(Math.floor(x/SG)*1000+Math.floor(y/SG));if(!L)return false;for(const s of L)if(segDist(x,y,s)<s.w/2+pad)return pad>0||!onIsland(x,y);return false};
 const roadPaths=roads.map(r=>{const p=new Path2D();r.pts.forEach((q,i)=>i?p.lineTo(q.x,q.y):p.moveTo(q.x,q.y));return p});
 
 /* ---------- buildings, at their real spots ---------- */
@@ -79,8 +116,8 @@ const BD=[
  ['volta','Volta Hall','Volta Hall',...geo(-300,0),56,70,'#c4674a','hall',65],
  ['cedi','CEDI Conference Hall','CEDI',...geo(-140,-4),36,28,'#d8c070','dept',35],
  ['balme','Balme Library','Balme Library',...geo(-3.5,35,0,-8),172,70,'#e6d9b8','lib',60],
- ['bookshop','University of Ghana Bookshop','Bookshop',...geo(38,-53,-.8,2),19,48,'#5b83c6','dept',30],
- ['econ','Department of Economics','Economics',...geo(-45,-54,.7,1),19,48,'#e0a458','dept',38],
+ ['bookshop','University of Ghana Bookshop','Bookshop',...geo(38,-53,-.8,0),19,48,'#5b83c6','dept',30],
+ ['econ','Department of Economics','Economics',...geo(-45,-54,.7,-1),19,48,'#e0a458','dept',38],
  ['ugcs','UG Computing Systems','UGCS',...geo(-118,65,-22,0),44,30,'#9fb8c8','dept',35],
  ['nblock','New N Block','New N Block',...geo(-106,482,0,-14),70,34,'#c9b28f','dept',50],
  // the Business School: the older block west of the Balme quadrangle, and the graduate campus over the N4
@@ -96,7 +133,7 @@ const BD=[
  ['humanities','College of Humanities','Humanities',...geo(548,241,6,0),50,28,'#d4a373','dept',45],
  ['homesci','Department of Home Science','Home Science',...geo(284,132),44,24,'#e8c1a0','dept',32],
  ['cia','Legon Centre for International Affairs','Intl Affairs',...geo(300,62),48,30,'#a0b4c8','dept',35],
- ['geog','Department of Geography','Geography',...geo(410,-69,0,-5),46,28,'#8bbf9f','dept',35],
+ ['geog','Department of Geography','Geography',...geo(410,-69,0,-8),46,28,'#8bbf9f','dept',35],
  ['jqb','JQB (Jones-Quartey Building)','JQB',...geo(557,78,5,0),56,48,'#f0b37e','dept',50],
  ['pent','Pent Hostel','Pent Hostel',...geo(546,738),46,120,'#6f97c0','hall',85],
  ['au','African Union Hall','African Union Hall',...geo(671,741),44,50,'#5d8aa8','hall',80],
@@ -138,7 +175,7 @@ B.forEach(b=>{const m=blueprint(b),s=bpSolids(b,m);b.h3=Math.round(m.top);b.wall
 const FOUNT={...mp(...geo(-3.5,146,0,7.2)),r:24},BGROUND=balmeGrounds(BK.balme,FOUNT);
 // open areas: k, label, centre x, centre y, w, h (map px), kind
 const ZD=[
- ['oval','Athletic Oval',...geo(-7,-376),62,112,'track'],
+ ['oval','Athletic Oval',...geo(-7,-376,8,0),62,112,'track'],
  ['stadium','Legon Sports Stadium',...geo(766,-1390),150,96,'stadium'],
  ['pool','Swimming pool',...geo(507,-1311,16,37),125,62.5,'pool'],
  ['rugby','Rugby Stadium',...geo(443,-730),64,40,'field'],
@@ -166,12 +203,13 @@ function surfaceHeightAt(x,y){return landH(x,y)+surfaceTrim(x,y)}
 function surfaceTrim(x,y){
  if(inPool(x,y,POOL.deck))return inPool(x,y)?poolFloorAt(x,y):POOL.top;
  const bg=BGROUND.height(x,y);if(bg!==undefined)return bg;
- if(onRoad(x,y))return 1.3;if(onRoad(x,y,9))return .7;
+ if(onRoad(x,y))return 1.3;
  // the campus footway is paved above whatever it crosses
  if(typeof campusPath!=='undefined'){let d=Infinity;
   for(let i=1;i<campusPath.length;i++)d=Math.min(d,segDist(x,y,{a:campusPath[i-1],b:campusPath[i]}));
   if(d<=15)return .8;if(d<=17)return .63;
  }
+ if(onRoad(x,y,9))return onIsland(x,y)?2.6:.7;
  for(const z of Z){
   if(z.t==='track'&&x>=z.x&&x<=z.x+z.w&&y>=z.y&&y<=z.y+z.h){
    return x>=z.x+18&&x<=z.x+z.w-18&&y>=z.y+18&&y<=z.y+z.h-18?1.7:1.3}
@@ -189,10 +227,10 @@ const P={};
 B.forEach(b=>{const m=blueprint(b),f=m.frame,q=f.at(m.ex,(m.stand||0)+16);P[b.k]={x:q[0],y:q[1],n:b.n,dx:f.dx,dy:f.dy}});
 P.market={x:ZK.market.x-22,y:ZK.market.y+ZK.market.h/2,n:'Night Market'};
 P.stadium={...mp(...geo(766,-1390)),n:'Legon Sports Stadium'};
-P.gate={...mp(1206,573),n:'Main Gate'};
-P.oval={...mp(...geo(-7,-376)),n:'Athletic Oval'};
-const S={gate:{...mp(1166,582),n:'Main Gate stop'},bush:{...mp(1352,952),n:'Bush Canteen stop'},market:{...mp(860.5,1215),n:'Night Market stop'},balme:{...mp(736,584),n:'Balme stop'}};
-const shelters=[[1166,596],[1340,952],[834,1212],[736,598]].map(([x,y])=>({x:mx(x)-20,y:my(y)-7,w:40,h:14}));
+P.gate={...mp(1206,605),n:'Main Gate'};
+P.oval={...mp(...geo(-7,-376,8,0)),n:'Athletic Oval'};
+const S={gate:{...mp(1132,583),n:'Main Gate stop'},bush:{...mp(1352,952),n:'Bush Canteen stop'},market:{...mp(860.5,1215),n:'Night Market stop'},balme:{...mp(762,583),n:'Balme stop'}};
+const shelters=[[1132,597],[1340,952],[834,1212],[762,597]].map(([x,y])=>({x:mx(x)-20,y:my(y)-7,w:40,h:14}));
 
 const solids=[];
 B.forEach(b=>solids.push(...b.walls,...b.posts));solids.push(...hillSolids);
@@ -200,10 +238,20 @@ const stalls=[];const FOOD=['Waakye','Kelewele','Indomie','Banku','Sobolo','Frie
 {const z=ZK.market;for(let r=0;r<2;r++)for(let c=0;c<3;c++){const s={x:z.x+10+c*40,y:z.y+10+r*44,w:30,h:22,n:FOOD[(r*3+c)%FOOD.length],c:['#e74c3c','#f39c12','#27ae60','#2980b9','#8e44ad'][(r+c)%5]};stalls.push(s);solids.push(s)}
  const y=ZK.bushyard;for(let c=0;c<4;c++){const s={x:y.x+8+c*38,y:y.y+30,w:28,h:20,n:FOOD[(c+6)%FOOD.length],c:['#e67e22','#16a085','#c0392b','#2980b9'][c]};stalls.push(s);solids.push(s)}}
 const stands=[];{const z=ZK.stadium;stands.push({x:z.x+z.w*.18,y:z.y-4,w:z.w*.64,h:22},{x:z.x+z.w*.18,y:z.y+z.h-18,w:z.w*.64,h:22});stands.forEach(s=>solids.push(s))}
-// the main gate: a long white building over the road, with a wide middle opening for cars,
-// two narrow side openings for people, and a wing on each side (built from a photo of the real gate)
-const GATE=(()=>{const c=mp(1216,573);let rw=60,bd=1e9;for(const s of segs){const d=segDist(c.x,c.y,s);if(d<bd){bd=d;rw=s.w}}
+// the South Gate on Jubilee Drive, by the stadium: a long white building over the road, with a wide middle opening for cars,
+// two narrow side openings for people, and a wing on each side
+const GATE=(()=>{const c=mp(...geo(700,-1204));let rw=60,bd=1e9;for(const s of segs){const d=segDist(c.x,c.y,s);if(d<bd){bd=d;rw=s.w}}
  const half=92,inner=Math.min(half-24,rw/2+22),D=36,WL=88;return{x:c.x,z:c.y,half,inner,D,WL,rw}})();
+// the Main Gate on the avenue: the gatehouse stands on an island and traffic passes both sides of it. East of it is
+// the garden with its long pool, up to the N4; low tiled ranges stand across the road on each side
+const MAINGATE=(()=>{const m=MEDIANS.find(m=>m.h===MED.gate),x=m.a.x+30,z=m.a.y;return{x,z,D:34,half:26,x1:m.b.x,pool:{x0:x+44,x1:m.b.x-16,h:9},ranges:[-1,1].map(s=>({x:x-24,y:s<0?z-196:z+160,w:112,h:36}))}})();
+solids.push({x:MAINGATE.x-17,y:MAINGATE.z-26,w:34,h:52,gate:1},{x:MAINGATE.pool.x0,y:MAINGATE.z-9,w:MAINGATE.pool.x1-MAINGATE.pool.x0,h:18,gate:1},...MAINGATE.ranges);
+// the West Gate: a white canopy on columns over the two lanes, at the far end of Legon Road
+const WESTGATE=(()=>{const c=mp(...geo(-1235,-1098));return{x:c.x,z:c.y,D:44,half:58}})();
+for(const s of[-1,1])for(const f of[-1,1])solids.push({cx:WESTGATE.x+f*16,cy:WESTGATE.z+s*46,r:4});
+// islands: a kerb no car gets over. People can walk on to them
+for(const c of ROUND)solids.push({cx:c.x,cy:c.y,r:c.i,car:1});
+for(const c of ROUND)if(c.statue)solids.push({x:c.x-9,y:c.y-9,w:18,h:18});else if(c.mast)solids.push({cx:c.x,cy:c.y,r:4});
 const pillars=[-GATE.half,-GATE.inner,GATE.inner,GATE.half].map(o=>({x:GATE.x-GATE.D/2,y:GATE.z+o-5,w:GATE.D,h:10,gate:1}));pillars.forEach(p=>solids.push(p));
 const gateWings=[-1,1].map(s=>({x:GATE.x-GATE.D/2,y:s<0?GATE.z-GATE.half-GATE.WL:GATE.z+GATE.half+5,w:GATE.D,h:GATE.WL-5,gate:1}));gateWings.forEach(w=>solids.push(w));
 // the pool itself keeps everyone out except a swimmer (see collide), and the furniture on its deck
@@ -221,7 +269,7 @@ for(const s of[-1,1])for(const o of[GATE.half+26,GATE.half+70]){const x=GATE.x+5
 for(const t of HTREES)trees.push({cx:t.x,cy:t.y,r:t.palm?5:8,s:t.s,palm:!!t.palm,h:t.h,hill:1,own:t.own});
 for(const[x,z,s,h,palm]of BGROUND.trees){const q=BGROUND.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:!!palm,h,tall:palm?0:16})}
 for(const b of B){const m=blueprint(b);for(const[x,z,s,h]of m.trees||[]){const q=m.frame.at(x,z);trees.push({cx:q[0],cy:q[1],r:5,s,palm:false,h,tall:0})}}
-{const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60},...HZ.map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0,h:z.y1-z.y0}))];
+{const avoid=[...B,...Z,...BGROUND.rects,...shelters,...stands,{x:POOL.x-POOL.deck,y:POOL.y-POOL.deck,w:POOL.w+2*POOL.deck,h:POOL.h+2*POOL.deck},...MAINGATE.ranges,{x:GATE.x-GATE.D/2-30,y:GATE.z-GATE.half-GATE.WL-30,w:GATE.D+60,h:2*(GATE.half+GATE.WL)+60},...HZ.map(z=>({x:z.x0,y:z.y0,w:z.x1-z.x0,h:z.y1-z.y0}))];
  for(let i=0;i<40000&&trees.length<1500+HTREES.length;i++){const x=R(30,W-30),y=R(30,H-30),s=R(16,26);
   if(avoid.some(a=>x>=a.x-s-14&&x<=a.x+a.w+s+14&&y>=a.y-s-14&&y<=a.y+a.h+s+14))continue;
   if(onRoad(x,y,s+14))continue;
@@ -257,6 +305,6 @@ const free=(x,y,r)=>!collide({x,y},r,true);
 
 const lamps=[];
 segs.forEach((s,i)=>{const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l=Math.hypot(dx,dy);if(l<1)return;const n=Math.floor(l/260);
- for(let j=1;j<=n;j++){const t=j/(n+1),sd=(j+i)%2?1:-1,off=s.w/2+12,x=s.a.x+dx*t-dy/l*off*sd,y=s.a.y+dy*t+dx/l*off*sd;if(!onRoad(x,y,4)&&free(x,y,6)&&!(Math.abs(x-GATE.x)<GATE.D/2+16&&Math.abs(y-GATE.z)<GATE.half+GATE.WL+16))lamps.push({x,y})}});
+ for(let j=1;j<=n;j++){const t=j/(n+1),sd=(j+i)%2?1:-1,off=s.w/2+12,x=s.a.x+dx*t-dy/l*off*sd,y=s.a.y+dy*t+dx/l*off*sd;if(!onRoad(x,y,4)&&!onIsland(x,y)&&free(x,y,6)&&!(Math.abs(x-GATE.x)<GATE.D/2+16&&Math.abs(y-GATE.z)<GATE.half+GATE.WL+16))lamps.push({x,y})}});
 const marketLights=[];{const z=ZK.market;for(let x=z.x+10;x<z.x+z.w;x+=30)marketLights.push({x,y:z.y+z.h/2});const y=ZK.bushyard;for(let x=y.x+10;x<y.x+y.w;x+=30)marketLights.push({x,y:y.y+y.h/2})}
 

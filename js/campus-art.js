@@ -1,5 +1,5 @@
 // Shared campus cover art and scenery.
-const campusPath=[[1590,3995],[1626,3980],[1750,3977],[2200,3967],[2572,3966],[2744,3965],[2790,3952],[2812,3942],[2914,3944],[2984,3963],[3128,3962],[3364,3960],[3738,3958],[4066,3955],[4336,3952],[4506,3952],[4518,3860],[4518,3400],[4520,3290]].map(([x,y])=>({x,y}));
+const campusPath=[[1590,3995],[1626,3980],[1750,3956],[1840,3945],[2110,3934],[2800,3934],[2870,3936],[3060,3936],[3130,3934],[3738,3934],[4490,3934],[4512,3910],[4518,3860],[4518,3400],[4520,3290]].map(([x,y])=>({x,y}));
 campusPath[0].s=0;
 for(let i=1;i<campusPath.length;i++)campusPath[i].s=campusPath[i-1].s+dist(campusPath[i],campusPath[i-1]);
 const campusPathLength=campusPath[campusPath.length-1].s;
@@ -15,7 +15,7 @@ const campusSigns=[
  [1967,-31,'NSIA ROAD','JQB   ↑'],[2427,-31,'GEOGRAPHY','Annie Jiagge Rd   ↑'],
  [2745,-31,'JONES-QUARTEY','Cross, then turn left'],[3310,27,'JQB','Lecture halls   ↑']
 ];
-const campusCrossings=[[2200,3967],[2572,3966],[3364,3960],[3738,3958],[4475,3952]];
+const campusCrossings=[[2200,3934],[2572,3934],[3364,3934],[3738,3934],[4475,3934]];
 function paintCover(){
  if(mode!=='title')return;
  const c=$('cover'),g=c.getContext('2d'),rand=rngOf(739),w=innerWidth,h=innerHeight,sc=Math.min(2,devicePixelRatio||1);

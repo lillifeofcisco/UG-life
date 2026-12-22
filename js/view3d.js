@@ -131,9 +131,11 @@ function init3D(){
  // roads with kerbs, lane paint and edge lines
  {const kerb=geoBuilder(),asph=geoBuilder(),yel=geoBuilder(),wht=geoBuilder(),edge=geoBuilder();
   for(const s of segs){kerb.quad(s.a,s.b,s.w+18,.7);asph.quad(s.a,s.b,s.w,1.3);
-   if(s.r.k!=='st'){const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l=Math.hypot(dx,dy);for(let t=20;t<l-28;t+=56){const a={x:s.a.x+dx*t/l,y:s.a.y+dy*t/l},b={x:s.a.x+dx*(t+28)/l,y:s.a.y+dy*(t+28)/l};(s.r.k==='hw'?wht:yel).quad(a,b,3.4,1.8)}
+   if(MED[s.r.k]){const e=s.w/2-6,l=Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y);if(l>70){const at=t=>({x:s.a.x+(s.b.x-s.a.x)*t/l,y:s.a.y+(s.b.y-s.a.y)*t/l}),gap=p=>{const c=ROUND.find(c=>Math.hypot(c.x-p.x,c.y-p.y)<3);return c?c.o:40},a=at(gap(s.a)),b=at(l-gap(s.b));for(const o of[e,-e])edge.quad(a,b,2.4,1.75,o)}}
+   else if(s.r.k!=='st'){const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l=Math.hypot(dx,dy);for(let t=20;t<l-28;t+=56){const a={x:s.a.x+dx*t/l,y:s.a.y+dy*t/l},b={x:s.a.x+dx*(t+28)/l,y:s.a.y+dy*(t+28)/l};(s.r.k==='hw'?wht:yel).quad(a,b,3.4,1.8)}
     if(l>70){const a={x:s.a.x+dx*30/l,y:s.a.y+dy*30/l},b={x:s.b.x-dx*30/l,y:s.b.y-dy*30/l};edge.quad(a,b,2.4,1.75,s.w/2-6);edge.quad(a,b,2.4,1.75,-(s.w/2-6))}}}
   for(const r of roads)for(const p of r.pts){kerb.disc(p,r.w/2+9,.7);asph.disc(p,r.w/2,1.3)}
+  for(const c of ROUND){kerb.disc(c,c.o+9,.7,40);asph.disc(c,c.o,1.3,40)}
   scene.add(kerb.mesh(lam('#ffffff',{map:TX.pave}),40),asph.mesh(asphM=lam('#ffffff',{map:TX.asph}),90),yel.mesh('#e9c43a'),wht.mesh('#f2f2f2'),edge.mesh('#e8e8e8'))}
  // open areas
  const flat=(x,y,w,h,mat,yy)=>{const m=new T.Mesh(new T.BoxGeometry(w,1,h),mat);m.position.set(x+w/2,(yy||.9)+landH(x+w/2,y+h/2),y+h/2);return add(m)};
@@ -153,7 +155,8 @@ function init3D(){
  const roofM2=(()=>{const t=TX.roofTile.clone();t.needsUpdate=true;t.repeat.set(1,1);return lam('#ffffff',{map:t})})(),sofM=lam('#5a4030');
  // every building, from its blueprint
  buildBuildings3D();buildBalme3D();
- // main gate, rebuilt from a photo of the real one: white walls, square pillars, a dark pierced screen,
+ buildRoadArt3D();
+ // the South Gate, the drive-through one by the stadium: white walls, square pillars, a dark pierced screen,
  // round windows, terracotta hipped roofs, dark windows over a red-brown plinth on the wings
  {const g=GATE,X=g.x,Zc=g.z,D=g.D,hf=g.half,inr=g.inner,cream=lam('#f4f0e6'),plin=lam('#8a3b28'),rf=[],sf=[];
   const bx=(x,y,z,sx,sy,sz,m)=>{const o=new T.Mesh(G3.box,m);o.scale.set(sx,sy,sz);o.position.set(x,y,z);return add(o,1)};
@@ -167,7 +170,7 @@ function init3D(){
   {const wt=TX.gateWall,wmt=lam('#ffffff',{map:wt});for(const s2 of[-1,1]){const L=g.WL-4.5,zc=Zc+s2*(hf+4.5+L/2),m=new T.Mesh(wallBox(D,34,L,64,34),[wmt,wmt,cream,cream,wmt,wmt]);m.position.set(X,17,zc);add(m,1);
    hipInto(rf,X,33.5,zc,D+16,L+12,15,1,sf)}}
   add(roofMesh(rf,roofM2),1);scene.add(roofMesh(sf,sofM,1));
-  const s=textSprite('MAIN GATE',.9);s.position.set(X,104,Zc);scene.add(s);labelS.push(s)}
+  const s=textSprite('SOUTH GATE',.9);s.position.set(X,104,Zc);scene.add(s);labelS.push(s)}
  // bus shelters
  for(const s of shelters){const roof=new T.Mesh(G3.box,std('#2e86c1',.5,.3));roof.scale.set(s.w+6,3,s.h+6);roof.position.set(s.x+s.w/2,30,s.y+s.h/2);add(roof,1);
   const bench=new T.Mesh(G3.box,lam('#6d4c2f'));bench.scale.set(s.w*.8,2,5);bench.position.set(s.x+s.w/2,9,s.y+s.h/2);add(bench,1);

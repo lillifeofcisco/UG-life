@@ -22,12 +22,13 @@ const guardsOut=()=>SEC.list.filter(g=>!g.hidden);
 
 /* ---------- what a guard can see ---------- */
 function secBlocked(ax,ay,bx,by){ // does a building stand between two points?
- for(const b of B){let t0=0,t1=1;const dx=bx-ax,dy=by-ay;let out=false;
+ const dx=bx-ax,dy=by-ay,hits=b=>{let t0=0,t1=1;
   for(const[p,d,lo,hi]of[[ax,dx,b.x,b.x+b.w],[ay,dy,b.y,b.y+b.h]]){
-   if(Math.abs(d)<1e-6){if(p<lo||p>hi){out=true;break}continue}
-   let u=(lo-p)/d,v=(hi-p)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1){out=true;break}}
-  if(!out)return true}
- return false}
+   if(Math.abs(d)<1e-6){if(p<lo||p>hi)return false;continue}
+   let u=(lo-p)/d,v=(hi-p)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>t1)return false}
+  return true},inside=(b,x,y)=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+ // in a forecourt or a courtyard only the walls hide you, not the whole plot
+ return B.some(b=>hits(b)&&(inside(b,ax,ay)||inside(b,bx,by)?b.walls.some(hits):true))}
 const secRange=()=>360-150*Math.min(1,darkness()/.6);
 function guardSees(g){if(g.hidden||g.state==='fallen'||secHidden())return false;const o=player.veh||player,d=dist(g,o);
  if(d>secRange())return false;
@@ -67,6 +68,8 @@ function guardGo(g,tx,ty,spd,dt){let to=hillWay(g,tx,ty,dt);
 function guardPlace(g,r0,r1){const o=player.ins?{x:player.ins.door.ox,y:player.ins.door.oy}:player.veh||player;let alt=null;
  for(let i=0;i<60;i++){const a=Math.random()*6.283,r=r0+Math.random()*(r1-r0),x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r;
   if(x<WX+30||y<30||x>W-30||y>H-30||!free(x,y,9)||onRoad(x,y)||!hillOpen(x,y))continue;
+  // not in a closed yard: there must be a way from there to you
+  const w=hillWay({x,y},o.x,o.y,0)?null:secPath(x,y,o.x,o.y),e=w&&w[w.length-1];if(w&&(!e||Math.hypot(e.x-o.x,e.y-o.y)>110))continue;
   alt=alt||{x,y};if(!secBlocked(x,y,o.x,o.y))continue;alt={x,y};break}
  if(!alt)return false;g.x=alt.x;g.y=alt.y;g.path=null;g.gx=undefined;g.hidden=false;g.state='idle';g.a=Math.atan2(o.y-g.y,o.x-g.x)+2;return true}
 

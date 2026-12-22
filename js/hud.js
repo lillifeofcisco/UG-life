@@ -7,6 +7,7 @@ const MS=.1,mapC=document.createElement('canvas');mapC.width=(W-WX)*MS;mapC.heig
  const zc={field:'#86c562',track:'#b5523b',stadium:'#b5523b',pool:'#3da5d9',market:'#a8825d',yard:'#a8825d',court:'#c0623b',garden:'#86c562'};for(const z of Z){g.fillStyle=zc[z.t];if(z.t==='stadium'){g.beginPath();g.ellipse(z.x+z.w/2,z.y+z.h/2,z.w/2,z.h/2,0,0,7);g.fill()}else g.fillRect(z.x,z.y,z.w,z.h)}
  g.fillStyle='#2e6b30';trees.forEach(t=>{g.beginPath();g.arc(t.cx,t.cy,t.s,0,7);g.fill()});
  g.lineCap='round';g.lineJoin='round';roads.forEach((r,i)=>{g.strokeStyle=r.k==='hw'?'#6d6f75':'#3b3d43';g.lineWidth=r.w+(r.k==='st'?20:30);g.stroke(roadPaths[i])});
+ drawRoadArt2D(g);
  B.forEach(b=>drawPlan(g,b));g.fillStyle='#7b5a3a';stalls.forEach(s=>g.fillRect(s.x,s.y,s.w,s.h))}
 const mini=$('mini'),mctx=mini.getContext('2d');
 function sizeMini(){const s=mini.clientWidth||136;mini.width=s*dpr;mini.height=s*dpr}
@@ -34,6 +35,7 @@ function drawBig(){const s=Math.min((vw-24)/mapC.width,(vh-80)/mapC.height);cons
  // the Diaspora halls stand close together, so their short names take turns high and low
  DIASPORA.forEach((key,i)=>{const b=BK[key];lb(b.s.replace(' Hall',''),(b.x+b.w/2-WX)*k,(b.y+b.h*(i%2?.8:.2))*k)});{const a=BK[DIASPORA[0]],b=BK[DIASPORA[3]];lb('Diaspora Halls',((a.x+b.x+b.w)/2-WX)*k,(b.y+b.h)*k+9)}
  for(const z of Z)if(z.n&&z.k!=='quad')lb(z.n,(z.x+z.w/2-WX)*k,(z.y+z.h/2)*k);
+ lb('South Gate',(GATE.x-WX)*k,GATE.z*k-12);lb('West Gate',(WESTGATE.x-WX)*k,WESTGATE.z*k-12);
  lb('Main Gate',(P.gate.x-WX)*k,P.gate.y*k-12);g.fillStyle='#fcd116';lb('N4',(mx(1372)-WX)*k,my(1000)*k);
  if(!mis)MIS.forEach(m=>mDot(g,(m.at.x-WX)*k,m.at.y*k,6,done.has(m.id)?'#6b7280':m.col,1));
  g.font='14px sans-serif';for(const s of allSpots()){if(s.kind==='sleep'&&s.k!=='commonwealth')continue;g.fillText(KIND_ICON[s.kind]||'',(s.x-WX)*k,s.y*k-14)}
