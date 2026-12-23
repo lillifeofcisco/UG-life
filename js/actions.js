@@ -52,7 +52,7 @@ function openPause(){mode='pause';$('stCard').innerHTML=cardHTML();const L=$('mi
  $('quitB').style.display=mis?'block':'none';$('pauseOv').classList.add('show')}
 function resume(){$('pauseOv').classList.remove('show');mode='play'}
 $('resumeB').addEventListener('click',resume);
-$('gfxB').addEventListener('click',()=>{fpsDone=true;setGfx(gfx==='high'?'low':'high');toast(gfx==='high'?'High graphics: shadows, bushes and clouds on':'Low graphics: faster on older phones')});
+$('gfxB').addEventListener('click',()=>{fpsDone=true;setGfx(GFX_NEXT[gfx]||'high');toast({high:'High graphics: see furthest, with the sharpest shadows',medium:'Medium graphics: shadows on, and lighter for phones',low:'Low graphics: fastest, with no shadows'}[gfx])});
 $('quitB').addEventListener('click',()=>{if(mis){toast('Mission dropped');endMis()}resume()});
 // back to the title screen: drop any mission, save, hide the in-game UI and show the title with Continue
 function backToTitle(){if(mis)endMis();if(bigOpen)toggleMap();for(const k in keys)keys[k]=false;held.run=false;$('pauseOv').classList.remove('show');persist();mode='title';

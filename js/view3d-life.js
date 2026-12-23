@@ -15,7 +15,9 @@ function swayMat(m,amp){if(!SW)SW={uTime:{value:0},uWind:{value:.3},uDir:{value:
  m.customProgramCacheKey=()=>'sway'+amp;return m}
 
 /* ---------- people ---------- */
-function mkPedRig(p){const L=p.look||ensureLook(p),r=mkRig(L);r.traverse(m=>{if(m.isMesh)m.castShadow=gfx==='high'});scene.add(r);return r}
+function mkPedRig(p){const L=p.look||ensureLook(p),r=mkRig(L);r.traverse(m=>{if(m.isMesh)m.castShadow=true;
+ // a roomy ball round the whole body in any pose, so people behind you aren't drawn
+ if(m.isSkinnedMesh){m.geometry.boundingSphere=new T.Sphere(new T.Vector3(0,18,0),48);m.frustumCulled=true}});scene.add(r);return restWhenHidden(r)}
 // what's in someone's right hand
 function heldMeshes(){const g=new T.Group(),it={};const add=(k,geo,col,x,y,z,sx,sy,sz)=>{const m=new T.Mesh(geo,lam(col));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.visible=false;g.add(m);it[k]=m};
  add('food',G3.box,'#f3e3c3',1,-2.4,0,3.4,1.8,2.6);add('drink',G3.cyl,'#d14b3a',.6,-2.2,0,.9,3.6,.9);add('phone',G3.box,'#111827',.9,-2.2,0,.35,3.2,1.7);add('card',G3.box,'#1f6aa5',.8,-2.3,0,.12,1.3,2.1);add('book',G3.box,'#7c3aed',1.2,-2.4,0,2.6,3.4,.7);
@@ -140,8 +142,9 @@ function mkBenchGeo(g,x,y,a,z,white){const ca=Math.cos(a),sa=Math.sin(a),at=(lx,
  const wood=white?'#f1efe9':'#9a6b3f',iron=white?'#dcd9d1':'#2b2b2b';const P2=(geo,col,lx,yy,lz,sx,sy,sz)=>{const[wx,wz]=at(lx,lz);parts.push(part(geo,col,wx,(z||0)+yy,wz,0,-a,0,sx,sy,sz))};
  for(const lz of[-11,0,11])P2(G3.box,wood,lz===0?0:0,8.2,lz,9,1.1,10.6);for(const lz of[-14,14]){P2(G3.box,iron,2.5,4,lz,1,8,1);P2(G3.box,iron,-3.5,8,lz,1,16,1)}
  P2(G3.box,wood,-4.3,13,0,1,2.4,33);P2(G3.box,wood,-4.3,16.6,0,1,2.4,33);
- const m=new T.Mesh(merge(parts),pedMat);m.castShadow=gfx==='high';m.receiveShadow=true;g.add(m);return m}
-function buildOutdoor(){const g=new T.Group();for(const b of benches)mkBenchGeo(g,b.x,b.y,b.a,landH(b.x,b.y)+(b.z||0),b.white);
+ const m=new T.Mesh(merge(parts),pedMat);m.castShadow=m.receiveShadow=true;g.add(m);return m}
+let outdoorG=null;
+function buildOutdoor(){const g=outdoorG=new T.Group();for(const b of benches)mkBenchGeo(g,b.x,b.y,b.a,landH(b.x,b.y)+(b.z||0),b.white);
  for(const a of ATMS){const ca=Math.cos(a.a),sa=Math.sin(a.a),x=a.x+ca*8,z=a.y+sa*8,g0=landH(a.x,a.y);const box=boxM(g,x,g0+11,z,8,22,8,lam('#1f6aa5'),-a.a);box.castShadow=true;boxM(g,x-ca*4.1,g0+16,z-sa*4.1,.4,5,6,new T.MeshBasicMaterial({color:LIN('#7dd3fc')}),-a.a);const s=textSprite('ATM',.5);s.position.set(x,g0+30,z);g.add(s)}
  for(const k in DOORS){const d=DOORS[k],m=blueprint(BK[k]),z0=BK[k].z0+(m.lift||0),piv=new T.Group(),mat=std(m.doorCol,.55),pn=new T.Mesh(G3.box,mat);pn.castShadow=true;
   // hung on the left post, just in front of the wall it stands against
@@ -196,11 +199,11 @@ function cameraLife(dt,o){const v=player.veh;let ex,ey,ez,tx,ty,tz;
  cam.position.set(ex+sx,ey+sy,ez);cam.lookAt(tx,ty+(v?4:2),tz)}
 
 /* ---------- each frame: people, rooms and weather ---------- */
-function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.lt=tNow;const fp=view==='fp',pr=hi?900:520;
+function life3D(o,hi){const dt=Math.min(.05,Math.max(0,tNow-(CV.lt||tNow)));CV.lt=tNow;const fp=view==='fp',pr=gfxOf().people;
  for(const p of peds){let m=pMesh.get(p);if(!m){m=mkPed(p);pMesh.set(p,m)}const far=p.hidden||Math.abs(p.x-o.x)>pr||Math.abs(p.y-o.y)>pr;m.visible=!far&&!player.ins;if(!m.visible)continue;placeRig(m,p,Number.isFinite(p.z)?p.z:zAt(p.x,p.y),dt)}
  // people inside the room you're in
- for(const k in IN){const I=IN[k],here=player.ins&&player.ins.t===k;if(I.g)I.g.visible=here||(Math.abs(I.o.x-o.x)<900&&Math.abs(I.o.y-o.y)<900);
-  for(const q of I.people){let m=inMesh.get(q);if(!m){m=mkRig(q.look,{noBag:1});scene.add(m);inMesh.set(q,m)}m.visible=here;if(here)placeRig(m,q,q.z||zAt(q.x,q.y),dt)}}
+ for(const k in IN){const I=IN[k],here=!!player.ins&&player.ins.t===k;if(I.g)I.g.visible=here||(Math.abs(I.o.x-o.x)<900&&Math.abs(I.o.y-o.y)<900);
+  for(const q of I.people){let m=inMesh.get(q);if(!m){m=restWhenHidden(mkRig(q.look,{noBag:1}));scene.add(m);inMesh.set(q,m)}m.visible=here;if(here)placeRig(m,q,q.z||zAt(q.x,q.y),dt)}}
  for(const[q,m]of inMesh)if(q.visit&&!IN.hall.people.includes(q)){scene.remove(m);inMesh.delete(q)}
  for(const c of ceilings)c.visible=fp;
  for(const k in DOORS){const d=DOORS[k],m=doorMesh[k];if(m)m.rotation.y=(d.ax==='z'?d.s:-d.s)*d.open*1.5}
