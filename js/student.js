@@ -57,9 +57,12 @@ function msg(from,text,quiet){st.chat.push({f:from,t:text,m:gameMin,r:0});if(st.
 function notify(from,text){notifFrom=from;const e=$('notif');e.innerHTML='<b>'+esc(from)+'</b><span>'+esc(text)+'</span>';e.style.display='block';notifT=4.5;try{tone(1180,.08,'sine',.05);tone(1480,.1,'sine',.05,0,.1)}catch(x){}}
 
 /* ---------- time passing ---------- */
+// While you play, h is one for every real minute (studentUpdate), so a new student (65 hunger,
+// 42 energy) can go a full hour without eating or sleeping. Tested in tests/student.test.cjs.
+const DRAIN={hun:.6,hunSleep:.3,en:.25,enRun:.2};
 function decayH(h,sleep){
- if(sleep){addSt({hun:-2.4*h,ac:-.1*h})}
- else addSt({hun:-4.5*h,en:-(st.hun<20?6:3)*h,ac:-.3*h,rep:-.2*h,fit:-.15*h});
+ if(sleep){addSt({hun:-DRAIN.hunSleep*h,ac:-.1*h})}
+ else addSt({hun:-DRAIN.hun*h,en:-DRAIN.en*(st.hun<20?2:1)*h,ac:-.3*h,rep:-.2*h,fit:-.15*h});
  if(st.hun<=0)addSt({hp:-10*h});if(st.en<=0)addSt({hp:-6*h});
  if(st.hun>40&&st.en>25)addSt({hp:(sleep?3:2)*h})}
 function passTime(m,sleep){let left=m;while(left>0){const s=Math.min(60,left);decayH(s/60,sleep);left-=s}gameMin+=m;st.min=gameMin;if(typeof chg!=='undefined'&&chg&&st.bat!==undefined)st.bat=Math.min(100,st.bat+m*.9);studentChecks();persist()}
@@ -219,7 +222,7 @@ function faint(){if(fainting)return;fainting=true;const bill=Math.min(save.money
 let stT=0,lastSx=null;
 function studentUpdate(dt){const h=dt/60;
  decayH(h,false);
- if(!player.veh&&player.ran)addSt({en:-.06*dt*(1-st.fit/250)*60/60});player.ran=false;
+ if(!player.veh&&player.ran)addSt({en:-DRAIN.enRun*h*(1-st.fit/250)});player.ran=false;
  if(notifT>0){notifT-=dt;if(notifT<=0)$('notif').style.display='none'}
  stT+=dt;if(stT>2){stT=0;st.min=gameMin;studentChecks();persist();
   warn('hun',st.hun<20,'You are hungry. Eat at the Night Market, Bush Canteen or Legon Mall.');

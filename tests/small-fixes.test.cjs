@@ -29,6 +29,9 @@ ok('one faint is one bill and three hours');
  assert.equal(g.run('fpsDone'),true,'the check finishes');
  g=start();g.run('play(1.5,8);play(8,60)');assert.equal(g.run('gfx'),'high','a stuttering start-up does not count');
  g=start();g.run('play(10,15)');assert.equal(g.run('gfx'),'low','a slow device still goes to Low');
+ g=start();g.run('play(8,25)');assert.equal(g.run('gfx'),'medium','a little slow goes one step down');assert.equal(g.run('fpsDone'),false,'and is timed again');
+ g.run('play(8,25)');assert.equal(g.run('gfx'),'low','still slow goes to Low');
+ g=start();g.run("gfx='medium';play(8,30)");assert.equal(g.run('gfx'),'medium','30 a second (an iPhone saving battery) is fine');
  g=start('high');g.run('play(10,15)');assert.equal(g.run('gfx'),'high','a graphics choice is respected');
 }
 ok('automatic graphics only times real play');

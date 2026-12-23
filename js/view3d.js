@@ -1,5 +1,5 @@
 // The first-person 3D view, built with three.js: sky, lighting, buildings, trees,
-// vehicles and people in 3D, and the High and Low graphics settings.
+// vehicles and people in 3D. What each graphics setting draws is in lighter3d.js.
 
 /* ---------- first-person 3D view (three.js) ---------- */
 let T=null,R3=null,scene=null,cam=null,hemi=null,sunL=null,torch=null,hood=null,hoodMat=null,hoodParts=null,skyCol=null,bulbMat=null,v3='none',wantFP=false;
@@ -9,9 +9,9 @@ function toggleView(){setView(VIEWS[(VIEWS.indexOf(view)+1)%VIEWS.length])}
 function setView(v){view=v;const b=$('viewB');if(b)b.textContent=VNAME[v];look.yaw=0;look.pitch=0;
  if(v3!=='ready'){c3.style.display='none';ctx.setTransform(1,0,0,1,0,0);if(v3!=='fail')load3D();return}
  c3.style.display='block';if(v==='tp'&&!player.veh)cam3.yaw=player.a;resize3D()}
-let gfx=(()=>{try{return window.localStorage.getItem('legonlife_gfx')||'high'}catch(e){return 'high'}})();
+let gfx=(()=>{try{return window.localStorage.getItem('legonlife_gfx')||(typeof touchUI!=='undefined'&&touchUI?'medium':'high')}catch(e){return 'high'}})();
 let skyMesh=null,skyU=null,stars=null,clouds=[],lampPts=null,lampPools=null,headPts=null,tailPts=null,bushes=null,pedMat=null,vMats=null,TX=null,G3=null,fpsLast=0,fpsT=0,fpsGaps=[],fpsDone=(()=>{try{return !!window.localStorage.getItem('legonlife_gfx')}catch(e){return false}})();
-const V3a=[],C3={},envMats=[];
+let treeCrowns=null;const V3a=[],C3={},envMats=[];
 const LIN=c=>new T.Color(c).convertSRGBToLinear();
 // the clock faces on Balme's tower and the Great Hall: hands follow the game clock
 const clockHands=[];
@@ -83,28 +83,30 @@ function roofMesh(arr,mat,flat){const g=new T.BufferGeometry();g.setAttribute('p
  const n=g.attributes.normal.array,uv=new Float32Array(arr.length/3*2);
  for(let i=0;i<arr.length;i+=9){const nx=Math.abs(n[i]),nz=Math.abs(n[i+2]);for(let k=0;k<3;k++){const o=i+k*3,j=o/3*2;if(flat||nz>=nx){uv[j]=arr[o]/24;uv[j+1]=(arr[o+2]*(n[i+2]<0?-1:1)+arr[o+1]*.6)/24}else{uv[j]=arr[o+2]/24;uv[j+1]=(arr[o]*(n[i]<0?-1:1)+arr[o+1]*.6)/24}}}
  g.setAttribute('uv',new T.BufferAttribute(uv,2));const m=new T.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;return m}
-function gfxLabel(){const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(gfx==='high'?'High':'Low')}
+function gfxLabel(){const b=document.getElementById('gfxB');if(b)b.textContent='Graphics: '+(gfx==='high'?'High':gfx==='medium'?'Medium':'Low')}
 gfxLabel();
 function setGfx(q){gfx=q;try{window.localStorage.setItem('legonlife_gfx',q)}catch(e){}gfxLabel();
- if(!R3)return;const hi=q==='high';R3.shadowMap.enabled=hi;sunL.castShadow=hi;if(bushes)bushes.visible=hi;for(const c of clouds)c.visible=hi;scene.fog.far=hi?3400:1500;
+ if(!R3)return;const hi=q!=='low';shadowSetup();if(bushes)bushes.visible=hi;for(const c of clouds)c.visible=hi;scene.fog.far=gfxOf().fog;
  scene.traverse(o=>{if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.needsUpdate=true)}});resize3D()}
 function load3D(){if(v3==='loading')return;if(window.THREE){T=window.THREE;ready3D();return}v3='fail';toast("Using the flat map because the local 3D library could not load.")}
 function ready3D(){try{init3D();v3='ready';setView(view)}catch(e){console.error(e);v3='fail';c3.style.display='none';toast("The 3D view couldn't start on this device, so you're on the flat map.")}}
 // Once, on a device with no graphics choice saved: after 2 seconds of play to warm up, time 5
-// seconds of frames and go to Low if the typical one is slower than 22 a second. Pauses, cards
+// seconds of frames. Slower than 22 a second goes to Low. High slower than 28 goes to Medium, which is
+// timed again and goes to Low under 28. (28, because an iPhone saving battery holds every page at 30.) Pauses, cards
 // and the phone don't count, and the middle value ignores the odd long stall.
 function fpsCheck(now){if(fpsDone)return;if(mode!=='play'){fpsLast=0;return}
  const gap=fpsLast?now-fpsLast:0;fpsLast=now;if(!gap)return;
  fpsT+=Math.min(gap,1000);if(fpsT>2000)fpsGaps.push(gap);if(fpsT<7000)return;
  fpsDone=true;const mid=fpsGaps.sort((a,b)=>a-b)[fpsGaps.length>>1];fpsGaps=[];
- if(mid>1000/22){setGfx('low');toast('Switched to low graphics so the game runs smoothly. You can change it in the menu.')}}
-function resize3D(){if(!R3)return;R3.setPixelRatio(gfx==='high'?Math.min(window.devicePixelRatio||1,1.6):1);R3.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
+ if(gfx==='high'&&mid>1000/28&&mid<=1000/22){setGfx('medium');fpsDone=false;fpsT=0;return}
+ if(mid>1000/(gfx==='medium'?28:22)){setGfx('low');toast('Switched to low graphics so the game runs smoothly. You can change it in the menu.')}}
+function resize3D(){if(!R3)return;R3.setPixelRatio(Math.min(window.devicePixelRatio||1,gfxOf().px));R3.setSize(vw,vh,false);cam.aspect=vw/vh;cam.updateProjectionMatrix()}
 function init3D(){
  R3=new T.WebGLRenderer({canvas:c3,antialias:true,powerPreference:'high-performance'});
  try{c3.addEventListener('webglcontextlost',e=>{e.preventDefault();if(typeof drop3D==='function')drop3D("The 3D view stopped working here, so you're on the flat map.")})}catch(e){}
- R3.outputEncoding=T.sRGBEncoding;if(R3.shadowMap){R3.shadowMap.enabled=gfx==='high';R3.shadowMap.type=T.PCFSoftShadowMap}
+ R3.outputEncoding=T.sRGBEncoding;
  TX=makeTextures();
- scene=new T.Scene();skyCol=new T.Color(0xbfe3f5);scene.fog=new T.Fog(0xbfe3f5,320,gfx==='high'?3400:1500);
+ scene=new T.Scene();skyCol=new T.Color(0xbfe3f5);scene.fog=new T.Fog(0xbfe3f5,320,gfxOf().fog);
  cam=new T.PerspectiveCamera(72,1,2,4200);cam.rotation.order='YXZ';scene.add(cam);resize3D();
  G3={box:new T.BoxGeometry(1,1,1),cyl:new T.CylinderGeometry(1,1,1,14),cyl6:new T.CylinderGeometry(1,1,1,7),sph:new T.SphereGeometry(1,12,9),ico:new T.IcosahedronGeometry(1,1),torus:new T.TorusGeometry(4.2,1.3,8,18)};
  // sky dome with a sun disc, stars and clouds
@@ -116,11 +118,11 @@ function init3D(){
  {const n=500,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*6.283,e=Math.random()*1.3+.15;p[i*3]=Math.cos(a)*Math.cos(e)*3500;p[i*3+1]=Math.sin(e)*3500;p[i*3+2]=Math.sin(a)*Math.cos(e)*3500}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));stars=new T.Points(g,new T.PointsMaterial({map:TX.star,size:7,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false,opacity:0}));stars.frustumCulled=false;stars.renderOrder=-9;scene.add(stars)}
  for(let i=0;i<18;i++){const s=new T.Sprite(new T.SpriteMaterial({map:TX.cloud,transparent:true,depthWrite:false,fog:false,opacity:.85}));const k=500+Math.random()*500;s.scale.set(k,k*.42,1);
-  s.userData={x:Math.random()*W*1.6-W*.3,z:Math.random()*H*1.4-H*.2,y:620+Math.random()*260};s.renderOrder=-8;s.visible=gfx==='high';scene.add(s);clouds.push(s)}
+  s.userData={x:Math.random()*W*1.6-W*.3,z:Math.random()*H*1.4-H*.2,y:620+Math.random()*260};s.renderOrder=-8;s.visible=gfx!=='low';scene.add(s);clouds.push(s)}
  // lights
  hemi=new T.HemisphereLight(0xd9ecff,0x55603c,.6);scene.add(hemi);
- sunL=new T.DirectionalLight(0xfff1d0,.9);sunL.castShadow=gfx==='high';
- if(sunL.shadow){sunL.shadow.mapSize.set(2048,2048);const sc=sunL.shadow.camera;sc.left=-620;sc.right=620;sc.top=620;sc.bottom=-620;sc.near=20;sc.far=2600;sunL.shadow.bias=-.0005;sunL.shadow.normalBias=.6}
+ sunL=new T.DirectionalLight(0xfff1d0,.9);
+ if(sunL.shadow){const sc=sunL.shadow.camera;sc.left=-620;sc.right=620;sc.top=620;sc.bottom=-620;sc.near=20;sc.far=2600;sunL.shadow.bias=-.0005;sunL.shadow.normalBias=.6}
  scene.add(sunL,sunL.target);
  torch=new T.SpotLight(0xfff0c0,0,1100,.6,.55,1);torch.position.set(0,-2,0);cam.add(torch);torch.target.position.set(0,-40,-220);cam.add(torch.target);
  // Avoid out-of-range environment reflections on mobile and software WebGL.
@@ -188,7 +190,7 @@ function init3D(){
  // trees: broadleaf crowns from three blobs, palms with drooping fronds
  {const d=new T.Object3D(),col=new T.Color();const broad=trees.filter(t=>!t.palm),palms=trees.filter(t=>t.palm);
   const trunk=new T.InstancedMesh(new T.CylinderGeometry(.7,1,1,7),lam('#6d4c2f'),trees.length);
-  const leafM=swayMat(new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:4,specular:0x111111}),1);const crown=new T.InstancedMesh(G3.ico,leafM,Math.max(1,broad.length*3));
+  const leafM=swayMat(new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:4,specular:0x111111}),1);const crown=treeCrowns=new T.InstancedMesh(G3.ico,leafM,Math.max(1,broad.length*3));
   const fg=new T.BufferGeometry();{const p=[],nS=8;for(let i=0;i<nS;i++){const a=i/nS,b=(i+1)/nS,wa=Math.sin(a*Math.PI)*.16+.02,wb=Math.sin(b*Math.PI)*.16+.02,ya=-a*a*.55,yb=-b*b*.55;p.push(a,ya,-wa,b,yb,-wb,b,yb,wb,a,ya,-wa,b,yb,wb,a,ya,wa)}fg.setAttribute('position',new T.Float32BufferAttribute(p,3));fg.computeVertexNormals()}
   const frond=new T.InstancedMesh(fg,swayMat(new T.MeshLambertMaterial({color:LIN('#2f7d32'),side:T.DoubleSide}),1.6),Math.max(1,palms.length*8));
   let ti=0,ci=0,fi=0;
@@ -204,7 +206,7 @@ function init3D(){
   const d=new T.Object3D(),col=new T.Color();bushes=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),swayMat(new T.MeshPhongMaterial({color:0xffffff,flatShading:true,shininess:4,specular:0x111111}),.5),Math.max(1,list.length));
   list.forEach((q,i)=>{const s=5+Math.random()*4;d.position.set(q[0],landH(q[0],q[1])+s*.55,q[1]);d.rotation.set(Math.random(),Math.random()*6,0);d.scale.set(s*1.3,s*.9,s*1.3);d.updateMatrix();bushes.setMatrixAt(i,d.matrix);
    col.set(Math.random()<.15?'#b8406a':Math.random()<.5?'#3d7f34':'#4e8f3a').convertSRGBToLinear();bushes.setColorAt(i,col)});
-  if(bushes.instanceColor)bushes.instanceColor.needsUpdate=true;bushes.castShadow=true;bushes.receiveShadow=true;bushes.visible=gfx==='high';scene.add(bushes)}
+  if(bushes.instanceColor)bushes.instanceColor.needsUpdate=true;bushes.castShadow=true;bushes.receiveShadow=true;bushes.visible=gfx!=='low';scene.add(bushes)}
  // street lamps with glows and light pools for the night
  {const n=lamps.length,d=new T.Object3D(),metal=std('#3d4045',.5,.6);ib('pole',G3.cyl6,metal,1);ib('arm',G3.box,metal,1);ib('lhead',G3.box,lam('#2a2c30'),1);
   bulbMat=new T.MeshBasicMaterial({color:0x777766});const bulb=new T.InstancedMesh(G3.box,bulbMat,Math.max(1,n));const gp=new Float32Array(n*3);
@@ -240,12 +242,12 @@ function init3D(){
  const bar=new T.Group();bar.add(hm(G3.cyl,chrome,.9,28,.9,0,-10,-15,0,0,Math.PI/2),hm(G3.cyl,dk,1.4,6,1.4,-12,-10,-15,0,0,Math.PI/2),hm(G3.cyl,dk,1.4,6,1.4,12,-10,-15,0,0,Math.PI/2),
   hm(G3.cyl,chrome,.35,8,.35,-13,-6,-17,0,0,.3),hm(G3.cyl,chrome,.35,8,.35,13,-6,-17,0,0,-.3),hm(G3.box,chrome,2.8,1.8,.5,-14.5,-2.2,-17),hm(G3.box,chrome,2.8,1.8,.5,14.5,-2.2,-17),hm(G3.cyl,lam('#222'),3,1.2,3,0,-8.5,-14,1.1));
  const tank=hm(G3.box,hoodMat,9,4,15,0,-15,-9);
- hood.add(hb,dash,bar,tank);hoodParts={hb,dash,bar,tank};buildPool3D();buildHillGarden3D();initLife3D();buildCampusScenery3D()}
+ hood.add(hb,dash,bar,tank);hoodParts={hb,dash,bar,tank};buildPool3D();buildHillGarden3D();initLife3D();buildCampusScenery3D();lighten3D()}
 // how a vehicle sits on the ground: its height, and how far the slope tips it (p nose up, r to the side)
 function vehGround(v){if(!landNear(v,v))return{y:0,p:0,r:0};const c=Math.cos(v.a),s=Math.sin(v.a),L=v.len*.32,w=v.wid*.4,f=landH(v.x+c*L,v.y+s*L),b=landH(v.x-c*L,v.y-s*L),e=landH(v.x-s*w,v.y+c*w),q=landH(v.x+s*w,v.y-c*w);return{y:(f+b)/2,p:Math.atan2(f-b,2*L),r:Math.atan2(q-e,2*w)}}
 function mkPed(p){return mkPedRig(p)}
 const SKYK={dayTop:'#3b7fd0',dayHor:'#c4e4f4',goldTop:'#3b4f8f',goldHor:'#f5a35a',nightTop:'#03060e',nightHor:'#141d33'};
-function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||player,hi=gfx==='high';
+function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||player,hi=gfx!=='low',Q=gfxOf();
  tickClocks();
  if(!C3.a){for(const k in SKYK)C3[k]=new T.Color(SKYK[k]);C3.a=new T.Color();C3.b=new T.Color();C3.sun=new T.Vector3();C3.warm=new T.Color('#ff9d51');C3.white=new T.Color('#fff4e0');C3.moon=new T.Color('#9fb4ff')}
  const ang=(hr-6)/12*Math.PI,sy=Math.sin(ang),gold=Math.max(0,1-Math.abs(sy)/.75)*(Math.cos(ang)<0||hr<12?1:1);
@@ -253,7 +255,7 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  const top=C3.a.copy(C3.dayTop).lerp(C3.goldTop,gold*.6).lerp(C3.nightTop,n),hor=C3.b.copy(C3.dayHor).lerp(C3.goldHor,gold*(1-n*.6)).lerp(C3.nightHor,n);
  skyU.top.value.copy(top);skyU.hor.value.copy(hor);skyU.sunDir.value.copy(C3.sun);skyU.sunCol.value.copy(C3.white).lerp(C3.warm,gold).multiplyScalar(sy>-.05?1:0);skyU.glow.value=1+gold;
  if(!C3.rain){C3.rain=new T.Color('#8a96a0');C3.rainN=new T.Color('#1c232b')}const rn=wx.rain,rc=C3.a.clone().copy(C3.rain).lerp(C3.rainN,n);if(rn>0){skyU.top.value.lerp(rc,rn*.6);skyU.hor.value.lerp(rc,rn*.65);hor.lerp(rc,rn*.65)}
- skyCol.copy(hor);scene.fog.color.copy(hor);scene.fog.far=(hi?3400:1500)*(1-rn*.62)*(player.ins?3:1);scene.fog.near=320*(1-rn*.75);skyMesh.position.copy(cam.position);stars.position.copy(cam.position);stars.material.opacity=Math.max(0,n*1.2-.2);
+ skyCol.copy(hor);scene.fog.color.copy(hor);scene.fog.far=Q.fog*(1-rn*.62)*(player.ins?3:1);scene.fog.near=320*(1-rn*.75);skyMesh.position.copy(cam.position);stars.position.copy(cam.position);stars.material.opacity=Math.max(0,n*1.2-.2);
  const day=sy>0.02;
  hemi.intensity=.62*(1-n)+.17*n;for(const m of envMats)m.envMapIntensity=1-n*.85;hemi.color.copy(C3.white).lerp(C3.moon,n);
  if(day){sunL.intensity=Math.min(1,sy*3.2)*.95*(1-n*.8);sunL.color.copy(C3.white).lerp(C3.warm,gold);C3.sun.multiplyScalar(1)}
@@ -266,7 +268,7 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  for(const c of clouds){const u=c.userData;c.position.set(((u.x+tNow*5)%(W*1.6))-W*.3,u.y,u.z);c.material.color.copy(C3.white).lerp(C3.warm,gold*.8).lerp(C3.nightHor,n*.85);c.material.opacity=.85-n*.45}
  for(const a of V3a)if(a.userData.spin)a.rotation.y=tNow;
  const HP=headPts.geometry.attributes.position,TP=tailPts.geometry.attributes.position;let hk=0;
- for(const v of veh){const m=vMesh.get(v),far=Math.abs(v.x-o.x)>1500||Math.abs(v.y-o.y)>1500;m.visible=!(v===player.veh&&view==='fp')&&!far;const gz=v.gz=vehGround(v);m.position.set(v.x,gz.y+(v.heave||0),v.y);m.rotation.order='YZX';m.rotation.set(-(v.roll||0)+gz.r,-v.a,-(v.pitch||0)+gz.p);
+ for(const v of veh){const m=vMesh.get(v),far=Math.abs(v.x-o.x)>Q.cars||Math.abs(v.y-o.y)>Q.cars;m.visible=!(v===player.veh&&view==='fp')&&!far;if(m.visible){const near=Math.abs(v.x-cam.position.x)<Q.plates&&Math.abs(v.y-cam.position.z)<Q.plates;for(const s of m.userData.small)s.visible=near}const gz=v.gz=vehGround(v);m.position.set(v.x,gz.y+(v.heave||0),v.y);m.rotation.order='YZX';m.rotation.set(-(v.roll||0)+gz.r,-v.a,-(v.pitch||0)+gz.p);
   if(m.userData.rider)m.userData.rider.visible=!!v.npc;if(m.userData.pass)m.userData.pass.visible=!v.npc&&v.pax>0;
   if(m.visible&&(v.npc||Math.abs(v.spd)>5)){const ca=Math.cos(v.a),sa=Math.sin(v.a),L=v.len/2+1,wz=v.kind==='okada'?0:v.wid*.33;
    for(const s of v.kind==='okada'?[0]:[1,-1]){if(hk>=HP.count)break;HP.setXYZ(hk,v.x+ca*L-sa*wz*s,10+gz.y+gz.p*L,v.y+sa*L+ca*wz*s);TP.setXYZ(hk,v.x-ca*L-sa*wz*s,10.5+gz.y-gz.p*L,v.y-sa*L+ca*wz*s);hk++}}}
@@ -289,6 +291,6 @@ function render3D(){const n=darkness()/.66,hr=(gameMin/60)%24,o=player.veh||play
  hood.visible=!!v&&view==='fp';if(v){const ok=v.kind==='okada',tr=v.kind==='trotro';hoodParts.hb.visible=!ok&&!tr;hoodParts.dash.visible=!ok;hoodParts.bar.visible=hoodParts.tank.visible=ok;
   if(lastHoodCol!==v.color){hoodMat.color.set(v.color).convertSRGBToLinear();lastHoodCol=v.color}}
  if(hi)fpsCheck(performance.now());
- gardenLod(cam.position.x,cam.position.z);R3.render(scene,cam)}
+ gardenLod(cam.position.x,cam.position.z);sceneryLod(cam.position.x,cam.position.z);R3.render(scene,cam)}
 
 // the old first-person overlay became hud3D in view3d-life.js

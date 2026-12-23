@@ -57,16 +57,41 @@ test('passTime moves the clock, drains hunger and energy, and saves',()=>{
  g.run('passTime(120)');
  assert.equal(g.run('gameMin'),before.min+120);
  assert.equal(g.run('st.min'),before.min+120);
- assert.ok(Math.abs(g.run('st.hun')-(before.hun-9))<1e-9,'4.5 hunger an hour awake');
- assert.ok(Math.abs(g.run('st.en')-(before.en-6))<1e-9,'3 energy an hour awake');
+ assert.ok(Math.abs(g.run('st.hun')-(before.hun-1.2))<1e-9,'0.6 hunger an hour awake');
+ assert.ok(Math.abs(g.run('st.en')-(before.en-.5))<1e-9,'0.25 energy an hour awake');
  assert.equal(g.saved().st.min,before.min+120);
+});
+
+// The game clock moves half a minute for every real second, so an hour of play is 30 game hours.
+// Plays an hour in real time; the player runs for the given share of it.
+function playHour(g,running){g.run('for(let i=0;i<36000;i++){gameMin+=.05;player.ran='+(running?'i%10<'+running*10:'false')+';studentUpdate(.1)}')}
+
+test('a new player can play for an hour without eating or sleeping',()=>{
+ const g=loadGame();
+ playHour(g,.5);
+ assert.ok(g.run('st.hun')>20,'no hunger warning, at '+g.run('st.hun'));
+ assert.ok(g.run('st.en')>20,'no tired warning, at '+g.run('st.en'));
+ assert.ok(!g.toasts.some(t=>/hungry|tired/.test(t)),'never told to eat or sleep');
+});
+
+test('running all hour still leaves enough energy to run',()=>{
+ const g=loadGame();
+ playHour(g,1);
+ assert.ok(g.run('canRun()'),'energy '+g.run('st.en'));
+});
+
+test('hunger and energy still run down, faster when running',()=>{
+ const walk=loadGame({save:{money:50,done:[],st:{hun:100,en:100}}}),runner=loadGame({save:{money:50,done:[],st:{hun:100,en:100}}});
+ playHour(walk,0);playHour(runner,1);
+ assert.ok(walk.run('st.hun')<70&&walk.run('st.en')<90,'an hour is felt');
+ assert.ok(runner.run('st.en')<walk.run('st.en')-5,'running costs more energy');
 });
 
 test('sleeping drains hunger more slowly and keeps energy',()=>{
  const g=loadGame();
  const hun=g.run('st.hun'),en=g.run('st.en');
  g.run('passTime(60,true)');
- assert.ok(Math.abs(g.run('st.hun')-(hun-2.4))<1e-9);
+ assert.ok(Math.abs(g.run('st.hun')-(hun-.3))<1e-9);
  assert.equal(g.run('st.en'),en);
 });
 
